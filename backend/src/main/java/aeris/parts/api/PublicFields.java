@@ -44,6 +44,12 @@ public record PublicFields(
         @Size(min = 1, max = 3) List<@NotNull Marking> markings,
         @WebAddress String wasteUrl) {
 
+    /** Nobody has said anything about the model. */
+    public static final PublicFields NOTHING =
+            new PublicFields(
+                    null, null, null, null, null, null, null, null, null, null, null, null, null,
+                    null, null, null, null, null, null);
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Manufacturer(
             @NotBlank @Size(max = 160) String name,

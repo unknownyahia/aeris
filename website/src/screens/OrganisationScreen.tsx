@@ -33,7 +33,7 @@ export function OrganisationScreen({ who, me, rename, open }: OrganisationData) 
   return (
     <Frame active="settings" who={who}>
       <Head title={organisation.name} />
-      <Tabs label={text.people.settings} tabs={settingsTabs("organisation", who.preview)} />
+      <Tabs label={text.people.settings} tabs={settingsTabs("organisation")} />
       <Columns>
         <Panel title={t.title}>
           {organisation.demo && (

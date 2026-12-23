@@ -233,7 +233,7 @@ test("a model shows the words of the maker, what is missing, and what it said be
     "Data sheet, page 2",
     "read on 1 December",
     "Halden Cells GmbH",
-    "Not yet: 10 of 31 fields are filled.",
+    "Not yet: 12 of 31 fields are filled.",
     "Next: battery class, hazardous substances, what puts out a fire",
     "18 November, by Layla Haddad",
     "Rated capacity: 40 Ah before",
@@ -263,7 +263,7 @@ test("the list shows every model as its plate and never invents a value", () => 
   const { droneModels: drones } = sample;
   const page = show(ModelsScreen, { who, may, types, next: null, drones });
   assert.equal(page.html.match(/class="s-model"/g).length, types.length);
-  assert.ok(page.text.includes("EU passport: 10 of 31 fields"));
+  assert.ok(page.text.includes("EU passport: 12 of 31 fields"));
   assert.ok(page.text.includes("Needs no EU passport"));
   assert.equal(page.text.match(/Not stated/g).length, 6, "two values of one model and four of another");
   const none = show(ModelsScreen, { who, may, types: [], next: null, drones: [] });

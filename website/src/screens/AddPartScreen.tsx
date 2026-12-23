@@ -3,7 +3,6 @@ import type { NewPart, NumberCheck, Part, PartSummary, PartType, Permission } fr
 import { text } from "@/text";
 import { ButtonLink, Columns, Empty, Frame, Head, Panel, TopBar, type Save, type Who } from "@/ui";
 import { AddPartForm } from "./AddPartForm";
-import { has } from "./pages";
 
 export type AddPartData = {
   who: Who;
@@ -30,7 +29,7 @@ export function AddPartScreen({ who, now, may, models, model, check, find, save 
     <Frame active="parts" who={who}>
       <TopBar path={[{ label: text.places.parts, href: "/parts" }, { label: text.actions.addBattery }]} />
       <Head title={t.title} lead={models.length ? t.lead : undefined}>
-        {models.length > 0 && has("import", who) && may.includes("EVIDENCE_ADD") && (
+        {models.length > 0 && may.includes("EVIDENCE_ADD") && (
           <ButtonLink icon="upload" href="/parts/import">
             {t.many}
           </ButtonLink>
@@ -41,7 +40,7 @@ export function AddPartScreen({ who, now, may, models, model, check, find, save 
           {...{ now, models, model, check, find, save }}
           organisationId={who.organisationId}
           addsModels={may.includes("SETUP")}
-          swaps={has("swap", who) && may.includes("PART_CHANGE")}
+          swaps={may.includes("PART_CHANGE")}
         />
       ) : (
         <Columns main={0}>

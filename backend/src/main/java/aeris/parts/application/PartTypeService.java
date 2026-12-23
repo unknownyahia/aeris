@@ -4,6 +4,7 @@ import aeris.identity.api.Access;
 import aeris.identity.api.Once;
 import aeris.identity.api.Permission;
 import aeris.parts.api.BatteryModel;
+import aeris.parts.api.ModelFacts;
 import aeris.parts.api.PartType;
 import aeris.parts.api.PartType.Whose;
 import aeris.parts.api.RatedCapacityChanged;
@@ -27,7 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /** Models of parts, and what their makers say about them. */
 @Service
-public class PartTypeService {
+public class PartTypeService implements ModelFacts {
     static final String BATTERY = "BATTERY";
 
     public record NewPartType(
@@ -69,10 +70,18 @@ public class PartTypeService {
                 t -> List.of(t.name().toLowerCase(Locale.ROOT), t.id()));
     }
 
+    @Override
     @Transactional(readOnly = true)
     public PartType type(UUID id) {
         access.require(Permission.READ);
         return find(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<EuField> euFields(UUID type) {
+        access.require(Permission.READ);
+        return store.euFields(type);
     }
 
     private PartType find(UUID id) {

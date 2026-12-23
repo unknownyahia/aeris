@@ -6,6 +6,7 @@ import aeris.parts.api.BatteryModel;
 import aeris.parts.api.BatteryModel.Audience;
 import aeris.parts.api.BatteryModel.BatteryClass;
 import aeris.parts.api.BatteryModel.Fields;
+import aeris.parts.api.ModelFacts.EuField;
 import aeris.parts.api.PublicFields;
 import aeris.parts.api.RestrictedFields;
 import java.math.BigDecimal;
@@ -32,7 +33,7 @@ public final class PassportFields {
             Set<String> documents,
             Set<String> files) {
         private PublicFields open() {
-            return facts.publicFields() == null ? NOTHING : facts.publicFields();
+            return facts.publicFields() == null ? PublicFields.NOTHING : facts.publicFields();
         }
 
         private boolean has(String kind) {
@@ -45,11 +46,6 @@ public final class PassportFields {
                     : facts.restrictedFields();
         }
     }
-
-    private static final PublicFields NOTHING =
-            new PublicFields(
-                    null, null, null, null, null, null, null, null, null, null, null, null, null,
-                    null, null, null, null, null, null);
 
     private enum Field {
         MANUFACTURER(1, PUBLIC, m -> m.open().manufacturer() != null),
@@ -138,20 +134,31 @@ public final class PassportFields {
 
     private PassportFields() {}
 
+    /** Every field, also those that batteries of this class do not need. */
+    public static List<EuField> all(Model model) {
+        BatteryClass kind = model.facts().euBatteryClass();
+        boolean needed = needed(model.facts());
+        return Arrays.stream(Field.values())
+                .map(f ->
+                        new EuField(
+                                f.number,
+                                f.word(),
+                                f.audience,
+                                needed
+                                        && (f != Field.EXHAUSTION_THRESHOLD
+                                                || kind == BatteryClass.EV),
+                                f.filled.test(model)))
+                .toList();
+    }
+
     /** How ready the model is, by who may see the fields. Empty when batteries of this class need no passport. */
     public static List<Fields> of(Model model) {
         if (!needed(model.facts())) return List.of();
         List<Fields> groups = new ArrayList<>();
         for (Audience audience : Audience.values()) {
-            List<Field> all =
-                    Arrays.stream(Field.values())
-                            .filter(f -> f.audience == audience)
-                            .filter(f ->
-                                    f != Field.EXHAUSTION_THRESHOLD
-                                            || model.facts().euBatteryClass() == BatteryClass.EV)
-                            .toList();
-            List<String> missing =
-                    all.stream().filter(f -> !f.filled.test(model)).map(Field::word).toList();
+            List<EuField> all =
+                    all(model).stream().filter(f -> f.needed() && f.access() == audience).toList();
+            List<String> missing = all.stream().filter(f -> !f.known()).map(EuField::key).toList();
             groups.add(new Fields(audience, all.size() - missing.size(), all.size(), missing));
         }
         return groups;

@@ -152,6 +152,33 @@ export async function saveDecisions(request: Request, organisation?: string): Pr
   return passOn(request, `/decisions?year=${year}`, `/reports?year=${year}`, organisation, "text/csv");
 }
 
+/** The battery passport as data. */
+export async function savePassport(request: Request, part: string, organisation?: string): Promise<Response> {
+  const form = new URL(request.url).searchParams.get("form") ?? "";
+  if (!id.test(part) || !["AAS", "JSON_LD"].includes(form))
+    return refused(request, { status: 404, code: "NOT_FOUND" });
+  return passOn(
+    request,
+    `/parts/${part}/passport/file?form=${form}`,
+    `/parts/${part}/passport`,
+    organisation,
+    "application/json, application/ld+json",
+  );
+}
+
+/** All tests of a year, for Excel. */
+export async function saveTests(request: Request, organisation?: string): Promise<Response> {
+  const year = new URL(request.url).searchParams.get("year") ?? "";
+  if (!/^20\d\d$/.test(year)) return refused(request, { status: 404, code: "NOT_FOUND" });
+  return passOn(
+    request,
+    `/evidence?from=${year}-01-01&until=${year}-12-31`,
+    `/reports?year=${year}`,
+    organisation,
+    "text/csv",
+  );
+}
+
 /** The empty table that somebody fills in with test results. */
 export async function saveTemplate(request: Request, organisation?: string): Promise<Response> {
   return passOn(request, "/imports/template", "/parts/import", organisation, "text/csv");

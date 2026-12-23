@@ -18,7 +18,6 @@ import { Link } from "@/ui/link";
 import { amount, daysBetween, longDay, shortDay } from "@/ui/format";
 import { how, judged, moneyInTable, type How } from "./decision-facts";
 import { Box, BoxKey } from "./OutcomeBox";
-import { has } from "./pages";
 
 export type ReportsData = {
   who: Who;
@@ -42,14 +41,10 @@ export function ReportsScreen({ who, now, may, numbers, decisions, lessons }: Re
   const years = Array.from({ length: Math.min(6, year - (firstYear ?? year) + 1) }, (_, i) => year - i);
   const thisYear = Number(longDay(now).slice(-4));
   for (let y = year + 1; y <= thisYear; y++) years.unshift(y);
-  const exports = (
-    [
-      ["passport", "battery", "/reports/passport"],
-      ["tests", "report", `/reports/tests.csv?year=${year}`],
-      ["authority", "seal", "/reports/authority"],
-      ["decisions", "queue", `/reports/decisions.csv?year=${year}`],
-    ] as [keyof typeof t.exports, IconName, string][]
-  ).filter(([key]) => key === "decisions" || has("exports", who));
+  const exports: [keyof typeof t.exports, IconName, string][] = [
+    ["tests", "report", `/reports/tests.csv?year=${year}`],
+    ["decisions", "queue", `/reports/decisions.csv?year=${year}`],
+  ];
   const wrong = tests.corrected + tests.takenBack;
   return (
     <Frame active="reports" who={who}>

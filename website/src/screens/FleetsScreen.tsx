@@ -19,7 +19,7 @@ export function FleetsScreen({ who, may, fleets, add, rename }: FleetsData) {
   return (
     <Frame active="settings" who={who}>
       <Head title={t.title} lead={t.lead} />
-      <Tabs label={text.people.settings} tabs={settingsTabs("fleets", who.preview)} />
+      <Tabs label={text.people.settings} tabs={settingsTabs("fleets")} />
       <Columns main={manage ? 2.2 : 0}>
         <Panel>
           {fleets.length === 0 ? (

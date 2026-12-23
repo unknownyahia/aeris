@@ -36,7 +36,7 @@ export function AccountScreen({ who, now, me, signedIn, endOthers, news }: Accou
   return (
     <Frame active="settings" who={who}>
       <Head title={t.title} lead={t.lead} />
-      <Tabs label={text.people.settings} tabs={settingsTabs("account", who.preview)} />
+      <Tabs label={text.people.settings} tabs={settingsTabs("account")} />
       <Columns>
         <Panel title={t.signIn}>
           {news && (

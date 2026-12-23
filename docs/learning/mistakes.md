@@ -4,6 +4,19 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 58. The table lost a module that was still there
+2026-12-23. Found by a check. Behind it: one thing in two places. Areas: backend, plan.
+
+**What happened.** The old passport pages were taken out, and with them the line of the module `passport` in the table of modules. But the page behind every label lives in the same module, so the module was still there, and all checks had to run again.
+
+**Why.** Whoever removed the line thought of the pages and did not look whether the folder was empty.
+
+**What we changed.** The line is back, with what the module is for now.
+
+**What stops it.** [`everyModuleUsesOnlyWhatTheTableAllowsAndOnlyThroughTheDoor`](../../backend/src/test/java/aeris/ModuleWallsTest.java). It found this one, and takes three seconds when it runs alone.
+
+**What we learned.** After removing something, run the one check that knows about it, before the long round.
+
 ## 57. On a slow computer, the drone needed a minute to turn
 2026-12-23. Found by using it. Behind it: only the good case. Areas: website.
 

@@ -57,7 +57,7 @@ export function DevicesScreen({ who, now, may, sources, add, change }: DevicesDa
   return (
     <Frame active="settings" who={who}>
       <Head title={t.title} lead={t.lead} />
-      <Tabs label={text.people.settings} tabs={settingsTabs("devices", who.preview)} />
+      <Tabs label={text.people.settings} tabs={settingsTabs("devices")} />
       <Columns main={manage ? 2.2 : 0}>
         <Panel>
           {sources.length === 0 ? (

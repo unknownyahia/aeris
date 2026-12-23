@@ -20,7 +20,6 @@ import { Link } from "@/ui/link";
 import { nextTest } from "./battery-facts";
 import { DroneDrawing } from "./DroneDrawing";
 import { Events } from "./HistoryScreen";
-import { has } from "./pages";
 import { packOf } from "./places";
 
 export type DroneData = {
@@ -69,27 +68,21 @@ export function DroneScreen({ who, now, may, drone, history, integrity }: DroneD
   const base = `/drones/${drone.id}`;
   const mine = drone.owner.id === who.organisationId;
   const change = drone.inUse && may.includes("PART_CHANGE");
-  const swap = change && has("swap", who);
   const due = nextTest(drone.nextTestDue, now);
   return (
     <Frame active="fleet" who={who}>
-      <TopBar
-        path={[
-          { label: text.places.fleet, href: has("fleet", who) ? "/fleet" : undefined },
-          { label: drone.code },
-        ]}
-      >
+      <TopBar path={[{ label: text.places.fleet, href: "/fleet" }, { label: drone.code }]}>
         {mine && (may.includes("ASSET_ADD") || may.includes("FLEETS")) && (
           <ButtonLink icon="edit" href={`${base}/edit`}>
             {text.actions.change}
           </ButtonLink>
         )}
-        {change && has("maintenance", who) && (
+        {change && (
           <ButtonLink icon="bench" href={`${base}/maintenance`}>
             {t.maintenance}
           </ButtonLink>
         )}
-        {swap && battery && (
+        {change && battery && (
           <ButtonLink
             kind="main"
             icon={battery.part ? "swap" : "plus"}
@@ -134,7 +127,7 @@ export function DroneScreen({ who, now, may, drone, history, integrity }: DroneD
               preview={who.preview}
             />
           </div>
-          <Twin code={drone.code} places={drone.slots.map((s) => placeOf(s, base, swap, now))}>
+          <Twin code={drone.code} places={drone.slots.map((s) => placeOf(s, base, change, now))}>
             <DroneDrawing
               code={drone.code}
               motors={drone.slots.filter((s) => s.category === "MOTOR").length}
@@ -149,7 +142,7 @@ export function DroneScreen({ who, now, may, drone, history, integrity }: DroneD
         <Panel title={t.inside}>
           <ul className="a-lines">
             {drone.slots.map((s) => (
-              <li className={swap ? "a-line s-slot" : "a-line s-slot s-slot-read"} key={s.code}>
+              <li className={change ? "a-line s-slot" : "a-line s-slot s-slot-read"} key={s.code}>
                 <div>
                   <p className="a-strong">{s.name}</p>
                   {s.since && <p className="a-note">{text.battery.sinceBig(longDay(s.since, now))}</p>}
@@ -166,7 +159,7 @@ export function DroneScreen({ who, now, may, drone, history, integrity }: DroneD
                     <HealthBar health={s.health} />
                   )}
                 </div>
-                {swap && (
+                {change && (
                   <ButtonLink
                     icon={s.part ? "swap" : "plus"}
                     href={`${base}/swap?slot=${s.code}`}

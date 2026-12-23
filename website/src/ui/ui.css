@@ -219,6 +219,38 @@ a.a-code {
   flex: 1;
   min-width: 0;
 }
+.a-find {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: var(--touch);
+  margin: -12px 12px 18px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: var(--round-control);
+  background: none;
+  color: var(--on-field-2);
+  font: inherit;
+  font-size: var(--text-l);
+  text-align: start;
+  cursor: pointer;
+}
+.a-find:hover {
+  background: var(--field-raised);
+  color: var(--on-field);
+}
+.a-find > span {
+  flex: 1;
+}
+.a-find kbd {
+  min-width: 24px;
+  padding: 1px 6px;
+  border: 1px solid var(--field-line);
+  border-radius: 3px;
+  font: inherit;
+  font-size: var(--text-s);
+  text-align: center;
+}
 .a-places {
   display: flex;
   flex-direction: column;
@@ -736,6 +768,11 @@ legend {
   background: var(--paper);
   color: var(--ink-2);
 }
+.a-filters > *,
+.a-filters form {
+  min-width: 0;
+  max-width: 100%;
+}
 .a-search:focus-within {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -1153,13 +1190,14 @@ legend {
 }
 .a-plate-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 20px;
+  gap: 14px clamp(10px, 3vw, 20px);
   padding-bottom: 18px;
 }
 .a-plate-maker {
-  font-size: 32px;
+  font-size: clamp(24px, 7.6vw, 32px);
   line-height: 1.08;
   font-weight: 800;
   font-stretch: 121%;
@@ -1851,8 +1889,7 @@ legend {
   }
   .a-rail {
     display: grid;
-    grid-template-columns: auto minmax(0, auto);
-    justify-content: space-between;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
     padding: 14px 0 0;
   }
@@ -1873,6 +1910,19 @@ legend {
   }
   .a-rail nav,
   .a-rail-end {
+    display: none;
+  }
+  .a-find {
+    margin: 0 8px 0 -8px;
+  }
+  .a-find > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .a-find kbd {
     display: none;
   }
   .a-bar {
@@ -1933,6 +1983,16 @@ legend {
     background: var(--on-field);
     color: var(--field);
     box-sizing: content-box;
+  }
+}
+@media (max-width: 440px) {
+  .a-rail .a-logo {
+    gap: 8px;
+    margin-inline-end: 8px;
+    font-size: 20px;
+  }
+  .a-rail .a-org > .a-icon {
+    display: none;
   }
 }
 /* On the smallest phones, the name of the organisation is worth more than ours. */
