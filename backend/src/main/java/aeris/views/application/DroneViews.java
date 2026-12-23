@@ -11,6 +11,7 @@ import aeris.parts.api.Labels;
 import aeris.parts.api.PartShort;
 import aeris.shared.Page;
 import aeris.shared.Refusal;
+import aeris.shared.SearchWords;
 import aeris.views.application.PartViews.Counts;
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -28,6 +29,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -136,7 +138,7 @@ public class DroneViews {
             String cursor) {
         access.require(Permission.READ);
         List<String> after = Page.after(cursor, 2);
-        List<Line> all = lines(fleet, search == null || search.isBlank() ? null : search);
+        List<Line> all = lines(fleet, SearchWords.of(search));
         Map<UUID, Health.Word> words =
                 standings.words(
                         all.stream()
@@ -282,6 +284,7 @@ public class DroneViews {
                 .query(r -> {
                     codes.put(r.getObject(1, UUID.class), r.getString(2));
                 });
+        HistorySentence words = HistorySentence.in(LocaleContextHolder.getLocale());
         Map<UUID, Summary> lines = new HashMap<>();
         jdbc.sql(
                         """
@@ -335,28 +338,13 @@ public class DroneViews {
                                             ? null
                                             : new LastChange(
                                                     r.getTimestamp(9).toInstant(),
-                                                    inShort(
+                                                    words.inShort(
                                                             r.getString(8),
                                                             "BATTERY".equals(r.getString(11))
                                                                     ? "Battery"
                                                                     : r.getString(10)))));
                 });
         return page.stream().map(l -> lines.get(l.id())).toList();
-    }
-
-    private static String inShort(String event, String place) {
-        return switch (event) {
-            case "DRONE_REGISTERED" -> "Registered";
-            case "COMPONENT_INSTALLED" -> place + " put in";
-            case "COMPONENT_REPLACED" -> place + " swapped";
-            case "COMPONENT_REMOVED" -> place + " taken out";
-            case "CODE" -> "New code";
-            case "NUMBER" -> "Number put right";
-            case "FLEET" -> "Another fleet";
-            case "OUT_OF_USE" -> "Out of use";
-            case "BACK_IN_USE" -> "In use again";
-            default -> "Maintenance";
-        };
     }
 
     @Transactional(readOnly = true)

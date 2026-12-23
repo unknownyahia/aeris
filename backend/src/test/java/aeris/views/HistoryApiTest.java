@@ -86,6 +86,20 @@ class HistoryApiTest extends ApiTest {
                         "Put into " + flying,
                         registered),
                 texts(history));
+        assertEquals(
+                List.of(
+                        "الإخراج من " + flying,
+                        "اختبار السعة: 34.0 ± 0.4 Ah، تبقّى 83%",
+                        "التركيب في " + flying,
+                        "التسجيل بالرقم " + number()),
+                texts(
+                                as(owner)
+                                        .with("Accept-Language", "ar-QA,ar;q=0.9,en;q=0.8")
+                                        .get("/parts/" + battery + "/history")
+                                        .expect(200))
+                        .stream()
+                        .map(says -> says.replaceAll("[\u2068\u2069]", ""))
+                        .toList());
         assertEquals("Past", history.text("items.1.organisation.name"));
         assertEquals("Owner of the past", history.text("items.1.person.name"));
         assertEquals(1, history.at("items.3.sealPosition").asInt());

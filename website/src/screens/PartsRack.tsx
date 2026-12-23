@@ -38,7 +38,7 @@ export function PartsRack({ cells, counts }: { cells: Cell[]; counts: Counts }) 
             >
               <h2>
                 <span className="a-count">{amount(counts[state])}</span> {text.health[state]}
-                <span className="a-soft">, {t.groups[state]}</span>
+                <span className="a-soft">{text.comma + t.groups[state]}</span>
               </h2>
               <div className="a-rack">
                 {list.map((c) => (
@@ -47,7 +47,12 @@ export function PartsRack({ cells, counts }: { cells: Cell[]; counts: Counts }) 
                     type="button"
                     className="a-cell"
                     aria-pressed={c.id === chosen}
-                    aria-label={`${c.code}, ${c.percent == null ? text.health.never : text.health.read(asPercent(c.percent), text.health[state])}`}
+                    aria-label={text.listed(
+                      c.code,
+                      c.percent == null
+                        ? text.health.never
+                        : text.health.read(asPercent(c.percent), text.health[state]),
+                    )}
                     onClick={() => setChosen(c.id)}
                   >
                     <Pack percent={c.percent} />

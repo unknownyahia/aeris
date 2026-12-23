@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { SwapDroneScreen } from "@/screens/SwapDroneScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.swap.which.title };
+export const generateMetadata = titled(() => text.swap.which.title);
 
 type Asked = { params: Promise<{ id: string }>; searchParams: Promise<{ search?: string }> };
 export default async function Page({ params, searchParams }: Asked) {

@@ -9,6 +9,10 @@ import ts from "typescript";
 
 export const frontend = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
+const speaker = path.join(frontend, "tests/stand-ins/speaker.cjs");
+/** Everything that follows is said in this language. */
+export const { speak } = require(speaker);
+const { whileLoading } = require(speaker);
 
 /** `load("ui/health")` gives what src/ui/health.ts exports. */
 export function load(file) {
@@ -16,6 +20,7 @@ export function load(file) {
   Module._resolveFilename = function (request, ...rest) {
     if (request === "next/navigation") return path.join(frontend, "tests/fixtures/navigation.cjs");
     if (request === "next/headers") return path.join(frontend, "tests/stand-ins/next.cjs");
+    if (["#speaker", "@/text/speaker.server"].includes(request)) return speaker;
     return resolve.call(
       this,
       request.startsWith("@/") ? path.join(frontend, "src", request.slice(2)) : request,
@@ -39,7 +44,7 @@ export function load(file) {
       );
   }
   try {
-    return require(path.join(frontend, "src", file));
+    return whileLoading(() => require(path.join(frontend, "src", file)));
   } finally {
     Module._resolveFilename = resolve;
     for (const extension of [".ts", ".tsx"])

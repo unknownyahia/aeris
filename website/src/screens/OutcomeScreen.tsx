@@ -39,7 +39,7 @@ export function OutcomeScreen({ who, now, decision, save }: OutcomeData) {
         </Panel>
         <aside>
           <Panel title={text.decision.why} right={health && <HealthChip health={health} />}>
-            <p className="s-why s-why-small">“{reason}”</p>
+            <p className="s-why s-why-small">{text.quoted(reason)}</p>
             {others && others.length > 0 && (
               <div className="s-why-not">
                 <h3 className="a-label">{text.decision.whyNot}</h3>

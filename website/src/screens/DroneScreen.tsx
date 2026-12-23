@@ -32,7 +32,6 @@ export type DroneData = {
   integrity: Integrity;
 };
 const t = text.drone;
-const madeUp = text.basis.SIMULATED.toLowerCase();
 
 /** What the model in space needs to know about a place, and what it says about it. */
 function placeOf(s: Drone["slots"][number], base: string, swap: boolean, now: string): TwinPlace {
@@ -40,12 +39,13 @@ function placeOf(s: Drone["slots"][number], base: string, swap: boolean, now: st
   const says =
     left == null
       ? t.notAssessed
-      : [text.health.read(percent(left), text.health[stateOf(left)]), s.health?.simulated && madeUp]
-          .filter(Boolean)
-          .join(", ");
+      : text.listed(
+          text.health.read(percent(left), text.health[stateOf(left)]),
+          s.health?.simulated && text.basis.SIMULATED.toLowerCase(),
+        );
   return {
     code: s.code,
-    name: s.name,
+    name: text.place(s.name),
     category: s.category,
     part: s.part && { code: s.part.code, href: `/parts/${s.part.id}` },
     health: s.part ? says : "",
@@ -99,9 +99,10 @@ export function DroneScreen({ who, now, may, drone, history, integrity }: DroneD
               {drone.code}
             </h1>
             <p className="a-lead" style={{ marginBlock: "14px 34px" }}>
-              {[[drone.model.maker, drone.model.name].filter(Boolean).join(" "), drone.fleet?.name]
-                .filter(Boolean)
-                .join(", ")}
+              {text.listed(
+                [drone.model.maker, drone.model.name].filter(Boolean).join(" "),
+                drone.fleet?.name,
+              )}
               .
               <br />
               {!drone.inUse ? t.out : drone.openWork ? t.open(drone.openWork) : noBattery ? t.waits : t.ready}
@@ -144,7 +145,7 @@ export function DroneScreen({ who, now, may, drone, history, integrity }: DroneD
             {drone.slots.map((s) => (
               <li className={change ? "a-line s-slot" : "a-line s-slot s-slot-read"} key={s.code}>
                 <div>
-                  <p className="a-strong">{s.name}</p>
+                  <p className="a-strong">{text.place(s.name)}</p>
                   {s.since && <p className="a-note">{text.battery.sinceBig(longDay(s.since, now))}</p>}
                 </div>
                 {s.part ? (
@@ -163,7 +164,7 @@ export function DroneScreen({ who, now, may, drone, history, integrity }: DroneD
                   <ButtonLink
                     icon={s.part ? "swap" : "plus"}
                     href={`${base}/swap?slot=${s.code}`}
-                    aria-label={`${s.part ? text.actions.swap : t.putIn}: ${s.name}`}
+                    aria-label={`${s.part ? text.actions.swap : t.putIn}: ${text.place(s.name)}`}
                   >
                     {s.part ? text.actions.swap : t.putIn}
                   </ButtonLink>

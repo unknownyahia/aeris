@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import { AccountScreen } from "@/screens/AccountScreen";
 import { sessions } from "@/server/all-sessions";
 import { here, person } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { endOtherSessions } from "../actions";
 
-export const metadata: Metadata = { title: text.account.title };
+export const generateMetadata = titled(() => text.account.title);
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ news?: string }> }) {
   const [{ me, who, now }, { session }, { news }] = await Promise.all([here(), person(), searchParams]);

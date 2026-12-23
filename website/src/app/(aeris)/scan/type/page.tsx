@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { nextOf, purposeOf } from "@/screens/scan-facts";
 import { TypeCodeScreen } from "@/screens/TypeCodeScreen";
 import { findParts } from "@/server/find";
 import { here } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.scan.typed.title };
+export const generateMetadata = titled(() => text.scan.typed.title);
 
 type Asked = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 export default async function Page({ searchParams }: Asked) {

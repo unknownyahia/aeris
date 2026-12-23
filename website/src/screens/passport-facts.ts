@@ -1,7 +1,7 @@
 import type { Basis, BatteryPassport, BatteryUnit, ModelDocument, PartType } from "@/api/types";
 import { text } from "@/text";
 import { fileAddress } from "@/ui/file-address";
-import { amount, longDay, longMonth, percent } from "@/ui/format";
+import { amount, exactPercent, longDay, longMonth, percent, withUnit } from "@/ui/format";
 import { unit } from "./battery-facts";
 import { said } from "./model-facts";
 
@@ -94,7 +94,7 @@ function aboutModel(key: string, type: PartType, documents: ModelDocument[]): Kn
   const lines: Known[] = [];
   if (words.some(Boolean))
     lines.push({
-      words: key === "voltages" ? t.voltages(words) : words.filter(Boolean).join(", "),
+      words: key === "voltages" ? t.voltages(words) : text.listed(...words),
       ...(source && { source: { name: source.document, url: source.url } }),
     });
   for (const { file, kind } of documents)
@@ -111,7 +111,8 @@ const wordsOf: Record<string, (word: string) => string> = {
 function aboutBattery({ key, values }: Fact): Known[] {
   return values.map(({ text: word, number = 0, unit: name, property, basis, at }) => {
     if (word) return { words: wordsOf[key]?.(word) ?? word };
-    const read = `${amount(number)}${name === "%" ? "" : " "}${name ? unit(name) : ""}`;
+    const read =
+      name === "%" ? exactPercent(number) : name ? withUnit(amount(number), unit(name)) : amount(number);
     const words =
       key === "inspections"
         ? t.inspections(number)

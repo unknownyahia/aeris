@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ModelFormScreen } from "@/screens/ModelFormScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { addModel } from "../actions";
 
-export const metadata: Metadata = { title: text.model.newTitle };
+export const generateMetadata = titled(() => text.model.newTitle);
 
 type Props = { searchParams: Promise<{ from?: string; then?: string }> };
 

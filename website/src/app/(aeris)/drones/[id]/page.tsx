@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import { DroneScreen } from "@/screens/DroneScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.places.fleet };
+export const generateMetadata = titled(() => text.places.fleet);
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

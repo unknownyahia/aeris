@@ -56,7 +56,7 @@ export function ImportConfirm({
         {count >= many && ` ${t.slow}`}
       </p>
       <div style={{ display: "grid", gap: "10px" }}>
-        {trouble && <Message tone="weak" title={trouble.mistakes?.[0]?.detail ?? trouble.says} />}
+        {trouble && <Message tone="weak" title={trouble.why ?? trouble.says} />}
         <Button kind="field" large wide busy={busy} disabled={count === 0} onClick={add}>
           {t.add(count)}
         </Button>

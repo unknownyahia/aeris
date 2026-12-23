@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import type { ImportRow } from "@/api/types";
 import { ImportScreen } from "@/screens/ImportScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { confirmImport, registerFromImport, takeImportBack } from "../actions";
 
-export const metadata: Metadata = { title: text.load.title };
+export const generateMetadata = titled(() => text.load.title);
 
 const results: ImportRow["result"][] = ["ADD", "KNOWN", "REFUSED"];
 

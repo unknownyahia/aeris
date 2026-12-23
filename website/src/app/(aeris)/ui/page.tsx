@@ -20,6 +20,7 @@ import {
   Slots,
   Source,
 } from "@/ui";
+import { tongue } from "@/server/tongue";
 import { onlyForBuilders } from "./preview";
 
 export const metadata: Metadata = { title: "Building blocks" };
@@ -152,7 +153,6 @@ const screens = {
     "phone-waiting-no",
     "phone-waiting-empty",
     "passport",
-    "passport-ar",
     "passport-signed-in",
     "passport-elsewhere",
     "passport-unknown",
@@ -180,8 +180,9 @@ const colours = [
 ];
 
 /** All building blocks and all screens, for people who build AERIS. */
-export default function Blocks() {
+export default async function Blocks() {
   onlyForBuilders();
+  await tongue();
   return (
     <main id="content">
       <div className="a-head">

@@ -61,7 +61,7 @@ export function RemarkScreen({ now, who, part, about, photo }: RemarkData) {
   );
   const back = photo ? `/scan/${part.id}` : `/parts/${part.id}`;
   const day = about && longDay(about.observedAt);
-  const by = about && testedBy(about, organisationId, " on ");
+  const by = about && testedBy(about, organisationId, "in a sentence");
   const value = about ? (mainValue(about)?.value ?? null) : null;
 
   async function submit(event: FormEvent) {
@@ -166,7 +166,7 @@ export function RemarkScreen({ now, who, part, about, photo }: RemarkData) {
         )}
         {photo ? [pictures, words] : [words, pictures]}
         <When value={when} onChange={setWhen} />
-        {trouble && <Message tone="weak" title={trouble.mistakes?.[0]?.detail ?? trouble.says} />}
+        {trouble && <Message tone="weak" title={trouble.why ?? trouble.says} />}
       </form>
       <div className="a-phone-end s-test-end">
         <Button type="submit" form="remark" kind="main" wide busy={busy || arrives}>

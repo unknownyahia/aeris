@@ -49,7 +49,7 @@ export function LabelsChoice({
             { label: t.head.battery },
             { label: t.head.number, width: "24%", extra: true },
             { label: t.head.model, width: "26%", extra: true },
-            { label: t.head.since, width: "20%" },
+            { label: t.head.since, width: "24%" },
           ]}
         >
           {labels.map(({ part, type, token, registeredAt }) => (

@@ -5955,7 +5955,7 @@ components:
               $ref: '#/components/schemas/Time'
             text:
               type: string
-              description: A few words, for example Battery swapped.
+              description: A few words, for example "Battery swapped". Arabic when `Accept-Language` asks for it.
           additionalProperties: false
       additionalProperties: false
     DroneModel:
@@ -8422,7 +8422,7 @@ components:
           - COMPONENT_INSTALLED
         text:
           type: string
-          description: One plain sentence.
+          description: One plain sentence, in English, or in Arabic when `Accept-Language` asks for it.
         drone:
           type:
           - object

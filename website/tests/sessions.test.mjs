@@ -135,6 +135,10 @@ test(
     next.request();
     const odd = await code.signin(at("/auth/signin?change=delete_account&return=/parts"));
     assert.equal(new URL(odd.headers.get("location")).searchParams.get("kc_action"), null);
+    // Its pages speak the language of ours.
+    assert.equal(new URL(odd.headers.get("location")).searchParams.get("ui_locales"), "en");
+    const arabic = await code.signin(at("/auth/signin", { cookie: "__Host-aeris-language=ar" }));
+    assert.equal(new URL(arabic.headers.get("location")).searchParams.get("ui_locales"), "ar");
   },
 );
 

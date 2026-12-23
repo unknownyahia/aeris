@@ -113,9 +113,7 @@ export function Twin({ code, places, children }: { code: string; places: TwinPla
                     <span className="t-dot" aria-hidden="true" />
                   )}
                   <span className="a-only-read">
-                    {[place.name, place.part?.code ?? text.drone.empty, place.health]
-                      .filter(Boolean)
-                      .join(", ")}
+                    {text.listed(place.name, place.part?.code ?? text.drone.empty, place.health)}
                   </span>
                 </button>
               </li>
@@ -127,9 +125,7 @@ export function Twin({ code, places, children }: { code: string; places: TwinPla
                 <div>
                   <p className="a-strong">{open.name}</p>
                   <p className="a-soft">
-                    {open.part
-                      ? [open.part.code, open.health, open.since].filter(Boolean).join(", ")
-                      : text.drone.empty}
+                    {open.part ? text.listed(open.part.code, open.health, open.since) : text.drone.empty}
                   </p>
                 </div>
                 <div className="a-actions">

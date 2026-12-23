@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import { HistoryScreen } from "@/screens/HistoryScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.history.path };
+export const generateMetadata = titled(() => text.history.path);
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ from?: string }> };
 
 export default async function Page({ params, searchParams }: Props) {

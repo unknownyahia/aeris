@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import type { BatteryUnit, Identifier, NumberScheme } from "@/api/types";
 import { text } from "@/text";
 import { Button, Choice, Field, Message, SelectField, useSave } from "@/ui";
-import { dayAndTime, fromDayAndTime } from "@/ui/format";
+import { dayAndTime, fromDayAndTime, latinDigits } from "@/ui/format";
 import type { NumbersData } from "./NumbersScreen";
 import { factsFrom, isNumber, wrongFact, type TypedFacts, type Wrong } from "./number-facts";
 
@@ -216,11 +216,12 @@ export function ReplaceElectronics({
     clear();
     if (!when) return say("when", t.whenFuture);
     if (when > dayAndTime(new Date().toISOString())) return say("when", t.whenFuture);
-    if (cycles.trim() && !/^\d{1,6}$/.test(cycles.trim())) return say("cycles", t.oldNumber);
+    const counted = latinDigits(cycles).trim();
+    if (counted && !/^\d{1,6}$/.test(counted)) return say("cycles", t.oldNumber);
     if (value.trim() && !isNumber(value)) return say("value", t.valueMissing);
     const saved = await send({
       changedAt: fromDayAndTime(when),
-      ...(cycles.trim() ? { oldCycles: Number(cycles.trim()) } : {}),
+      ...(counted ? { oldCycles: Number(counted) } : {}),
       ...(note.trim().length >= 3 ? { note: note.trim() } : {}),
       ...(old ? { replaces: old.id } : {}),
       ...(value.trim() ? { newNumber: { scheme: "ELECTRONICS_ID" as const, value: value.trim() } } : {}),

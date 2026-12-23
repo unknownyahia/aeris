@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import { FlightScreen } from "@/screens/FlightScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.flight.fly };
+export const generateMetadata = titled(() => text.flight.fly);
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

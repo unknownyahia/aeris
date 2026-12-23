@@ -13,6 +13,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -245,7 +246,11 @@ public class HistoryViews {
                 r.getObject("id", UUID.class),
                 r.getTimestamp("at").toInstant(),
                 type,
-                HistorySentence.of(type, json.readValue(r.getString("facts"), FACTS), ofDrone),
+                HistorySentence.in(LocaleContextHolder.getLocale())
+                        .of(
+                                type,
+                                new HistoryFacts(json.readValue(r.getString("facts"), FACTS)),
+                                ofDrone),
                 thing(r, "drone"),
                 thing(r, "part"),
                 organisation == null

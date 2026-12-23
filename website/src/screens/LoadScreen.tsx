@@ -48,7 +48,7 @@ export function LoadScreen({ who, now, may, devices, protocols, zones, files, st
                   <div key={names}>
                     <dt>
                       {names.split(", ").map((name) => (
-                        <code key={name} className="a-code">
+                        <code key={name} className="a-code" lang="en">
                           {name}
                         </code>
                       ))}

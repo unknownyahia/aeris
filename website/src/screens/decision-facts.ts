@@ -1,5 +1,5 @@
 import type { Decision, Outcome, Part, Permission, Route, YearInNumbers } from "@/api/types";
-import { amount } from "@/ui/format";
+import { amount, latinDigits } from "@/ui/format";
 
 // Small, tested rules about decisions. The backend checks everything again.
 
@@ -49,7 +49,7 @@ export function byRoute(decisions: Decision[]): { route: Route; list: Decision[]
  * thousands, with one or two digits it stands before the cents. Nothing else is guessed.
  */
 export function moneyOf(typed: string): number | null {
-  const words = typed.trim().replace(/^[−–]/, "-").replace(/\s/g, "");
+  const words = latinDigits(typed).trim().replace(/^[−–]/, "-").replace(/\s/g, "");
   if (/^-?\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(words)) return Number(words.replaceAll(",", ""));
   if (/^-?\d+([.,]\d{1,2})?$/.test(words)) return Number(words.replace(",", "."));
   return null;

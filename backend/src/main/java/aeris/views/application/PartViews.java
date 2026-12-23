@@ -19,6 +19,7 @@ import aeris.parts.api.PartNumbers;
 import aeris.parts.api.PartTypeShort;
 import aeris.shared.Page;
 import aeris.shared.Refusal;
+import aeris.shared.SearchWords;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
@@ -232,7 +233,7 @@ public class PartViews {
         // first
         // question asks little about many, and the second one a lot about few.
         // A scanner types the whole address of a label into the field, and that finds its part too.
-        String words = search == null || search.isBlank() ? null : search;
+        String words = SearchWords.of(search);
         List<Place> all =
                 jdbc
                         .sql(

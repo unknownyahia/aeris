@@ -23,13 +23,11 @@ export const isNumber = (value: string) => /[\p{L}\p{N}]/u.test(value);
 
 /** What ended, and when: "Replaced until 25 August, New electronics". */
 export const ended = (number: Identifier, now: string) =>
-  [
-    number.scheme === "OWN_CODE" ? null : text.numbers.states[number.status],
+  text.listed(
+    number.scheme !== "OWN_CODE" && text.numbers.states[number.status],
     number.endedAt && text.numbers.until(longDay(number.endedAt, now)),
-    number.scheme === "OWN_CODE" ? null : number.note,
-  ]
-    .filter(Boolean)
-    .join(", ");
+    number.scheme !== "OWN_CODE" && number.note,
+  );
 
 export type TypedFacts = {
   code: string;

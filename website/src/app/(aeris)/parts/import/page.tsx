@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import type { Protocol } from "@/api/types";
 import { LoadScreen } from "@/screens/LoadScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { startImport } from "./actions";
 
-export const metadata: Metadata = { title: text.load.title };
+export const generateMetadata = titled(() => text.load.title);
 
 /** Qatar first, because AERIS starts there, and then the clock that needs no country. */
 const zones = [...new Set(["Asia/Qatar", "UTC", ...Intl.supportedValuesOf("timeZone").sort(byCity)])];

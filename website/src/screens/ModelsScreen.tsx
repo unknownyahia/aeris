@@ -1,7 +1,7 @@
 import type { DroneModel, PartType, Permission } from "@/api/types";
 import { text } from "@/text";
 import { ButtonLink, Columns, Empty, Frame, Head, Panel, Slots, Tabs, TypePlate, type Who } from "@/ui";
-import { amount } from "@/ui/format";
+import { amount, withUnit } from "@/ui/format";
 import { Link } from "@/ui/link";
 import { nameOf, placesOf } from "./drone-facts";
 import { DroneDrawing } from "./DroneDrawing";
@@ -116,10 +116,13 @@ function Plate({ type }: { type: PartType }) {
           maker={type.maker || type.name}
           what={type.code}
           facts={[
-            { label: plate.capacity, value: model ? `${amount(model.ratedCapacityAh)} Ah` : none },
-            { label: plate.voltage, value: model ? `${amount(model.nominalVoltageV)} V` : none },
-            { label: plate.energy, value: model?.ratedEnergyWh ? `${amount(model.ratedEnergyWh)} Wh` : none },
-            { label: plate.weight, value: model?.massKg ? `${amount(model.massKg)} kg` : none },
+            { label: plate.capacity, value: model ? withUnit(amount(model.ratedCapacityAh), "Ah") : none },
+            { label: plate.voltage, value: model ? withUnit(amount(model.nominalVoltageV), "V") : none },
+            {
+              label: plate.energy,
+              value: model?.ratedEnergyWh ? withUnit(amount(model.ratedEnergyWh), "Wh") : none,
+            },
+            { label: plate.weight, value: model?.massKg ? withUnit(amount(model.massKg), "kg") : none },
           ]}
         />
       </Link>

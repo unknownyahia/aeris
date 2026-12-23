@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { recordMaintenance } from "../../actions";
 import { MaintenanceScreen } from "@/screens/MaintenanceScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.maintenance.title };
+export const generateMetadata = titled(() => text.maintenance.title);
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

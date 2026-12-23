@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { OutcomeScreen } from "@/screens/OutcomeScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { recordOutcome } from "../../actions";
 
-export const metadata: Metadata = { title: text.decision.tell };
+export const generateMetadata = titled(() => text.decision.tell);
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

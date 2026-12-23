@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ChangeDroneScreen } from "@/screens/ChangeDroneScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { moveDrone, renameDrone, setDroneUse } from "../../actions";
 
-export const metadata: Metadata = { title: text.actions.change };
+export const generateMetadata = titled(() => text.actions.change);
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

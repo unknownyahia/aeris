@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { ModelScreen } from "@/screens/ModelScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { addDocument, removeDocument } from "../actions";
 
-export const metadata: Metadata = { title: text.model.models };
+export const generateMetadata = titled(() => text.model.models);
 
 type Props = { params: Promise<{ id: string }> };
 

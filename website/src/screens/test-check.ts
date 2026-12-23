@@ -1,5 +1,5 @@
 import { text } from "@/text";
-import { amount } from "@/ui/format";
+import { amount, latinDigits } from "@/ui/format";
 import { stateOf, type State } from "@/ui/health";
 
 /** The parts of a protocol that the form needs. See docs/battery-test-protocol.md. */
@@ -14,8 +14,9 @@ export type ProtocolBody = {
 };
 export type Typed = Record<string, string>;
 export const number = (typed: string | undefined) => {
-  const value = Number((typed ?? "").trim().replace(",", "."));
-  return (typed ?? "").trim() === "" || Number.isNaN(value) ? null : value;
+  const word = latinDigits(typed ?? "").trim();
+  const value = Number(word.replace(",", "."));
+  return word === "" || Number.isNaN(value) ? null : value;
 };
 /**
  * What was measured is true, also when the protocol wants something else. So the form says what AERIS will make of it, and

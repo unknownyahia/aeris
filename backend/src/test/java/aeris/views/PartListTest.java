@@ -85,6 +85,10 @@ class PartListTest extends ApiTest {
         assertEquals(
                 untested.toString(),
                 as(owner).get("/parts?search=a%204%20" + tail).expect(200).text("items.0.id"));
+        assertEquals(
+                untested.toString(),
+                as(owner).get("/parts?search=a%20%D9%A4%20" + tail).expect(200).text("items.0.id"),
+                "the 4 of an Arabic keyboard");
         String serial =
                 as(owner).get("/parts?category=MOTOR").expect(200).text("items.0.serialNumber");
         assertEquals(

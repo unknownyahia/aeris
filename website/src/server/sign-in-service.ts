@@ -1,5 +1,6 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import * as oidc from "openid-client";
+import type { Language } from "@/text/language";
 import { origin } from "./answers";
 import { needSetting, safeAddress, setting } from "./settings";
 
@@ -65,7 +66,11 @@ async function connect(): Promise<oidc.Configuration> {
 }
 
 /** The address where the person signs in, and what to remember until the person is back. */
-export async function start(back: string, change?: string): Promise<{ to: URL; flow: Flow }> {
+export async function start(
+  back: string,
+  language: Language,
+  change?: string,
+): Promise<{ to: URL; flow: Flow }> {
   const flow: Flow = {
     state: oidc.randomState(),
     nonce: oidc.randomNonce(),
@@ -80,6 +85,8 @@ export async function start(back: string, change?: string): Promise<{ to: URL; f
     nonce: flow.nonce,
     code_challenge: await oidc.calculatePKCECodeChallenge(flow.verifier),
     code_challenge_method: "S256",
+    // Its pages speak the language of the page that the person comes from.
+    ui_locales: language,
     ...(change ? { kc_action: change } : {}),
   });
   return { to, flow };

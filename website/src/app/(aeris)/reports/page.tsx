@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import { ReportsScreen } from "@/screens/ReportsScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.places.reports };
+export const generateMetadata = titled(() => text.places.reports);
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ year?: string }> }) {
   const { year: wanted } = await searchParams;

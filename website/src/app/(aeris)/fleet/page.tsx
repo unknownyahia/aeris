@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import { FleetScreen, type FleetFilter } from "@/screens/FleetScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.places.fleet };
+export const generateMetadata = titled(() => text.places.fleet);
 
 type Asked = Record<"fleet" | "health" | "todo" | "search" | "after", string | undefined>;
 const healths = ["GOOD", "WORN", "WEAK", "NOT_ENOUGH_DATA"] as const;

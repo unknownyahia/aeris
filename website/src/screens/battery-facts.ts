@@ -1,6 +1,6 @@
 import type { Assessment, BatteryModel, Evidence, Integrity, Part, PartSummary } from "@/api/types";
 import { text } from "@/text";
-import { amount, longDay, measured } from "@/ui/format";
+import { amount, longDay, measured, tolerance, withUnit } from "@/ui/format";
 import { percentOf } from "@/ui/health";
 
 // Small, tested rules that several screens share. Everything here only arranges what the API delivered.
@@ -24,7 +24,7 @@ export const healthPoints = (results: Assessment[]) =>
   });
 
 const symbols: Record<string, string> = { mOhm: "mΩ", degC: "°C" };
-export const unit = (name: string) => symbols[name] ?? name;
+export const unit = (name: string) => (name === "cycles" ? text.cycles : (symbols[name] ?? name));
 /** The value a test is about: "34.0 Ah" and "± 0.4". */
 export function mainValue(test: Evidence) {
   const property = { CAPACITY_TEST: "DISCHARGE_CAPACITY", RESISTANCE_TEST: "PACK_RESISTANCE" }[
@@ -36,7 +36,7 @@ export function mainValue(test: Evidence) {
   // Every digit that somebody typed stays: whoever looks for a slip has to see that it says 3.69 and not 36.9.
   const typed = amount(value.value);
   const shown = typed.length > read.value.length ? typed : read.value;
-  return { value: `${shown} ${unit(value.unit)}`, exact: read.exact ? `± ${read.exact}` : "" };
+  return { value: withUnit(shown, unit(value.unit)), exact: read.exact ? tolerance(read.exact) : "" };
 }
 /** What the check of the history found, in one or two sentences. */
 export const brokenHistory = ({ problems: [first] }: Integrity) =>
@@ -47,12 +47,14 @@ export const brokenHistory = ({ problems: [first] }: Integrity) =>
 export const rowAddress = ({ importId, row }: NonNullable<Evidence["fromFile"]>) =>
   `/parts/import/${importId}?row=${row}#row-${row}`;
 /** Who tested: the own person and device, or only the name of another organisation. "By hand" is no device. */
-export const testedBy = (test: Evidence, organisationId: string, between = ", ") =>
-  test.organisation.id !== organisationId
-    ? test.organisation.name
-    : test.source.kind === "PERSON" && test.person
-      ? test.person.name
-      : [test.person?.name, test.source.name].filter(Boolean).join(between);
+export function testedBy(test: Evidence, organisationId: string, inSentence?: "in a sentence") {
+  if (test.organisation.id !== organisationId) return test.organisation.name;
+  const person = test.person?.name;
+  if (test.source.kind === "PERSON" && person) return person;
+  return inSentence && person
+    ? text.personOn(person, test.source.name)
+    : text.listed(person, test.source.name);
+}
 
 export function whereText(where: Part["where"] | PartSummary["where"]) {
   if (where.state === "INSTALLED" && where.drone) return text.decide.inDrone(where.drone.code);

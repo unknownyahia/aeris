@@ -5,8 +5,11 @@ import type { ErrorCode } from "@/api/types";
 import { text } from "@/text";
 import { sessionLost } from "./still-there";
 
-/** What went wrong, in words, and at which field. `mistakes` are for a form that needs more than one sentence. */
-export type Trouble = { code?: ErrorCode; field?: string; says: string; mistakes?: Mistake[] };
+/**
+ * What went wrong, in words, and at which field. `why` names the values, where the backend says them. `mistakes` are for a
+ * form that needs more than one sentence.
+ */
+export type Trouble = { code?: ErrorCode; field?: string; says: string; why?: string; mistakes?: Mistake[] };
 /** Saves something. The key comes first: the same key twice creates one thing. */
 export type Save<A extends unknown[], T> = (key: string, ...content: A) => Promise<Result<T>>;
 
@@ -48,7 +51,9 @@ export function useSave<A extends unknown[], T>(save: Save<A, T>) {
     }
     if (answer.code === "SIGN_IN_REQUIRED") window.dispatchEvent(new Event(sessionLost));
     const { code, field, mistakes } = answer;
-    setTrouble({ code, field, says: text.errors[code], mistakes });
+    const [first] = mistakes ?? [];
+    const why = first && text.because(first.code, first.detail);
+    setTrouble({ code, field, says: text.errors[code], why, mistakes });
     return null;
   }
   /** What to show at a field, and what to show below the form because it belongs to no field of it. */

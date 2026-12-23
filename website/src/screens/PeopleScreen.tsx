@@ -77,7 +77,7 @@ export function PeopleScreen({
                 <td style={{ fontWeight: 600 }}>{text.roles[m.role].name}</td>
                 <td className="a-extra">
                   {m.fleets.length
-                    ? m.fleets.map((id) => fleets.find((f) => f.id === id)?.name).join(", ")
+                    ? text.listed(...m.fleets.map((id) => fleets.find((f) => f.id === id)?.name))
                     : t.all}
                 </td>
                 <td className="a-extra a-number">{shortDay(m.since, now)}</td>

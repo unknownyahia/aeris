@@ -17,7 +17,7 @@ import {
   type Save,
 } from "@/ui";
 import { Link } from "@/ui/link";
-import { amount, longDay, monthYear, percent } from "@/ui/format";
+import { amount, longDay, monthYear, percent, withUnit } from "@/ui/format";
 import { healthPoints, testedBy, valid, valueOf, whereText } from "./battery-facts";
 import { DecideForm } from "./DecideForm";
 import { HowSure } from "./HowSure";
@@ -74,8 +74,11 @@ export function DecideScreen({ who, now, part, model, tests, results, alike, sav
             name: t.resistance,
             value:
               first && first !== latest && latest.value / first.value > 1.05
-                ? `${amount(latest.value, 0)} mΩ, ${t.resistanceTimes(latest.value / first.value)}`
-                : `${amount(latest.value, 0)} mΩ`,
+                ? text.listed(
+                    withUnit(amount(latest.value, 0), "mΩ"),
+                    t.resistanceTimes(latest.value / first.value),
+                  )
+                : withUnit(amount(latest.value, 0), "mΩ"),
             note: t.resistanceWhy,
           },
         ]
@@ -94,7 +97,7 @@ export function DecideScreen({ who, now, part, model, tests, results, alike, sav
           {
             name: t.damage,
             value: inspection.note ?? text.sure.photo,
-            note: t.checkedBy(testedBy(inspection, who.organisationId, " on "), photos.length),
+            note: t.checkedBy(testedBy(inspection, who.organisationId, "in a sentence"), photos.length),
             more: photos.length > 0 && (
               <div className="s-fact-photos">
                 <Photos photos={photos} about={t.photos(part.code)} />
@@ -187,9 +190,9 @@ function Alike({ alike, left, now }: Pick<DecideData, "alike" | "now"> & { left:
           <Boxes decisions={alike} />
           {wrong.slice(0, 3).map((d) => (
             <p className="s-said" key={d.id}>
-              “{d.last.note}”{" "}
+              {text.quoted(d.last.note!)}{" "}
               <Link className="a-note" href={`/decisions/${d.id}`}>
-                {d.part.code}, {longDay(d.last.recordedAt, now)}
+                {text.listed(d.part.code, longDay(d.last.recordedAt, now))}
               </Link>
             </p>
           ))}

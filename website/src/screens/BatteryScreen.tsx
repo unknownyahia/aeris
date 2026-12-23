@@ -25,7 +25,7 @@ import {
   TypePlate,
   type Who,
 } from "@/ui";
-import { amount, duration, longDay, longMonth, shortDay } from "@/ui/format";
+import { amount, duration, longDay, longMonth, shortDay, withUnit } from "@/ui/format";
 import {
   brokenHistory,
   chemistry,
@@ -114,23 +114,23 @@ export function BatteryScreen({ who, now, may, part, model, tests, results, inte
               },
               ...(model
                 ? [
-                    { label: t.plate.capacity, value: `${amount(model.ratedCapacityAh)} Ah` },
-                    { label: t.plate.voltage, value: `${amount(model.nominalVoltageV)} V` },
+                    { label: t.plate.capacity, value: withUnit(amount(model.ratedCapacityAh), "Ah") },
+                    { label: t.plate.voltage, value: withUnit(amount(model.nominalVoltageV), "V") },
                     // What the maker does not say has no field on the plate.
                     ...(model.ratedEnergyWh
-                      ? [{ label: t.plate.energy, value: `${amount(model.ratedEnergyWh)} Wh` }]
+                      ? [{ label: t.plate.energy, value: withUnit(amount(model.ratedEnergyWh), "Wh") }]
                       : []),
-                    ...(model.massKg ? [{ label: t.plate.weight, value: `${amount(model.massKg)} kg` }] : []),
+                    ...(model.massKg
+                      ? [{ label: t.plate.weight, value: withUnit(amount(model.massKg), "kg") }]
+                      : []),
                     ...(model.chemistry || model.cellsInSeries
                       ? [
                           {
                             label: t.plate.chemistry,
-                            value: [
+                            value: text.listed(
                               model.chemistry && chemistry[model.chemistry],
-                              model.cellsInSeries && t.cells(model.cellsInSeries),
-                            ]
-                              .filter(Boolean)
-                              .join(", "),
+                              model.cellsInSeries ? t.cells(model.cellsInSeries) : null,
+                            ),
                           },
                         ]
                       : []),
@@ -189,7 +189,10 @@ export function BatteryScreen({ who, now, may, part, model, tests, results, inte
               <div>
                 <p className="a-lead" style={{ maxWidth: "44ch", fontSize: "var(--text-l)" }}>
                   {t.of}{" "}
-                  {t.measured(longDay(newest.observedAt), testedBy(newest, who.organisationId, " on "))}{" "}
+                  {t.measured(
+                    longDay(newest.observedAt),
+                    testedBy(newest, who.organisationId, "in a sentence"),
+                  )}{" "}
                   {part.health?.reasons.includes("TEST_TOO_OLD")
                     ? t.old
                     : second && t.agrees(second.days ?? 0)}
@@ -401,7 +404,7 @@ function TestRows({
                 className="a-link a-note"
                 href={fileAddress(report.id)}
                 title={report.name}
-                aria-label={`${text.actions.report}, ${day}: ${report.name}`}
+                aria-label={`${text.listed(text.actions.report, day)}: ${report.name}`}
               >
                 <Icon name="file" size={17} />
                 {text.actions.report}
@@ -412,7 +415,7 @@ function TestRows({
                 className="a-link a-note"
                 href={rowAddress(test.fromFile)}
                 title={text.sure.tableRow(test.fromFile.fileName, test.fromFile.row)}
-                aria-label={`${t.file}, ${day}: ${text.sure.tableRow(test.fromFile.fileName, test.fromFile.row)}`}
+                aria-label={`${text.listed(t.file, day)}: ${text.sure.tableRow(test.fromFile.fileName, test.fromFile.row)}`}
               >
                 <Icon name="upload" size={17} />
                 {t.file}
@@ -449,7 +452,7 @@ function TestRows({
         <tr className="s-was">
           <td />
           <td colSpan={5}>
-            <Photos photos={photos} about={`${t.kinds[test.kind]}, ${longDay(test.observedAt, now)}`} />
+            <Photos photos={photos} about={text.listed(t.kinds[test.kind], longDay(test.observedAt, now))} />
           </td>
         </tr>
       )}

@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { ProtocolsScreen } from "@/screens/ProtocolsScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { activateProtocol } from "../actions";
 
-export const metadata: Metadata = { title: text.protocols.title };
+export const generateMetadata = titled(() => text.protocols.title);
 
 export default async function Page() {
   const { api, who, may, now } = await here();

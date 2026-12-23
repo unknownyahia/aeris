@@ -1,12 +1,12 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DecideScreen } from "@/screens/DecideScreen";
 import { mayDecide } from "@/screens/decision-facts";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { decide } from "../../../decisions/actions";
 
-export const metadata: Metadata = { title: text.actions.decide };
+export const generateMetadata = titled(() => text.actions.decide);
 const kind = ["CAPACITY_TEST", "RESISTANCE_TEST", "INSPECTION"] as const;
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {

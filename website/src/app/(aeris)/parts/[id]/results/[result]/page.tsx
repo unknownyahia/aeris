@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ResultScreen } from "@/screens/ResultScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.sure.how };
+export const generateMetadata = titled(() => text.sure.how);
 
 export default async function Page({ params }: { params: Promise<{ id: string; result: string }> }) {
   const { id, result: assessmentId } = await params;

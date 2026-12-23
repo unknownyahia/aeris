@@ -24,6 +24,7 @@ This is the first public version. What came before it were drafts, and nobody us
 - **Labels.** Every battery has a label that opens its page. Whoever may not see the battery reads what the maker says, in English or Arabic, and nothing about this one battery. A lost label opens nothing any more.
 - **The battery passport.** The 50 facts that the EU will ask about a large battery, each one known or not known yet, with where it comes from. AERIS fills in the seven official forms of the IDTA and hands them to other programs, as Asset Administration Shell or as linked data (JSON-LD).
 - **Find anything.** The places and the search stay in view while a long page goes by, and the tab of the browser says which battery or drone it shows. The key `/` opens the search on every page. All parts stand in one table, and all tests of a year go to Excel, the wrong ones too, each with the reason.
+- **Arabic.** Every page speaks English or Arabic, with its own right-to-left layout, the sentences of the history and the pages for signing in too. AERIS begins in the language of the browser, and one press changes it. Whoever types ٣٤٫٥ is understood.
 - **Organisations.** Several of them use one AERIS and never see each other. The database itself keeps them apart.
 - **People.** Five roles, invitations with a link that works once, sessions for a working day. The browser holds only a random word.
 - **A history that nobody can change without being found.** Every record carries a seal, and every night one fingerprint of all of them leaves the database.

@@ -3,7 +3,7 @@ import { Link } from "./link";
 import encodeQR from "qr";
 import type { Basis, Health } from "@/api/types";
 import { text } from "@/text";
-import { amount, measured, percent as asPercent, points } from "./format";
+import { amount, measured, percent as asPercent, points, withUnit } from "./format";
 import { limits, percentOf, ruler, stateOf, type State } from "./health";
 import { Icon, type IconName } from "./icons";
 
@@ -84,7 +84,7 @@ export function Caliper({ health, small }: { health: Health | null; small?: bool
   const state = stateOf(left);
   const { marks, numbers } = ruler(rated);
   const read = measured(value, off);
-  const exact = `${read.both} Ah`;
+  const exact = withUnit(read.both, "Ah");
   const lost = rated - value;
   return (
     <div

@@ -207,7 +207,7 @@ export function SwapScreen({ now, organisationId, drone, slot, out, next, volts 
         </fieldset>
       )}
       {!stopped && <When value={when} onChange={setWhen} />}
-      {trouble && !changed && <Message tone="weak" title={trouble.mistakes?.[0]?.detail ?? trouble.says} />}
+      {trouble && !changed && <Message tone="weak" title={trouble.why ?? trouble.says} />}
     </PhonePage>
   );
 }

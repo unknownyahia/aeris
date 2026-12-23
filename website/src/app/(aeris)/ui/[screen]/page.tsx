@@ -55,6 +55,8 @@ import { ToDoScreen } from "@/screens/ToDoScreen";
 import { WaitingView } from "@/screens/WaitingScreen";
 import { WorkQueueScreen } from "@/screens/WorkQueueScreen";
 import * as sample from "@/screens/samples";
+import { tongue } from "@/server/tongue";
+import { text } from "@/text";
 import * as save from "../actions";
 import { onlyForBuilders } from "../preview";
 import { SearchPreview } from "./search";
@@ -93,7 +95,7 @@ const swapData = {
   ...{ now, drone: sample.drone, slot: sample.drone.slots[0], out: part, volts: sample.volts },
   organisationId: who.organisationId,
 };
-const passportData = { otherHref: "/ui/passport-ar", here: `/p/${sample.label.token}` };
+const passportData = { here: `/p/${sample.label.token}` };
 const importData = {
   ...{ who, now, may },
   calibratedUntil: sample.source.calibratedUntil,
@@ -560,7 +562,7 @@ const screens: Record<string, () => ReactNode> = {
   "test-not-possible": () => <TestNotPossible part={part} missing="device" maySetUp />,
   organisation: () => (
     <OrganisationScreen
-      who={{ ...who, person: sample.me.name, role: "Owner" }}
+      who={{ ...who, person: sample.me.name, role: text.roles.OWNER.name }}
       me={sample.me}
       rename={save.renameOrganisation}
       open={save.open}
@@ -580,14 +582,14 @@ const screens: Record<string, () => ReactNode> = {
   ),
   join: () => <JoinScreen me={{ ...sample.me, memberships: [] }} create={save.create} />,
   invitation: () => <InvitationScreen me={sample.me} accept={save.accept} />,
-  scan: () => <ScanScreen {...scanData} title="Scan a label" state="looking" />,
+  scan: () => <ScanScreen {...scanData} title={text.scan.title} state="looking" />,
   "scan-found": () => <ScanScreen {...scanData} title="" state="found" code="BAT-0142" />,
   "scan-unknown": () => (
     <ScanScreen
       {...scanData}
       title=""
       state="unknown"
-      other={{ label: "See what the maker says", href: "/ui/passport" }}
+      other={{ label: text.scan.maker, href: "/ui/passport" }}
     />
   ),
   "scan-blocked": () => <ScanScreen {...scanData} title="" state="blocked" />,
@@ -672,12 +674,10 @@ const screens: Record<string, () => ReactNode> = {
   "phone-waiting-empty": () => (
     <WaitingView looked mine={[]} others={sample.waiting.slice(0, 1)} why={null} going={false} now={now} />
   ),
-  passport: () => <PublicPassportScreen {...passportData} language="en" passport={sample.passport} />,
-  "passport-ar": () => <PublicPassportScreen {...passportData} language="ar" passport={sample.passport} />,
+  passport: () => <PublicPassportScreen {...passportData} passport={sample.passport} />,
   "passport-signed-in": () => (
     <PublicPassportScreen
       {...passportData}
-      language="en"
       passport={{ ...sample.passport, documents: [] }}
       you={{ organisation: "Al Wakra Drone Repair", partnerCode: sample.partners.yourCode }}
     />
@@ -685,7 +685,6 @@ const screens: Record<string, () => ReactNode> = {
   "passport-elsewhere": () => (
     <PublicPassportScreen
       {...passportData}
-      language="en"
       passport={sample.passport}
       you={{
         organisation: "Al Wakra Drone Repair",
@@ -693,7 +692,7 @@ const screens: Record<string, () => ReactNode> = {
       }}
     />
   ),
-  "passport-unknown": () => <PublicPassportScreen {...passportData} language="en" passport={null} />,
+  "passport-unknown": () => <PublicPassportScreen {...passportData} passport={null} />,
   label: () => <LabelScreen {...labelData} />,
   "label-replaced": () => (
     <LabelScreen {...labelData} onThisComputer part={{ ...part, labels: [sample.label, sample.lostLabel] }} />
@@ -713,6 +712,8 @@ const screens: Record<string, () => ReactNode> = {
 
 export default async function Preview({ params }: { params: Promise<{ screen: string }> }) {
   onlyForBuilders();
+  await tongue();
+  who.role = text.roles.FLEET_MANAGER.name;
   const screen = screens[(await params).screen];
   return screen ? screen() : notFound();
 }

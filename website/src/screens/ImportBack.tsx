@@ -87,7 +87,7 @@ export function ImportBack({
               }}
             />
           )}
-          {trouble && <Message tone="weak" title={trouble.mistakes?.[0]?.detail ?? trouble.says} />}
+          {trouble && <Message tone="weak" title={trouble.why ?? trouble.says} />}
           <div className="a-actions">
             <Button type="submit" busy={busy}>
               {t.backGo(count)}

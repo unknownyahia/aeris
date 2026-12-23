@@ -101,7 +101,10 @@ export function PartsScreen({ who, now, batteries, changed }: PartsData) {
                       <td>
                         {whereText(p.where)}
                         {p.where.since && (
-                          <span className="a-soft">, {text.battery.since(longDay(p.where.since, now))}</span>
+                          <span className="a-soft">
+                            {text.comma}
+                            {text.battery.since(longDay(p.where.since, now))}
+                          </span>
                         )}
                       </td>
                       <td className="a-extra a-number">

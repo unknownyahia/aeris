@@ -74,7 +74,7 @@ export function ToDoScreen({ who, now, item, solvers, mayChange, change }: ToDoD
                   item.assignedTo ? text.queue.waitsFor(item.assignedTo.name) : text.queue.solves[item.kind]
                 }
               >
-                {!item.assignedTo && solvers.map((s) => s.person.name).join(", ")}
+                {!item.assignedTo && text.listed(...solvers.map((s) => s.person.name))}
               </Line>
             </ul>
           </Panel>

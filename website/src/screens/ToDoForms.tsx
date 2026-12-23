@@ -41,7 +41,7 @@ export function GiveForm({
           { value: "", label: t.nobody },
           ...solvers.map((s) => ({
             value: s.person.id,
-            label: `${s.person.name}, ${text.roles[s.role].name.toLowerCase()}`,
+            label: text.listed(s.person.name, text.roles[s.role].name.toLowerCase()),
           })),
         ]}
       />

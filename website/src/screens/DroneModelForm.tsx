@@ -6,11 +6,13 @@ import { Button, ButtonLink, Columns, Field, Message, Panel, useSave } from "@/u
 import { howMany, placesOf } from "./drone-facts";
 import { DroneDrawing } from "./DroneDrawing";
 import type { DroneModelData } from "./DroneModelScreen";
+import { latinDigits } from "@/ui/format";
 
 const t = text.droneModels;
 type Counted = keyof typeof howMany;
 const whole = (typed: string, what: Counted) => {
-  const count = /^\s*\d{1,3}\s*$/.test(typed) ? Number(typed) : NaN;
+  const word = latinDigits(typed).trim();
+  const count = /^\d{1,3}$/.test(word) ? Number(word) : NaN;
   return count >= howMany[what][0] && count <= howMany[what][1] ? count : null;
 };
 

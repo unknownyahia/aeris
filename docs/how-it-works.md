@@ -120,7 +120,8 @@ Every page is a screen in `website/src/screens` that gets everything as properti
 | `/parts/<id>/photo` | Phone: a photo, with or without words | `RemarkScreen` |
 | `/waiting` | What this phone could not send yet, and what AERIS did not take | `WaitingScreen` |
 | `/send` | No page: takes one test or one swap from the outbox of a phone | |
-| `/p/<token>`, `/p/<token>/<file>` | What the code on a label opens: the battery for whoever may see it, and for everybody else what the maker says, with the public documents. `?in=ar` or `?in=en` chooses the language | `PublicPassportScreen` |
+| `/p/<token>`, `/p/<token>/<file>` | What the code on a label opens: the battery for whoever may see it, and for everybody else what the maker says, with the public documents | `PublicPassportScreen` |
+| `/language` | No page: somebody chooses English or Arabic, and the page they were on comes back in it | |
 | `/ui`, `/ui/<name>` | All building blocks and screens with sample data, only in development | |
 
 A person without an organisation sees `/join`. A person who is not signed in is sent to `/sign-in` and comes back to the same address afterwards.
@@ -195,6 +196,8 @@ A file can be opened by whoever may see the test or the model it belongs to, and
 **A label is lost.** Whoever has the battery in hand writes what happened and gets a new label at once. The old one opens nothing any more, for ever. A battery has one label that works, never two, and the old ones stay on the page and in the history.
 
 **Print labels.** The browser prints them at their real size: on a roll (50 x 30 mm), or on A4 sheets of 24 (70 x 37 mm), beginning at the first free place. AERIS warns as long as it runs on one computer only, because then no phone can open the address.
+
+**English or Arabic.** Whoever has not chosen a language gets the first one of the browser that AERIS speaks. A choice stays for a year in a cookie, and the pages of the sign-in service follow it. `src/text/en.ts` holds every word of the website, and `src/text/ar.ts` holds the same in Arabic: TypeScript refuses it as soon as one is missing. A screen says `text.battery.title`, and the word is looked up at that moment, in the language of whoever reads this page. So every page begins with `here()`, `person()` or `tongue()`, which find the language out, and no file may read a word while it loads. A browser loads one language only. The styles say start and end, never left and right, so an Arabic page turns around by itself. A caliper, a chart and a flying drone stay as they are. A value such as 34.0 ± 0.4 Ah carries two invisible marks that keep it in one piece. The backend writes the sentences of a history in both languages (`EnglishHistory`, `ArabicHistory`) and asks `Accept-Language`. Why it refuses something, it says in English, with the values. An Arabic page shows the sentence that belongs to the code of the refusal ([decision 71](decisions/0071-two-languages-from-one-set-of-screens.md)).
 
 ## What stands in the work queue
 

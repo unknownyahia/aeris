@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { CorrectTestScreen } from "@/screens/CorrectTestScreen";
 import { mayCorrect } from "@/screens/correction-facts";
 import type { ProtocolBody } from "@/screens/test-check";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { correctTest, takeTestBack } from "../../../actions";
 
-export const metadata: Metadata = { title: text.correct.title };
+export const generateMetadata = titled(() => text.correct.title);
 
 export default async function Page({ params }: { params: Promise<{ id: string; test: string }> }) {
   const { id, test: testId } = await params;

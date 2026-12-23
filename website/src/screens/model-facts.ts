@@ -1,6 +1,7 @@
 import type { BatteryFacts, BatteryModel, NewPartType, PartType } from "@/api/types";
 import { text } from "@/text";
-import { amount } from "@/ui/format";
+import { amount, exactPercent, latinDigits, withUnit } from "@/ui/format";
+import { unit } from "./battery-facts";
 
 // The values of a battery model, how they look as words, and the slips that people make when they copy a data sheet.
 // Everything here is a plain rule with tests. The backend checks all of it again.
@@ -144,7 +145,9 @@ const many = (field: string) => field === "publicFields.markings";
  * as in the data sheets of most makers.
  */
 export function numberTyped(typed: string | undefined): number | null {
-  let word = (typed ?? "").replace(/[\s\u00a0\u202f'’]/g, "").replace("−", "-");
+  let word = latinDigits(typed ?? "")
+    .replace(/[\s\u00a0\u202f'’]/g, "")
+    .replace("−", "-");
   if (/^-?[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(word)) word = word.replaceAll(",", "");
   else if (/^-?\d*,\d+$/.test(word)) word = word.replace(",", ".");
   const value = Number(word);
@@ -159,21 +162,26 @@ export function valueIn(model: BatteryModel, field: string): unknown {
     .split(".")
     .reduce<unknown>((at, step) => (at as Record<string, unknown> | undefined)?.[step], model);
 }
-const plain = (value: unknown, { unit }: One) =>
-  typeof value === "number"
-    ? [amount(value), unit].filter(Boolean).join(unit === "%" ? "" : " ")
-    : String(value);
+const plain = (value: unknown, one: One) =>
+  typeof value !== "number"
+    ? String(value)
+    : one.unit === "%"
+      ? exactPercent(value)
+      : one.unit
+        ? withUnit(amount(value), unit(one.unit))
+        : amount(value);
 /** Some values in one line. A bare number needs its name, and so do values that all have the same unit. */
 function line(parts: Record<string, One>, group: Record<string, unknown>, names: Record<string, string>) {
   const list = Object.values(parts);
   const alike = list.length > 1 && list.every((p) => p.unit && p.unit === list[0].unit);
-  return Object.entries(parts)
-    .filter(([key]) => group[key] != null)
-    .map(([key, part]) => {
-      const value = plain(group[key], part);
-      return alike || (part.kind === "whole" && !part.unit) ? `${names[key]}: ${value}` : value;
-    })
-    .join(", ");
+  return text.listed(
+    ...Object.entries(parts)
+      .filter(([key]) => group[key] != null)
+      .map(([key, part]) => {
+        const value = plain(group[key], part);
+        return alike || (part.kind === "whole" && !part.unit) ? `${names[key]}: ${value}` : value;
+      }),
+  );
 }
 
 /** The value in one line, with its unit, or nothing when the maker does not say it. */
@@ -185,15 +193,15 @@ export function said(model: BatteryModel, field: string): string | null {
   if (field === "chemistry") return t.chemistry[value as keyof typeof t.chemistry];
   if (field.endsWith("emperature") || field.endsWith("TemperatureRange")) {
     const { minimumC, maximumC, referenceTest } = value as Record<string, never>;
-    return [t.range(minimumC, maximumC), referenceTest].filter(Boolean).join(", ");
+    return text.listed(t.range(minimumC, maximumC), referenceTest);
   }
   switch (shape.is) {
     case "one":
       return plain(value, shape.one);
     case "words":
-      return (value as string[]).join(", ");
+      return text.listed(...(value as string[]));
     case "choices":
-      return (value as string[]).map((v) => t.markings[v] ?? v).join(", ");
+      return text.listed(...(value as string[]).map((v) => t.markings[v] ?? v));
     case "group":
       return line(shape.parts, value as Record<string, unknown>, t.inputs[field]?.parts ?? {});
     case "list":
@@ -286,7 +294,7 @@ function valueOf(field: string, entry: Entry): unknown {
       return entry.rows.map((row) => group(shape.parts, row)).filter((row) => Object.keys(row).length);
     case "words":
       return (entry.rows[0]?.value ?? "")
-        .split(/[,;\n]/)
+        .split(/[,;،؛\n]/)
         .map((w) => w.trim())
         .filter(Boolean);
     case "choices":

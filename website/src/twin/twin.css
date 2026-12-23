@@ -59,6 +59,10 @@
   height: 0;
   will-change: transform;
 }
+/* Not placed yet. In the corner, they would make an Arabic page wider than the screen. */
+.t-pins > li:not([style]) {
+  display: none;
+}
 .t-pin {
   position: absolute;
   bottom: 0;
@@ -143,7 +147,8 @@
   display: grid;
   gap: 12px;
   max-width: 100%;
-  padding: 14px 16px 14px 20px;
+  padding-block: 14px;
+  padding-inline: 20px 16px;
   border-radius: var(--round-plate);
   background: var(--paper);
   color: var(--ink);

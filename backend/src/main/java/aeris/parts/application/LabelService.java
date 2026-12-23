@@ -11,6 +11,7 @@ import aeris.parts.internal.LabelStore;
 import aeris.parts.internal.PartStore;
 import aeris.shared.Page;
 import aeris.shared.Refusal;
+import aeris.shared.SearchWords;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
@@ -68,7 +69,7 @@ public class LabelService {
         return Page.of(
                 labels.all(
                         category,
-                        search == null || search.isBlank() ? null : search,
+                        SearchWords.of(search),
                         after == null ? null : Instant.parse(after.get(0)),
                         after == null ? null : UUID.fromString(after.get(1)),
                         limit + 1),

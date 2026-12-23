@@ -34,7 +34,7 @@ export function SwapPartScreen({ may, drone, slot, category, shelf, search, part
               <li key={one.code}>
                 <Link href={`${base}?slot=${one.code}${partId ? `&in=${partId}` : ""}`}>
                   <span>
-                    <strong>{one.name}</strong>
+                    <strong>{text.place(one.name)}</strong>
                     <small>{one.part?.code ?? t.empty}</small>
                   </span>
                   <Icon name="next" size={20} />

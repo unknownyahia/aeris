@@ -88,7 +88,7 @@ export function LoadForm({
         <FileField id="file" files={files} label={t.file} table />
         {file && (
           <p className="a-hint a-hint-bad" role="alert">
-            {trouble?.mistakes?.[0]?.detail ?? file}
+            {trouble?.why ?? file}
           </p>
         )}
       </div>
@@ -97,7 +97,7 @@ export function LoadForm({
         return (
           <div className="s-question" key={field}>
             <Choice
-              legend={`${question.detail} ${t.which}`}
+              legend={t.question(field, question.detail)}
               name={field}
               value={answers[field] ?? null}
               onChoose={(value) => {
@@ -158,7 +158,7 @@ export function LoadForm({
               }}
               options={protocols.map((p) => ({
                 value: `${p.code} ${p.version}`,
-                label: `${p.code} ${p.version}${p.status === "DRAFT" ? `, ${t.draft}` : ""}`,
+                label: text.listed(`${p.code} ${p.version}`, p.status === "DRAFT" && t.draft),
               }))}
             />
           )}

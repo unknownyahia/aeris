@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { AddDroneScreen } from "@/screens/AddDroneScreen";
 import { forNewDrones } from "@/server/new-drones";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { addDrone } from "../actions";
 
-export const metadata: Metadata = { title: text.actions.addDrone };
+export const generateMetadata = titled(() => text.actions.addDrone);
 
 type Props = { searchParams: Promise<{ model?: string; fleet?: string }> };
 

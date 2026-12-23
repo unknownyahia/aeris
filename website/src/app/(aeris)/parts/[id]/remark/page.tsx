@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { RemarkScreen } from "@/screens/RemarkScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.remark.title };
+export const generateMetadata = titled(() => text.remark.title);
 
 export default async function Page({
   params,

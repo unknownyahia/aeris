@@ -28,7 +28,7 @@ export function WaitingView(data: WaitingViewData) {
         <p className="a-note">{at(one)}</p>
         {one.no && (
           <>
-            <p className="s-no">{one.no.mistakes?.[0]?.detail ?? text.errors[one.no.code]}</p>
+            <p className="s-no">{text.because(one.no.code, one.no.mistakes?.[0]?.detail)}</p>
             <p className="a-actions">
               <Link className="a-link" href={one.page}>
                 {t.look}

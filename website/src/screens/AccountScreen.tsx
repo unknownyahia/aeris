@@ -32,7 +32,7 @@ const change = (what: string) => `/auth/signin?change=${what}&return=${at}`;
 
 /** What belongs to the person and not to the organisation. Passwords are changed at the sign-in service. */
 export function AccountScreen({ who, now, me, signedIn, endOthers, news }: AccountData) {
-  const when = (iso: string) => `${shortDay(iso, now)}, ${clock(iso)}`;
+  const when = (iso: string) => text.listed(shortDay(iso, now), clock(iso));
   return (
     <Frame active="settings" who={who}>
       <Head title={t.title} lead={t.lead} />

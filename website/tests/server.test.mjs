@@ -202,9 +202,9 @@ test("A minute later it works again, and signing in has its own limit", async ()
 
 test("The address of a label works in capitals too, and no search engine keeps it", async () => {
   const token = "7Q2M9XKD4RTV8NBH3WCE6YJF5A";
-  const scanned = await knock(`/P/${token}?in=ar`, { address: "203.0.113.41" });
-  assert.equal(scanned.headers.get("x-middleware-rewrite"), `${home}/p/${token}?in=ar`);
-  assert.equal(scanned.headers.get("x-middleware-request-x-aeris-path"), `/p/${token}?in=ar`);
+  const scanned = await knock(`/P/${token}?a=1`, { address: "203.0.113.41" });
+  assert.equal(scanned.headers.get("x-middleware-rewrite"), `${home}/p/${token}?a=1`);
+  assert.equal(scanned.headers.get("x-middleware-request-x-aeris-path"), `/p/${token}?a=1`);
   for (const answer of [scanned, await knock(`/p/${token}`, { address: "203.0.113.41" })]) {
     assert.equal(answer.headers.get("x-robots-tag"), "noindex, nofollow");
     assert.match(answer.headers.get("content-security-policy"), /script-src 'none'; style-src 'self';/);

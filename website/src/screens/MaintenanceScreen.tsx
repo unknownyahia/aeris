@@ -104,11 +104,14 @@ export function MaintenanceScreen({ drone, save }: MaintenanceData) {
             { value: "", label: t.wholeDrone },
             ...drone.slots
               .filter((place) => place.part)
-              .map((place) => ({ value: place.code, label: `${place.name}, ${place.part!.code}` })),
+              .map((place) => ({
+                value: place.code,
+                label: text.listed(text.place(place.name), place.part!.code),
+              })),
           ]}
         />
         <When value={when} onChange={setWhen} error={at("at")} />
-        {other && <Message tone="weak" title={trouble?.mistakes?.[0]?.detail ?? other} />}
+        {other && <Message tone="weak" title={trouble?.why ?? other} />}
       </form>
       <div className="a-phone-end s-test-end">
         <Button type="submit" form="maintenance" kind="main" wide busy={busy}>
