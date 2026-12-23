@@ -24,6 +24,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -71,10 +72,11 @@ class ProblemResolver implements HandlerExceptionResolver, Ordered {
         return new ModelAndView();
     }
 
-    /** A phone without a signal is no mistake of AERIS, and nobody needs an alert because of it. */
+    /** A phone without a signal, or a page that somebody closed, is no mistake of AERIS. Nobody needs an alert because of it. */
     private static boolean callerIsGone(Throwable problem) {
         for (Throwable one = problem; one != null; one = one.getCause())
-            if (one instanceof ClientAbortException) return true;
+            if (one instanceof ClientAbortException
+                    || one instanceof AsyncRequestNotUsableException) return true;
         return false;
     }
 

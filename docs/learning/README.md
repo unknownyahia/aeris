@@ -59,6 +59,22 @@ Not everything is a decision. Write one when somebody could ask in a year "why o
 - `./aeris why --again` shows the decisions whose day has come.
 - `./aeris check` fails when a mistake has no guard any more, when a decision has no alternatives, or when a link leads nowhere.
 
+## A look at everything at once
+
+Before version 1.0.0, each principle was held against the whole of AERIS: every table, every address, every page, every document. A new part gets this look when it is made. The whole gets it before each new first number.
+
+| Principle | What we looked at | What we found, and what came of it |
+| --- | --- | --- |
+| 1. Never the same mistake twice | What is behind our mistakes | "Only the good case" comes most often. So a program now tries what nobody types ([decision 74](../decisions/0074-a-program-tries-what-nobody-types.md)). One old mistake had come back in another form ([64](mistakes.md)), and its guard knows the kind now, and not only the message |
+| 2. Everything can change | What an update takes away, and whether people lose anything | Every record goes along, sealed and complete. When a version has to leave the program before it behind, it says so in advance ([decision 69](../decisions/0069-a-new-first-number-leaves-the-old-behind.md)) |
+| 3. The whole history | Every right of the program to change a value | Five things forgot what they had been before. Now a list says for each right who keeps the past ([decision 73](../decisions/0073-the-organisation-keeps-its-past-too.md)) |
+| 4. Why, and why not | Every decision | Each names at least two other ways and their good side. A check counts them |
+| 5. An open mind | Which decisions are due again | None on this day. Each says what would bring it back |
+| 6. Nothing is hidden | What the documents promise | Selling a whole drone works in the database and has no page. [access.md](../access.md) says so now |
+| 7. Learn from what exists | What others use for tests in a browser and for strange input | Playwright and axe came in ([decision 72](../decisions/0072-a-real-browser-opens-every-page.md)), Schemathesis did not, with the reason |
+| 8. Not too much and not too little | Functions, styles, columns and addresses that nobody uses | Three small pieces of the website and eight columns of the database went away. Nothing had read them any more |
+| 9. Measure, do not guess | Every goal, with a thousand drones | [numbers.md](numbers.md) |
+
 ## In AERIS itself
 
 The same loop is what AERIS does for its customers. A to-do shows a problem, the tests show the cause, a person decides and writes why, and weeks later AERIS asks how it turned out. [How AERIS works](../how-it-works.md) says where each principle shows in the product.

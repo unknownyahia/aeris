@@ -401,6 +401,7 @@ export const en = {
   broken: {
     title: "This did not work",
     what: "Something went wrong at our side. Nothing you saved is lost. Try again in a moment.",
+    tooMany: "Too much at once",
     number: "If it happens again, tell us this number:",
   },
   session: {

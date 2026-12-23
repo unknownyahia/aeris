@@ -3,7 +3,7 @@ import { spawn } from "node:child_process";
 import path from "node:path";
 import { installPackages } from "./checks.mjs";
 import { atTheEnd, runLogged, tail } from "./shell.mjs";
-import { placeForCheck, system } from "./system.mjs";
+import { placeForCheck, readable, system } from "./system.mjs";
 
 /** `only` are names of files in website/browser, such as "flight". Without one, all of them run. */
 export async function browserCheck(root, { say = console.log, only = [] } = {}) {
@@ -34,7 +34,10 @@ export async function browserCheck(root, { say = console.log, only = [] } = {}) 
     say("\nPeople use it in a real browser:");
     const failed = await playwright(["test", ...only], { AERIS_URL: aeris.website, AERIS_PEOPLE: JSON.stringify(people) });
     if (failed) say("\nWhat it looked like at that moment:  cd website && npx playwright show-report ../.aeris/reports/browser");
-    return failed ? 1 : 0;
+    // Hundreds of pages, people who come and go, and nobody did anything wrong. So no program may have called for help.
+    const calls = aeris.logs().split("\n").filter((line) => line.includes('"level":"ERROR"'));
+    if (calls.length) say(`\nA program wrote an error into its log ${calls.length} times. The first one:\n${readable(calls[0].replace(/^[^{]*/, ""))}`);
+    return failed || calls.length ? 1 : 0;
   } finally {
     if (aeris.own) aeris.remove();
     say("The check system is removed.");
