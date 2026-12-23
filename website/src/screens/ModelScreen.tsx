@@ -135,7 +135,7 @@ function Values({
             <td className="a-number">
               <strong className="a-strong">{said(model, field)}</strong>
             </td>
-            <td className="a-extra a-soft">{source && `“${source.statedAs}”`}</td>
+            <td className="a-extra a-soft">{source && text.quoted(source.statedAs)}</td>
             <td>
               {source ? (
                 <>
@@ -222,12 +222,7 @@ function Ready({ model }: { model: BatteryModel }) {
             </p>
             {f.missing.length > 0 && (
               <p className="a-note">
-                {t.next(
-                  f.missing
-                    .slice(0, 3)
-                    .map((name) => t.euFields[name].toLowerCase())
-                    .join(", "),
-                )}
+                {t.next(text.listed(...f.missing.slice(0, 3).map((name) => t.euFields[name].toLowerCase())))}
               </p>
             )}
           </li>

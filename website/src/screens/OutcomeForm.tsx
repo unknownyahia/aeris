@@ -7,7 +7,7 @@ import { moneyOf } from "./decision-facts";
 import type { OutcomeData } from "./OutcomeScreen";
 
 const t = text.outcome;
-const choices = Object.entries(t.choices).map(([value, [label, about]]) => ({ value, label, about }));
+const choices = () => Object.entries(t.choices).map(([value, [label, about]]) => ({ value, label, about }));
 /** The riyal first, because AERIS starts in Qatar. */
 const currencies = ["QAR", "AED", "SAR", "EUR", "USD", "GBP"];
 
@@ -56,7 +56,7 @@ export function OutcomeForm({ save, back }: { save: OutcomeData["save"]; back: s
           legend={t.legend}
           name="outcome"
           value={outcome}
-          options={choices}
+          options={choices()}
           onChoose={(value) => {
             setOutcome(value as Outcome["outcome"]);
             setTrouble(null);

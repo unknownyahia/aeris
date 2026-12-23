@@ -9,6 +9,15 @@
   font-stretch: 62% 125%;
   font-display: swap;
 }
+/* Letters with accents. A browser fetches them only when a page has one. */
+@font-face {
+  font-family: "Archivo more";
+  src: url("../fonts/archivo-more.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  unicode-range: U+A1-AF, U+B2-B6, U+B8-D6, U+D8-FF, U+102, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308-309, U+323, U+201A, U+201E, U+2022, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2215;
+}
 @font-face {
   font-family: "IBM Plex Sans Arabic";
   src: url("../fonts/plex-arabic-400.woff2") format("woff2");
@@ -21,9 +30,12 @@
   font-weight: 700;
   font-display: swap;
 }
+/* Every font that tokens.css names. When one is missing, a browser throws the whole list away. */
 :root {
   --font-archivo: Archivo;
+  --font-archivo-more: "Archivo more";
   --font-plex-arabic: "IBM Plex Sans Arabic";
+  --font-b612: "Cascadia Mono"; /* One number on the battery is not worth a file. */
 }
 .k-top {
   display: flex;

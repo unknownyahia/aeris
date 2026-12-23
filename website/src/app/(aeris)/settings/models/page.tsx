@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import { ModelsScreen } from "@/screens/ModelsScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.models.title };
+export const generateMetadata = titled(() => text.models.title);
 
 type Props = { searchParams: Promise<{ after?: string }> };
 

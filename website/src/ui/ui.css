@@ -25,11 +25,20 @@ body {
   line-height: 1.55;
 }
 [lang="ar"] {
+  --day: 74px;
   font-family: var(--font-arabic);
   line-height: 1.75;
 }
 [lang="en"] {
   font-family: var(--font);
+}
+/* The one Arabic word on an English page is not worth fetching a font: every device has letters of its own. */
+[lang="en"] [lang="ar"] {
+  font-family: "Segoe UI", Tahoma, sans-serif;
+}
+/* Arabic letters hold on to each other, so nothing pulls them apart or pushes them together. */
+:root[lang="ar"] :not([lang="en"], .a-code) {
+  letter-spacing: 0;
 }
 h1,
 h2,
@@ -57,6 +66,11 @@ select,
 textarea {
   font: inherit;
   color: inherit;
+}
+/* What somebody types keeps its own direction, so "14.7 ± 0.3 kg" does not turn around. It begins where the line begins. */
+[dir="rtl"] :is(input, textarea) {
+  text-align: right;
+  unicode-bidi: plaintext;
 }
 :focus-visible {
   outline: 3px solid var(--focus);
@@ -294,6 +308,25 @@ a.a-code {
   padding-top: 14px;
   border-top: 1px solid var(--field-line);
 }
+.a-language > button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 48px;
+  padding-inline: 24px 16px;
+  border: 0;
+  background: none;
+  color: var(--on-field-2);
+  font: inherit;
+  font-size: var(--text-l);
+  text-align: start;
+  cursor: pointer;
+}
+.a-language > button:hover {
+  background: var(--field-raised);
+  color: var(--on-field);
+}
 .a-me {
   display: flex;
   align-items: center;
@@ -330,7 +363,7 @@ a.a-code {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
-.a-me strong > span {
+.a-me bdi > span {
   display: inline-block;
   margin-inline-end: 0.26em;
 }
@@ -1647,7 +1680,8 @@ legend {
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  padding: 10px 10px 10px 20px;
+  padding-block: 10px;
+  padding-inline: 20px 10px;
 }
 .a-viewer header p {
   flex: 1;
@@ -1791,7 +1825,8 @@ legend {
   display: none;
 }
 .a-more {
-  inset: auto 12px calc(78px + env(safe-area-inset-bottom)) auto;
+  inset-block: auto calc(78px + env(safe-area-inset-bottom));
+  inset-inline: auto 12px;
   width: min(300px, calc(100vw - 24px));
   margin: 0;
   padding: 8px;
@@ -1913,7 +1948,8 @@ legend {
     display: none;
   }
   .a-find {
-    margin: 0 8px 0 -8px;
+    margin-block: 0;
+    margin-inline: -8px 8px;
   }
   .a-find > span {
     position: absolute;

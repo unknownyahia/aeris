@@ -212,6 +212,52 @@ export const en = {
   work,
   decisions,
   places: { work: "Work queue", fleet: "Fleet", parts: "Parts", reports: "Reports", settings: "Settings" },
+  /** Why something was refused. The backend names the values that are wrong, but it writes only English. */
+  because: (code: ErrorCode, detail?: string | null) => detail || errors[code],
+  /** Some words next to each other. What is missing leaves no gap. */
+  listed: (...words: (string | null | undefined | false)[]) => words.filter(Boolean).join(", "),
+  comma: ", ",
+  quoted: (words: string) => `“${words}”`,
+  personOn: (person: string, device: string) => `${person} on ${device}`,
+  /** A place in a drone, as AERIS names it: "Battery", "Battery 2", "Motor 3" or "Motor 3, back left". */
+  place: (name: string) => name,
+  /** Behind a number, where others have a sign such as Ah. */
+  cycles: "cycles",
+  /** What a stranger reads who scans a label. */
+  stranger: {
+    title: "What the maker says",
+    whats: { BATTERY: "Rechargeable battery", MOTOR: "Motor", OTHER: "Part of a drone" },
+    says: "This is what the maker says",
+    more: "How much is left in this one battery is visible only to people whom its owner lets in.",
+    morePart: "What happened to this one part is visible only to people whom its owner lets in.",
+    retired: "This battery is no longer in use. Do not charge it. Bring it to a collection point.",
+    retiredPart: "This part is no longer in use. Do not put it into a drone.",
+    documents: {
+      DECLARATION_OF_CONFORMITY: "EU declaration of conformity",
+      DUE_DILIGENCE: "Where its raw materials come from",
+      WASTE_INFORMATION: "How to return or recycle it",
+    },
+    signIn: "Sign in to see more",
+    noAccess: (organisation: string) =>
+      `${organisation} has no permission for this one. Its owner can share it with you.`,
+    code: "Your partner code",
+    elsewhere: (there: string, here: string) => `It belongs to ${there}, and you work for ${here} right now.`,
+    open: (there: string) => `Open it for ${there}`,
+    unknown: "This label is not in use",
+    unknownWhat: "It was cancelled or never printed. Look for a second label on the battery.",
+    trouble: "AERIS does not answer right now",
+    troubleWhat: "Scan the label again in a minute.",
+    fields: {
+      partNumber: "Model",
+      chemistry: "Chemistry",
+      ratedCapacityAh: "Rated capacity",
+      ratedEnergyWh: "Rated energy",
+      nominalVoltageV: "Nominal voltage",
+      massKg: "Weight",
+    },
+  },
+  /** The other language that somebody can choose, and its name as its own people write it. */
+  language: { other: "ar", name: "العربية" },
   frame: {
     skip: "To the content",
     places: "Places",
@@ -389,7 +435,6 @@ export const en = {
     privacy: `Your account and password stay with your sign-in service. ${product} stores no password.`,
     picture:
       "A drone battery with its type plate, measured from bottom to top: 34 of 41 ampere-hours are left",
-    language: "العربية",
   },
   queue: {
     title: (n: number) =>
@@ -693,7 +738,7 @@ export const en = {
     seal: (n: number) => `Record ${amount(n)} of its sealed history`,
     noSeal: "Not part of the sealed history",
     before: "Before your time",
-    inside: "in",
+    inside: ", in",
     earlier: "Earlier",
     newest: "Back to the newest",
     empty: "Nothing yet",
@@ -941,6 +986,7 @@ export const en = {
       "Give it to somebody who wants to share a battery with you, or sell you one. It opens nothing of yours.",
     copy: "Copy the code",
     renew: "Make a new code",
+    renewAsk: "Make a new code?",
     renewWhat: "The old one stops working. What is shared stays shared.",
     given: "You share",
     givenNone: "Nothing. Open a battery and press “Share”.",
@@ -1458,7 +1504,8 @@ export const en = {
         MONTH_FIRST: ["The month stands first", "07/12 means 12 July"],
       },
     },
-    which: "Which one is right?",
+    /** The backend shows the value of the file that has two meanings. */
+    question: (_: "decimal" | "dates", detail: string) => `${detail} Which one is right?`,
     looks: "What the file looks like",
     looksWhat: "One row for each test, made in Excel or any other program and saved as CSV.",
     sheet: [
@@ -1670,7 +1717,8 @@ export const en = {
     allMissing: (n: number) => `All ${some(n, "missing field", "missing fields")}`,
     euFields,
     classOpen: "Battery class is open",
-    classOpenWhat: `A lawyer must say whether a drone battery counts as industrial. Until then, ${product} does not export an official passport.`,
+    classOpenWhat:
+      "A lawyer must say whether a drone battery counts as industrial. Until then, this line of the passport stays empty.",
     changes: "Changed on",
     changedBy: (day: string, who: string | undefined) => (who ? `${day}, by ${who}` : day),
     was: (field: string, how: "ADDED" | "CHANGED" | "REMOVED", before: string | null) =>
@@ -2292,9 +2340,9 @@ export const en = {
       `About the test of ${day} by ${by}${value ? ` (${value})` : ""}:`,
   },
   swap: {
-    title: (battery: boolean) => (battery ? "Swap the battery" : "Swap the part"),
-    titleIn: (battery: boolean) => (battery ? "Put a battery in" : "Put a part in"),
-    titleOut: (battery: boolean) => (battery ? "Take the battery out" : "Take the part out"),
+    title: (battery: boolean): string => (battery ? "Swap the battery" : "Swap the part"),
+    titleIn: (battery: boolean): string => (battery ? "Put a battery in" : "Put a part in"),
+    titleOut: (battery: boolean): string => (battery ? "Take the battery out" : "Take the part out"),
     about: (drone: string, fleet: string | null) => (fleet ? `Drone ${drone}, ${fleet}` : `Drone ${drone}`),
     out: "comes out",
     in: "goes in",

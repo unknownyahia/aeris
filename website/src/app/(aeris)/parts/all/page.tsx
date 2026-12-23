@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import { AllPartsScreen, categories, places, type PartsFilter } from "@/screens/AllPartsScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.allParts.name };
+export const generateMetadata = titled(() => text.allParts.name);
 
 type Asked = Record<"category" | "where" | "search" | "after", string | undefined>;
 

@@ -1,6 +1,7 @@
 import { Link } from "@/ui/link";
 import { text } from "@/text";
 import { ButtonLink, Icon, Message, Sign } from "@/ui";
+import { OtherLanguage } from "@/ui/other-language";
 import { PackDrawing } from "./PackDrawing";
 
 const t = text.signIn;
@@ -19,6 +20,7 @@ export function SignInScreen({ signInHref, news }: { signInHref: string; news?: 
             <Sign size={28} body="var(--ink)" />
             <span lang="en">{text.product}</span>
           </span>
+          <OtherLanguage className="s-language" />
         </header>
         <div>
           <h1 className="a-title">{t.title}</h1>

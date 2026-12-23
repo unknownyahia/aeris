@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { WorkQueueScreen } from "@/screens/WorkQueueScreen";
 import { firstSteps } from "@/server/first-steps";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.places.work };
+export const generateMetadata = titled(() => text.places.work);
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
   const { from } = await searchParams;

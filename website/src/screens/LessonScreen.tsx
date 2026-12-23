@@ -35,9 +35,9 @@ export function LessonScreen({ who, now, lesson, mayAnswer, save }: LessonData) 
             {lesson.answeredAt ? (
               <>
                 <h2 className="a-heading">{t.causeWas}</h2>
-                <p className="s-why s-why-small">“{lesson.cause}”</p>
+                <p className="s-why s-why-small">{text.quoted(lesson.cause!)}</p>
                 <h2 className="a-heading">{t.changeWas}</h2>
-                <p className="s-why s-why-small">“{lesson.change}”</p>
+                <p className="s-why s-why-small">{text.quoted(lesson.change!)}</p>
                 <p className="a-note">
                   {t.answered(lesson.answeredBy!.name, longDay(lesson.answeredAt, now))}
                 </p>

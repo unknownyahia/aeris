@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import { PhoneBatteryScreen } from "@/screens/PhoneBatteryScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.scan.title };
+export const generateMetadata = titled(() => text.scan.title);
 
 export default async function Page({ params }: { params: Promise<{ part: string }> }) {
   const { part: id } = await params;

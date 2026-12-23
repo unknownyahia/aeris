@@ -1,13 +1,13 @@
-import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import type { PartSummary } from "@/api/types";
 import { SwapPartScreen } from "@/screens/SwapPartScreen";
 import { SwapScreen } from "@/screens/SwapScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { percentOf } from "@/ui/health";
 
-export const metadata: Metadata = { title: text.actions.swap };
+export const generateMetadata = titled(() => text.actions.swap);
 
 type Asked = {
   params: Promise<{ id: string }>;

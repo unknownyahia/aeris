@@ -15,7 +15,8 @@ import {
   TypePlate,
   useSave,
 } from "@/ui";
-import { amount } from "@/ui/format";
+import { amount, withUnit } from "@/ui/format";
+import { unit as unitName } from "./battery-facts";
 import {
   blank,
   isFilled,
@@ -245,7 +246,7 @@ function plate(typed: TypedModel) {
     return number == null ? (
       <span className="s-not-stated">–</span>
     ) : (
-      `${amount(number)} ${t.fields[field][1]}`
+      withUnit(amount(number), t.fields[field][1])
     );
   };
   return [
@@ -488,7 +489,7 @@ function Values({
     ) : (
       <Field
         {...common}
-        unit={unit}
+        unit={unit && unitName(unit)}
         type={kind === "url" ? "url" : "text"}
         inputMode={kind === "number" ? "decimal" : kind === "whole" ? "numeric" : undefined}
         maxLength={kind === "url" ? 2000 : 400}
@@ -515,7 +516,7 @@ function Values({
               <Field
                 key={key}
                 {...common}
-                unit={part.unit}
+                unit={part.unit && unitName(part.unit)}
                 type={part.kind === "url" ? "url" : part.kind === "email" ? "email" : "text"}
                 inputMode={part.kind === "number" ? "decimal" : part.kind === "whole" ? "numeric" : undefined}
                 maxLength={part.kind === "url" ? 2000 : 400}

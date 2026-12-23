@@ -270,7 +270,7 @@ export function FleetScreen({ who, now, may, list, fleets, filter, later }: Flee
                       )}
                     </td>
                     <td className="a-extra a-note">
-                      {d.lastChange && `${d.lastChange.text}, ${shortDay(d.lastChange.at, now)}`}
+                      {d.lastChange && text.listed(d.lastChange.text, shortDay(d.lastChange.at, now))}
                     </td>
                   </tr>
                 );

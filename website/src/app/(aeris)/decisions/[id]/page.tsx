@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { DecisionScreen } from "@/screens/DecisionScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { writeOpinion } from "../actions";
 
-export const metadata: Metadata = { title: text.decision.crumb };
+export const generateMetadata = titled(() => text.decision.crumb);
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

@@ -58,7 +58,7 @@ export function HealthOverTime({ points, now }: { points: HealthPoint[]; now: st
       className="a-chart"
       role="img"
       aria-label={text.health.over(
-        sorted.map((p) => `${percent(p.percent)} (${shortDay(p.on, now)})`).join(", "),
+        text.listed(...sorted.map((p) => `${percent(p.percent)} (${shortDay(p.on, now)})`)),
       )}
       viewBox={`0 0 ${width} ${height}`}
       fontSize="13"

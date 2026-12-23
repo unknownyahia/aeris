@@ -17,7 +17,7 @@ export function NewPartnerCode({ renew }: Pick<SharedData, "renew">) {
       <Button onClick={() => setOpen(true)}>{t.renew}</Button>
       <Dialog
         open={open}
-        title={`${t.renew}?`}
+        title={t.renewAsk}
         onClose={() => setOpen(false)}
         actions={
           <>

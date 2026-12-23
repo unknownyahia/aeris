@@ -301,7 +301,7 @@
   padding-block: 12px;
 }
 .s-later strong {
-  flex: 0 0 56px;
+  flex: 0 0 var(--day);
   font-weight: 650;
 }
 .s-later span {
@@ -371,7 +371,8 @@
   align-items: center;
   gap: 9px;
   min-height: 44px;
-  padding: 6px 14px 6px 12px;
+  padding-block: 6px;
+  padding-inline: 12px 14px;
   border: 1px solid var(--edge);
   border-radius: 5px;
   cursor: pointer;
@@ -591,7 +592,7 @@
   }
 }
 .s-event > strong {
-  flex: 0 0 58px;
+  flex: 0 0 var(--day);
   font-weight: 650;
 }
 
@@ -722,19 +723,19 @@ tr[aria-current] > .a-number:first-child {
 }
 .s-sheet td {
   padding: 6px 9px;
-  border-right: 1px solid var(--line);
+  border-inline-end: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 .s-sheet td:last-child {
-  border-right: 0;
+  border-inline-end: 0;
 }
 .s-sheet tr:last-child td {
   border-bottom: 0;
 }
 .s-sheet tbody td:last-child {
-  text-align: right;
+  text-align: end;
 }
 .s-sheet thead td,
 .s-sheet td:first-child {
@@ -752,6 +753,14 @@ tr[aria-current] > .a-number:first-child {
   }
   .s-sheet td {
     padding-inline: 5px;
+  }
+}
+@media (max-width: 360px) {
+  .s-sheet {
+    font-size: 11px;
+  }
+  .s-sheet td {
+    padding-inline: 3px;
   }
 }
 /* The names of the columns, each one as it stands in the file */
@@ -772,8 +781,8 @@ tr[aria-current] > .a-number:first-child {
 }
 /* What the file leaves open. It comes up between the file and the rest, so it is marked. */
 .s-question {
-  padding-left: 18px;
-  border-left: 4px solid var(--mark);
+  padding-inline-start: 18px;
+  border-inline-start: 4px solid var(--mark);
 }
 .s-unknowns {
   display: grid;
@@ -1287,6 +1296,7 @@ tr[aria-current] > .a-number:first-child {
   background: var(--field);
 }
 .s-sign-in > div > svg {
+  direction: ltr;
   display: block;
   width: 100%;
   height: 100%;
@@ -1297,6 +1307,12 @@ tr[aria-current] > .a-number:first-child {
   justify-content: space-between;
   gap: 28px;
   padding: 28px 24px;
+}
+.s-sign-in main > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
 }
 .s-sign-in main > div {
   max-width: 440px;
@@ -1654,13 +1670,22 @@ tr[aria-current] > .a-number:first-child {
   margin: 0;
   font-size: 19px;
 }
-.s-public-top a {
-  padding-block: 10px;
+/* The other language, as a quiet link */
+.s-public-top form > button,
+.s-language > button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
   font-size: var(--text-xl);
-}
-/* One word is not worth fetching a font: the phone has Arabic letters of its own. */
-.s-public[lang="en"] .s-public-top a {
-  font-family: "Segoe UI", Tahoma, sans-serif;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
 }
 .s-links a {
   display: flex;
@@ -1756,6 +1781,11 @@ tr[aria-current] > .a-number:first-child {
 @media screen and (max-width: 560px) {
   .s-sticker {
     zoom: 1.6;
+  }
+}
+@media screen and (max-width: 360px) {
+  .s-sticker {
+    zoom: 1.25;
   }
 }
 .s-print {

@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { ToDoScreen } from "@/screens/ToDoScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { changeToDo } from "../actions";
 
-export const metadata: Metadata = { title: text.toDo.crumb };
+export const generateMetadata = titled(() => text.toDo.crumb);
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

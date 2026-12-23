@@ -107,7 +107,7 @@ export function ImportUnknown({
                 onChange={(e) => setModel(e.target.value)}
                 options={models.map((m) => ({ value: m.id, label: m.name }))}
               />
-              {trouble && <Message tone="weak" title={trouble.mistakes?.[0]?.detail ?? trouble.says} />}
+              {trouble && <Message tone="weak" title={trouble.why ?? trouble.says} />}
               <Button type="submit" wide busy={busy} disabled={chosen.length === 0}>
                 {t.register(chosen.length)}
               </Button>

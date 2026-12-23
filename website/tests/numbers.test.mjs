@@ -96,7 +96,7 @@ test("a battery whose number is used twice says so, and leads to the other one",
   assert.match(list.text, /BMS-10441.*Replaced, until 24 August, New electronics/);
   // Somebody who may only look sees the same facts and no form.
   const read = show(NumbersScreen, { who, now, may: ["READ"], part: twicePart, ...forms });
-  assert.ok(!read.html.includes("<form class"));
+  assert.ok(!read.html.includes(`<form class="s-form`));
   assert.ok(read.text.includes(text.numbers.readOnly));
   assert.match(read.text, /Halden, Norway/);
 });

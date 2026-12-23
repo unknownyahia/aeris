@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { LabelsScreen } from "@/screens/LabelsScreen";
 import { isOnThisComputer } from "@/server/addresses";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.labels.title };
+export const generateMetadata = titled(() => text.labels.title);
 
 export default async function Page({
   searchParams,

@@ -2,6 +2,16 @@
   "name": "aeris-website",
   "version": "0.1.0",
   "private": true,
+  "imports": {
+    "#words": {
+      "browser": "./src/text/words.browser.ts",
+      "default": "./src/text/words.server.ts"
+    },
+    "#speaker": {
+      "react-server": "./src/text/speaker.server.ts",
+      "default": "./src/text/speaker.client.ts"
+    }
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { test } from "node:test";
 import decodeQR from "qr/decode.js";
-import { frontend, load, show } from "./load.mjs";
+import { frontend, load, show, speak } from "./load.mjs";
 
 const sample = load("screens/samples.ts");
 const { who, now, may, part, label } = sample;
@@ -137,21 +137,22 @@ test("the letters are light: this page has to open in a field, with one bar of s
   const needed = ["archivo.woff2", "plex-arabic-400.woff2", "plex-arabic-700.woff2"];
   const sum = needed.reduce((all, font) => all + size(font), 0);
   assert.ok(sum < 80, `${Math.round(sum)} KB. fonts/LICENCES.md says how to cut them`);
-  const css = fs.readFileSync(path.join(frontend, "src/screens/screens.css"), "utf8");
-  const word = css.match(/\.s-public\[lang="en"\] \.s-public-top a \{([^}]*)\}/)[1];
+  const css = fs.readFileSync(path.join(frontend, "src/ui/ui.css"), "utf8");
+  const word = css.match(/\[lang="en"\] \[lang="ar"\] \{([^}]*)\}/)[1];
   assert.ok(/font-family/.test(word) && !/var\(--font/.test(word), "the word for Arabic fetches no font");
 });
 const passport = (more = {}) =>
   show(screen("PublicPassportScreen"), {
-    ...{ passport: sample.passport, language: "en", otherHref: "?in=ar", here: `/p/${label.token}` },
+    ...{ passport: sample.passport, here: `/p/${label.token}` },
     ...more,
   });
 test("the public page never shows anything about this one battery", () => {
-  for (const language of ["en", "ar"]) {
-    const { text, html } = passport({ language });
+  for (const language of ["ar", "en"]) {
+    speak(language);
+    const { text } = passport();
     assert.ok(text.includes("HX-41") && text.includes("41 Ah"));
+    assert.ok(text.includes(language === "ar" ? "السعة الاسمية" : "Rated capacity"));
     assert.doesNotMatch(text, /83|HT-88213|BAT-0142|Doha/);
-    assert.match(html, language === "ar" ? /lang="ar" dir="rtl"/ : /lang="en" dir="ltr"/);
   }
 });
 test("it needs no program: every way on is a link or a form", () => {
@@ -159,7 +160,8 @@ test("it needs no program: every way on is a link or a form", () => {
   const [declaration, waste] = sample.passport.documents;
   assert.ok(html.includes(`href="/p/${label.token}/${declaration.fileId}"`));
   assert.ok(html.includes(`href="/p/${label.token}/${waste.fileId}"`));
-  assert.ok(html.includes(`href="/sign-in?return=%2Fp%2F${label.token}"`) && html.includes('href="?in=ar"'));
+  assert.ok(html.includes(`href="/sign-in?return=%2Fp%2F${label.token}"`));
+  assert.match(html, /<form action="\/language" method="post"><input type="hidden" name="to" value="ar"\/>/);
   const there = { id: who.organisationId, name: who.organisation };
   const other = passport({ you: { organisation: "Al Wakra Drone Repair", elsewhere: there } });
   assert.match(other.html, new RegExp(`<form[^>]* action="/p/${label.token}/open"[^>]*>`));
@@ -180,17 +182,6 @@ test("a motor is no battery", () => {
   const { text } = passport({ passport: motor });
   assert.ok(text.includes("Motor") && text.includes("Do not put it into a drone."));
   assert.doesNotMatch(text, /[Bb]attery|charge/);
-});
-test("the page speaks the first language of the phone that we know", () => {
-  const { languageOf } = load("text/public.ts");
-  for (const [accepted, language] of [
-    ["ar-QA,ar;q=0.9,en;q=0.8", "ar"],
-    ["fr-FR,fr;q=0.9,ar;q=0.5", "ar"],
-    ["en-GB,en;q=0.9,ar;q=0.8", "en"],
-    ["de", "en"],
-    [null, "en"],
-  ])
-    assert.equal(languageOf(accepted), language, String(accepted));
 });
 
 // The addresses

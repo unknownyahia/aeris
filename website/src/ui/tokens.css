@@ -71,7 +71,8 @@
   /* Letters. Archivo in three widths, B612 Mono only for codes. fonts.ts loads them. */
   --font: var(--font-archivo), var(--font-archivo-more), "Helvetica Neue", Arial, sans-serif;
   --font-code: var(--font-b612), "Cascadia Mono", Consolas, monospace;
-  --font-arabic: var(--font-plex-arabic), "Segoe UI", Tahoma, sans-serif;
+  --font-arabic:
+    var(--font-plex-arabic), var(--font-archivo), var(--font-archivo-more), "Segoe UI", Tahoma, sans-serif;
   --text-xs: 13px;
   --text-s: 14px;
   --text-m: 15px;
@@ -93,6 +94,9 @@
   --side: clamp(20px, 3.4vw, 48px);
   --inside: clamp(18px, 2.1vw, 30px);
   --gap: 28px;
+
+  /* A column of days such as "12 Dec". The months of Arabic are longer. */
+  --day: 58px;
 
   /* Corners */
   --round-plate: 4px;

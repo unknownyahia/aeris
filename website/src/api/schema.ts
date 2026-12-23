@@ -1956,7 +1956,7 @@ export interface components {
             } | null;
             lastChange: {
                 at: components["schemas"]["Time"];
-                /** @description A few words, for example Battery swapped. */
+                /** @description A few words, for example "Battery swapped". Arabic when `Accept-Language` asks for it. */
                 text: string;
             } | null;
         };
@@ -2785,7 +2785,7 @@ export interface components {
             at: components["schemas"]["Time"];
             /** @example COMPONENT_INSTALLED */
             type: string;
-            /** @description One plain sentence. */
+            /** @description One plain sentence, in English, or in Arabic when `Accept-Language` asks for it. */
             text: string;
             drone: {
                 id: components["schemas"]["Id"];

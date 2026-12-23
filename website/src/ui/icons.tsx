@@ -31,6 +31,8 @@ const paths = {
   leave: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9.5",
   lock: "M6.5 11h11v9h-11zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
   more: "M5 12v.1M12 12v.1M19 12v.1",
+  language:
+    "M12 3.5a8.5 8.5 0 1 0 .01 0M3.7 12h16.6M12 3.5c2.6 2.4 3.8 5.2 3.8 8.5s-1.2 6.1-3.8 8.5c-2.6-2.4-3.8-5.2-3.8-8.5s1.2-6.1 3.8-8.5",
 };
 export type IconName = keyof typeof paths;
 /** Arrows point the other way in Arabic. */

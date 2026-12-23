@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import type { PartSummary } from "@/api/types";
 import { PartsScreen } from "@/screens/PartsScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.places.parts };
+export const generateMetadata = titled(() => text.places.parts);
 
 /** When something happened to a battery the last time. */
 const last = (p: PartSummary) => [p.where.since ?? "", p.lastTestAt ?? ""].sort()[1];

@@ -10,10 +10,11 @@ import type { Who } from "@/ui";
 import { backTo } from "./addresses";
 import { sessions } from "./all-sessions";
 import { reason } from "./answers";
-import { cookie, cookieRules } from "./cookies";
+import { cookie, cookieRules, languageFrom } from "./cookies";
 import { log } from "./log";
 import type { Session } from "./sessions";
 import { needSetting } from "./settings";
+import { tongue } from "./tongue";
 
 /** The session of this request, or nothing. Looked up only once per request. */
 export const currentSession = cache(async (): Promise<Session | null> => {
@@ -23,12 +24,14 @@ export const currentSession = cache(async (): Promise<Session | null> => {
 
 type Api = ReturnType<typeof aeris>;
 export async function apiFor(session: Session, organisation?: string, seconds?: number): Promise<Api> {
+  const asked = await headers();
   return aeris(
     needSetting("BACKEND_BASE_URL"),
     {
       token: session.access,
       organisation,
-      requestId: (await headers()).get("x-request-id") ?? undefined,
+      requestId: asked.get("x-request-id") ?? undefined,
+      language: languageFrom(asked),
     },
     { seconds },
   );
@@ -57,7 +60,10 @@ async function toSignIn(): Promise<never> {
   const path = backTo((await headers()).get("x-aeris-path"));
   redirect(path === "/" ? "/sign-in" : `/sign-in?return=${encodeURIComponent(path)}`);
 }
-export const person = async (): Promise<Person> => (await personOrNobody()) ?? toSignIn();
+export const person = async (): Promise<Person> => {
+  await tongue();
+  return (await personOrNobody()) ?? toSignIn();
+};
 
 export type Here = { api: Api; me: MeInside; who: Who; may: Permission[]; now: string };
 /**

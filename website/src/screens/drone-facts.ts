@@ -1,10 +1,11 @@
 import type { DroneModel } from "@/api/types";
 import { text } from "@/text";
+import { latinDigits } from "@/ui/format";
 
 // What people type about drones, one at a time or as a list from Excel. The backend checks everything again.
 
 /** As it is kept: "ax 13" is AX-13. */
-export const tidyCode = (typed: string) => typed.toUpperCase().replace(/\s+/g, "-");
+export const tidyCode = (typed: string) => latinDigits(typed).toUpperCase().replace(/\s+/g, "-");
 const code = /^[A-Z0-9][A-Z0-9._-]{0,63}$/;
 export const wrongCode = (typed: string) =>
   !typed.trim()
@@ -35,7 +36,7 @@ export const nameOf = (model: Pick<DroneModel, "maker" | "name">) =>
 export const most = 500;
 export type Row = { line: number; code: string; number: string; columns: number };
 export type Rows = { rows: Row[]; heading: boolean };
-const headings = { code: /code|drone|name|tail|\bid\b/i, number: /serial|\bs\/?n\b/i };
+const headings = { code: /code|drone|name|tail|\bid\b|رمز|طائر|اسم/i, number: /serial|\bs\/?n\b|تسلسل/i };
 
 /** Excel puts a tab between two cells, a file a comma or a semicolon, and a person only some space. */
 function cells(line: string, between: string | null): string[] {

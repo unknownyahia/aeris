@@ -3,7 +3,8 @@ import type { Result } from "@/api/result";
 import type { NewPart, NumberCheck, PartSummary } from "@/api/types";
 import type { AddedPart } from "@/screens/AddPartScreen";
 import { act } from "@/server/here";
-import { text } from "@/text";
+import { tongue } from "@/server/tongue";
+import { textIn } from "@/text";
 
 // The first word is always the organisation of the page that shows the form. The backend decides everything.
 /** The photos become the first entry in the history of the battery. They never hold up the battery itself. */
@@ -18,6 +19,7 @@ export async function addPart(
   );
   if (!added.ok) return added;
   if (!photos.length) return { ok: true, value: { part: added.value } };
+  const note = textIn(await tongue()).addPart.photoNote;
   const kept = await act(organisation, (api) =>
     api.POST("/parts/{partId}/evidence", {
       params: { path: { partId: added.value.id }, header: { "Idempotency-Key": `${key}-photos` } },
@@ -26,7 +28,7 @@ export async function addPart(
         place: "ON_SHELF",
         observedAt: added.value.createdAt,
         values: [],
-        note: text.addPart.photoNote,
+        note,
         fileIds: photos,
       },
     }),

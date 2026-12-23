@@ -10,6 +10,8 @@ export type Caller = {
   organisation?: string;
   /** The number of the page request. It stands in both logs and in every error, so support finds the place. */
   requestId?: string;
+  /** The few sentences that the backend writes itself, such as those of the history, come in this language. */
+  language?: string;
 };
 
 /**
@@ -34,6 +36,7 @@ export function aeris(
       ...(caller.token ? { Authorization: `Bearer ${caller.token}` } : {}),
       ...(caller.organisation ? { "X-Organisation": caller.organisation } : {}),
       ...(caller.requestId ? { "X-Request-Id": caller.requestId } : {}),
+      ...(caller.language ? { "Accept-Language": caller.language } : {}),
     },
     /*
      * The body goes out in one piece. As a stream it would not say how long it is, and the backend refuses such a

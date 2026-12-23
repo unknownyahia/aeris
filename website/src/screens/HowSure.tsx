@@ -3,7 +3,7 @@ import type { Evidence, Finding, Part } from "@/api/types";
 import { text } from "@/text";
 import { fileAddress, Line, Panel, percentOf, type IconName } from "@/ui";
 import { Link } from "@/ui/link";
-import { longDay, measured, percent } from "@/ui/format";
+import { longDay, measured, percent, withUnit } from "@/ui/format";
 import { rowAddress, testedBy } from "./battery-facts";
 
 const t = text.sure;
@@ -18,13 +18,17 @@ type Said = { title: ReactNode; note?: ReactNode };
 /** One finding in words. The rules behind it are in the backend (HowSure.java), so everybody hears the same. */
 function says(finding: Finding, { part, tests, organisationId, now }: About): Said {
   const test = tests.find((x) => x.id === finding.evidenceId);
-  const who = test ? testedBy(test, organisationId, " on ") : "";
+  const who = test ? testedBy(test, organisationId, "in a sentence") : "";
   const day = finding.at ? longDay(finding.at, now) : "";
   const days = finding.days ?? 0;
   const other =
     finding.capacityAh == null
       ? ""
-      : t.other(`${measured(finding.capacityAh, finding.capacityUncertaintyAh ?? 0).both} Ah`, days, who);
+      : t.other(
+          withUnit(measured(finding.capacityAh, finding.capacityUncertaintyAh ?? 0).both, "Ah"),
+          days,
+          who,
+        );
   const then = finding.retentionPercent == null ? "" : percent(finding.retentionPercent);
   switch (finding.code) {
     case "SIMULATED":
@@ -47,7 +51,7 @@ function says(finding: Finding, { part, tests, organisationId, now }: About): Sa
       return { title: days < 180 ? t.worked : t.old(days), note: t.oldWhat };
     case "REMARK":
       return {
-        title: finding.text ? `“${finding.text}”` : t.photo,
+        title: finding.text ? text.quoted(finding.text) : t.photo,
         note: t.said(test?.person?.name ?? test?.organisation.name ?? "", day),
       };
     case "SECOND_TEST_AGREES":

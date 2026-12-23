@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
 import { PassportScreen } from "@/screens/PassportScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.passport.link };
+export const generateMetadata = titled(() => text.passport.link);
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

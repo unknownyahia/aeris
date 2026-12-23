@@ -17,7 +17,7 @@ import {
   type Who,
 } from "@/ui";
 import { Link } from "@/ui/link";
-import { amount, clock, longDay, measured, percent } from "@/ui/format";
+import { amount, clock, longDay, measured, percent, tolerance } from "@/ui/format";
 import { testedBy, unit, valueOf } from "./battery-facts";
 
 export type ResultData = {
@@ -50,7 +50,7 @@ export function ResultScreen({ who, now, part, model, result, test, protocol, de
   const left = percentOf(health);
   const base = `/parts/${part.id}`;
   const day = longDay(test.observedAt);
-  const tester = testedBy(test, who.organisationId, " on ");
+  const tester = testedBy(test, who.organisationId, "in a sentence");
   const rated = health.ratedCapacityAh;
   const off = health.capacityUncertaintyAh;
   const ah = health.capacityAh == null ? null : measured(health.capacityAh, off);
@@ -88,7 +88,7 @@ export function ResultScreen({ who, now, part, model, result, test, protocol, de
             name={t.measured}
             value={ah?.value ?? null}
             unit="Ah"
-            note={ah?.exact == null ? t.unknown : `± ${ah.exact}`}
+            note={ah?.exact == null ? t.unknown : tolerance(ah.exact)}
           >
             <a href="#values">{day}</a>
           </Term>
@@ -136,10 +136,12 @@ export function ResultScreen({ who, now, part, model, result, test, protocol, de
                   <tr key={v.property}>
                     <td>{text.properties[v.property] ?? v.property}</td>
                     <td className="a-number" style={{ whiteSpace: "nowrap" }}>
-                      <strong>{amount(v.value)}</strong> {unit(v.unit)}
+                      <bdi dir="ltr">
+                        <strong>{amount(v.value)}</strong> {unit(v.unit)}
+                      </bdi>
                     </td>
                     <td className="a-extra a-number a-soft">
-                      {v.uncertainty != null && `± ${amount(v.uncertainty)}`}
+                      {v.uncertainty != null && tolerance(amount(v.uncertainty))}
                     </td>
                     <td className="a-extra">
                       <Basis basis={test.basis} />
@@ -257,7 +259,7 @@ function Conditions({
       broken: ["RATED_CAPACITY_MISSING"],
       what: rated != null && source && (
         <>
-          {t.newWhat(amount(rated), source.document)} “{source.statedAs}”
+          {t.newWhat(amount(rated), source.document)} {text.quoted(source.statedAs)}
           {source.url && (
             <>
               {" "}
@@ -290,7 +292,7 @@ function Conditions({
       what:
         device?.calibratedUntil && !missing.has("SOURCE_NOT_CALIBRATED")
           ? t.calibratedWhat(device.name, longDay(device.calibratedUntil))
-          : `${test.source.name}, ${test.organisation.name}.`,
+          : `${text.listed(test.source.name, test.organisation.name)}.`,
     },
     {
       name: t.inside,
@@ -318,7 +320,7 @@ function Conditions({
     {
       name: t.says,
       broken: ["NO_UNCERTAINTY"],
-      what: off ? `± ${measured(result.health.capacityAh ?? 0, off).exact} Ah.` : null,
+      what: off ? `${tolerance(measured(result.health.capacityAh ?? 0, off).exact!, "Ah")}.` : null,
     },
   ];
   return (

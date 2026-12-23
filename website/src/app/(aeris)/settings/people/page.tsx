@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { PeopleScreen } from "@/screens/PeopleScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { invite, withdraw } from "../actions";
 
-export const metadata: Metadata = { title: text.people.title };
+export const generateMetadata = titled(() => text.people.title);
 
 export default async function Page() {
   const { api, me, who, may, now } = await here();

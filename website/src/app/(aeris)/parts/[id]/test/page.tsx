@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import { AddTestScreen } from "@/screens/AddTestScreen";
 import { TestNotPossible } from "@/screens/TestNotPossible";
 import type { ProtocolBody } from "@/screens/test-check";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.test.title };
+export const generateMetadata = titled(() => text.test.title);
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

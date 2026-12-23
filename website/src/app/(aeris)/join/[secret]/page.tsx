@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { InvitationScreen } from "@/screens/JoinScreen";
 import { person } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { accept } from "../actions";
 
-export const metadata: Metadata = { title: text.join.ask };
+export const generateMetadata = titled(() => text.join.ask);
 
 export default async function Page({ params }: { params: Promise<{ secret: string }> }) {
   const { secret } = await params;

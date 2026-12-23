@@ -4,6 +4,32 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 60. The second language came to everybody
+2026-12-23. Found by measuring. Behind it: a change with a long shadow. Areas: website.
+
+**What happened.** With the Arabic words in place, every page worked, and every browser loaded both languages. A page that needs a program became a sixth heavier, also for people who will never read the other language.
+
+**Why.** The words of a screen were one file, and one file more next to it looks harmless in the code. Only the scales show it.
+
+**What we changed.** A browser loads the words of its own language and nothing else.
+
+**What stops it.** [`a browser loads the words of one language, and not of both`](../../website/tests/languages.test.mjs), and `aeris measure`, which has a limit for the weight of a page.
+
+**What we learned.** Weigh a page after every change that reaches all of them, and not only before a release.
+
+## 59. The pages for the password lost their letters
+2026-12-23. Found by using it. Behind it: one thing in two places. Areas: deploy, website.
+
+**What happened.** The sign-in service has pages of its own, which borrow the styles of the website. Since this morning they showed the old letters that a browser takes when it knows no better. All tests were green, and the pictures that we took showed only the website.
+
+**Why.** To make the page behind a label lighter, the font had been cut into two files, and the list of fonts got a second name. The sign-in pages did not know that name, and a browser throws the whole list away when one name in it is missing.
+
+**What we changed.** The sign-in pages know every font again. The battery on them is compared with the one of the website, and its plate speaks Arabic too.
+
+**What stops it.** [`every font that the styles of the website name is there, because one that is missing spoils them all`](../../website/tests/sign-in-pages.test.mjs)
+
+**What we learned.** Whoever borrows a file has to be tested together with it.
+
 ## 58. The table lost a module that was still there
 2026-12-23. Found by a check. Behind it: one thing in two places. Areas: backend, plan.
 

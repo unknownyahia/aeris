@@ -66,7 +66,7 @@ export function DecisionScreen({ who, now, decision, mayDecide, maySpeak, write 
             </Message>
           )}
           <Panel title={t.why}>
-            <p className="s-why">“{decision.reason}”</p>
+            <p className="s-why">{text.quoted(decision.reason)}</p>
             {ours && (
               <div className="s-why-not">
                 <h3 className="a-label">{t.whyNot}</h3>
@@ -132,9 +132,7 @@ export function DecisionScreen({ who, now, decision, mayDecide, maySpeak, write 
                                 : t.saved(money(o.moneySaved))}
                             </p>
                           )}
-                          <p className="a-note">
-                            {o.person.name}, {longDay(o.recordedAt, now)}
-                          </p>
+                          <p className="a-note">{text.listed(o.person.name, longDay(o.recordedAt, now))}</p>
                         </div>
                       </li>
                     ))}
@@ -153,11 +151,9 @@ export function DecisionScreen({ who, now, decision, mayDecide, maySpeak, write 
                   <ul className="a-lines">
                     {opinions.map((o) => (
                       <li key={o.id} className="s-view">
-                        <p>“{o.opinion}”</p>
+                        <p>{text.quoted(o.opinion)}</p>
                         {o.route && <p className="a-strong">{t.would(text.routes[o.route].name)}</p>}
-                        <p className="a-note">
-                          {o.person.name}, {longDay(o.writtenAt, now)}
-                        </p>
+                        <p className="a-note">{text.listed(o.person.name, longDay(o.writtenAt, now))}</p>
                       </li>
                     ))}
                   </ul>

@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { FleetsScreen } from "@/screens/FleetsScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { addFleet, renameFleet } from "../actions";
 
-export const metadata: Metadata = { title: text.fleets.title };
+export const generateMetadata = titled(() => text.fleets.title);
 
 export default async function Page() {
   const { api, who, may } = await here();

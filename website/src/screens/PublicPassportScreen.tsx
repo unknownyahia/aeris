@@ -1,8 +1,9 @@
 import type { PublicPassport } from "@/api/types";
 import { product } from "@/text/product";
-import { publicText, type Language } from "@/text/public";
+import { text } from "@/text";
 import { Button, ButtonLink, Icon, type IconName, TypePlate } from "@/ui";
-import { amount } from "@/ui/format";
+import { amount, withUnit } from "@/ui/format";
+import { OtherLanguage } from "@/ui/other-language";
 import { chemistry } from "./battery-facts";
 
 export type PublicPassportData = {
@@ -10,9 +11,6 @@ export type PublicPassportData = {
   passport: PublicPassport | null;
   /** AERIS itself does not answer. */
   trouble?: boolean;
-  language: Language;
-  /** This page in the other language. */
-  otherHref: string;
   /** The address of this label. Its documents and its form lie below it. */
   here: string;
   /** Somebody is signed in and may not see this one. */
@@ -23,29 +21,21 @@ export type PublicPassportData = {
     elsewhere?: { id: string; name: string };
   };
 };
-const icons: Record<keyof (typeof publicText)["en"]["documents"], IconName> = {
+const t = text.stranger;
+const icons: Record<keyof typeof t.documents, IconName> = {
   DECLARATION_OF_CONFORMITY: "seal",
   DUE_DILIGENCE: "search",
   WASTE_INFORMATION: "swap",
 };
-/** What anyone sees after scanning a label. No program runs on this page, and it speaks English and Arabic. */
-export function PublicPassportScreen({
-  passport,
-  trouble,
-  language,
-  otherHref,
-  here,
-  you,
-}: PublicPassportData) {
-  const t = publicText[language];
-  const other: Language = language === "ar" ? "en" : "ar";
+/** What anyone sees after scanning a label. No program runs on this page. */
+export function PublicPassportScreen({ passport, trouble, here, you }: PublicPassportData) {
   const latin = (value: string) => (
     <bdi dir="ltr" lang="en">
       {value}
     </bdi>
   );
   const unit = (value: number | undefined, name: string) =>
-    value == null ? null : latin(`${amount(value)} ${name}`);
+    value == null ? null : withUnit(amount(value), name);
   const isBattery = passport?.category === "BATTERY";
   const facts = passport
     ? [
@@ -66,15 +56,13 @@ export function PublicPassportScreen({
     d.kind in icons ? [{ ...d, kind: d.kind as keyof typeof icons }] : [],
   );
   return (
-    <main className="a-phone s-public" lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
+    <main className="a-phone s-public">
       <div className="a-phone-head">
         <div className="s-public-top">
           <span className="a-logo" lang="en" dir="ltr">
             {product}
           </span>
-          <a href={otherHref} lang={other} hrefLang={other}>
-            {t.other}
-          </a>
+          <OtherLanguage />
         </div>
         {passport && (
           <TypePlate

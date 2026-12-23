@@ -10,7 +10,7 @@ const words = (cell: Cell) => {
   if (!cell) return text.drone.noBattery;
   if (cell.left == null) return text.health.never;
   const says = text.health.read(percent(cell.left), text.health[stateOf(cell.left)]);
-  return cell.simulated ? `${says}, ${text.basis.SIMULATED.toLowerCase()}` : says;
+  return text.listed(says, cell.simulated && text.basis.SIMULATED.toLowerCase());
 };
 
 /**

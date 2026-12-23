@@ -17,7 +17,7 @@ import {
   type Save,
   type Who,
 } from "@/ui";
-import { amount, clock, clockName, longDay, measured, shortDay } from "@/ui/format";
+import { amount, clock, clockName, longDay, measured, tolerance, shortDay, withUnit } from "@/ui/format";
 import { Link } from "@/ui/link";
 import { ImportBack } from "./ImportBack";
 import { ImportConfirm } from "./ImportConfirm";
@@ -197,12 +197,12 @@ export function ImportScreen(data: ImportData) {
                       : t.notCalibrated(load.source.name),
                   ],
                   load.protocol && [t.protocol, `${load.protocol.code} ${load.protocol.version}`],
-                  reading.uncertaintyAh != null && [t.exact, `± ${amount(reading.uncertaintyAh)} Ah`],
+                  reading.uncertaintyAh != null && [t.exact, tolerance(amount(reading.uncertaintyAh), "Ah")],
                   load.source && reading.timeZone && [t.clock, clockName(reading.timeZone)],
                   load.ignored.length > 0 && [
                     t.ignored,
                     <span key="ignored">
-                      {load.ignored.join(", ")}
+                      {text.listed(...load.ignored)}
                       <small className="a-note">{t.ignoredWhat}</small>
                     </span>,
                   ],
@@ -266,11 +266,13 @@ function Row({
             {main && (
               <span className={refused ? "a-note" : undefined}>
                 <strong className="a-whole">
-                  {main.value > 1000 ? amount(main.value, 0) : measured(main.value, main.uncertainty).value}{" "}
-                  {unit}
+                  {withUnit(
+                    main.value > 1000 ? amount(main.value, 0) : measured(main.value, main.uncertainty).value,
+                    unit,
+                  )}
                 </strong>{" "}
                 {main.uncertainty != null && !refused && (
-                  <span className="a-whole">± {measured(main.value, main.uncertainty).exact}</span>
+                  <span className="a-whole">{tolerance(measured(main.value, main.uncertainty).exact!)}</span>
                 )}
               </span>
             )}
@@ -290,7 +292,7 @@ function Row({
           <Icon name={signs[row.result]} size={17} weight={2.2} />
           {row.result === "ADD" && !preview ? t.ADDED : t[row.result]}
         </span>
-        {row.detail && <p className="a-note">{row.detail}</p>}
+        {row.code && <p className="a-note">{text.because(row.code, row.detail)}</p>}
         {row.warnings.map((warning) => (
           <p className="s-odd" key={warning}>
             {t.warnings[warning]}

@@ -145,7 +145,9 @@ export function PassportScreen({ who, now, may, passport, type, documents }: Pas
                       <summary>{t.formMissing}</summary>
                       <ul>
                         {form.missing.map((line) => (
-                          <li key={line}>{lineOfForm(line)}</li>
+                          <li key={line} lang="en">
+                            {lineOfForm(line)}
+                          </li>
                         ))}
                       </ul>
                     </details>

@@ -8,7 +8,7 @@ ENV KC_FEATURES_DISABLED=account,account-api,admin-fine-grained-authz,authorizat
 COPY theme/ /opt/keycloak/themes/aeris/
 # Colours, letters and forms are the website's own files, so both always look the same.
 COPY --from=website src/ui/tokens.css src/ui/ui.css src/screens/screens.css /opt/keycloak/themes/aeris/login/resources/css/
-COPY --from=website src/ui/fonts/archivo.woff2 src/ui/fonts/plex-arabic-400.woff2 src/ui/fonts/plex-arabic-700.woff2 /opt/keycloak/themes/aeris/login/resources/fonts/
+COPY --from=website src/ui/fonts/archivo.woff2 src/ui/fonts/archivo-more.woff2 src/ui/fonts/plex-arabic-400.woff2 src/ui/fonts/plex-arabic-700.woff2 /opt/keycloak/themes/aeris/login/resources/fonts/
 RUN /opt/keycloak/bin/kc.sh build
 
 FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS passwords

@@ -2,6 +2,7 @@ import { Link } from "./link";
 import type { CSSProperties, ReactNode } from "react";
 import { text } from "@/text";
 import { Icon, type IconName } from "./icons";
+import { OtherLanguage } from "./other-language";
 import { SignOut } from "./sign-out";
 
 /** The sign of AERIS: a cell between the jaws of a caliper. */
@@ -87,6 +88,7 @@ export function Frame({ active, who, children }: { active: Place; who: Who; chil
         </nav>
         <div className="a-rail-end">
           <ul className="a-places">{places.filter((p) => p.id === "settings").map(link)}</ul>
+          <OtherLanguage className="a-language" />
           <div className="a-me">
             <Link href="/settings/account">
               <span className="a-face" aria-hidden="true">
@@ -94,10 +96,12 @@ export function Frame({ active, who, children }: { active: Place; who: Who; chil
               </span>
               <span>
                 <strong>
-                  {who.person.split(" ").map((word, i) => (
-                    // "Al-Marri" stays together
-                    <span key={i}>{word} </span>
-                  ))}
+                  <bdi>
+                    {who.person.split(" ").map((word, i) => (
+                      // "Al-Marri" stays together
+                      <span key={i}>{word} </span>
+                    ))}
+                  </bdi>
                 </strong>
                 <small>{who.role}</small>
               </span>
@@ -169,6 +173,7 @@ function PhoneBar({ active, who }: { active: Place; who: Who }) {
           <Icon name="person" size={23} />
           <span>{text.people.tabs.account}</span>
         </Link>
+        <OtherLanguage />
         <SignOut>
           <button type="submit">
             <Icon name="leave" size={23} />

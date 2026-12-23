@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
 import { LabelScreen } from "@/screens/LabelScreen";
 import { isOnThisComputer } from "@/server/addresses";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { replaceLabel } from "./actions";
 
-export const metadata: Metadata = { title: text.label.title };
+export const generateMetadata = titled(() => text.label.title);
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

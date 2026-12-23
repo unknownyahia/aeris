@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { SharedScreen } from "@/screens/SharedScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { endGrant, newPartnerCode } from "./actions";
 
-export const metadata: Metadata = { title: text.shared.title };
+export const generateMetadata = titled(() => text.shared.title);
 
 export default async function Page() {
   const { api, who, may, now } = await here();

@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { BatteryScreen } from "@/screens/BatteryScreen";
 import { PartScreen } from "@/screens/PartScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 
-export const metadata: Metadata = { title: text.places.parts };
+export const generateMetadata = titled(() => text.places.parts);
 /** Flights have their own place on the page. There can be hundreds of them. */
 const kind = ["CAPACITY_TEST", "RESISTANCE_TEST", "INSPECTION", "MAKER_DATA"] as const;
 

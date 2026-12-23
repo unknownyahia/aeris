@@ -59,7 +59,7 @@ export function DecideForm({
           </>
         }
       >
-        {t.savedWith} “{saved.reason}” {t.asksOn(longDay(askedOn(saved.decidedAt)))}
+        {t.savedWith} {text.quoted(saved.reason)} {t.asksOn(longDay(askedOn(saved.decidedAt)))}
       </Saved>
     );
   const fields = ["route", "reason", "others", ...routes.map((id) => `not-${id}`)];

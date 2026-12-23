@@ -46,14 +46,14 @@ export function ProtocolsScreen({ who, now, may, protocols, activate }: Protocol
             >
               <p style={{ marginBlock: "var(--space-2) var(--space-5)" }}>
                 <Code plain>{`${p.code} ${p.version}`}</Code>
-                {body.demoOnly && <span className="a-soft">, {t.demo.toLowerCase()}</span>}
+                {body.demoOnly && <span className="a-soft">{text.comma + t.demo.toLowerCase()}</span>}
               </p>
               {p.status === "DRAFT" && <p style={{ marginBottom: "var(--space-5)" }}>{t.draft}</p>}
               <dl className="a-lines">
                 {values.length > 0 && (
                   <div>
                     <dt className="a-note">{t.needs}</dt>
-                    <dd className="a-strong">{values.map((v) => text.properties[v] ?? v).join(", ")}</dd>
+                    <dd className="a-strong">{text.listed(...values.map((v) => text.properties[v] ?? v))}</dd>
                   </div>
                 )}
                 {body.startTemperatureC && (
@@ -71,7 +71,7 @@ export function ProtocolsScreen({ who, now, may, protocols, activate }: Protocol
                       <strong className="a-strong">
                         {t.share(body.dischargeRate, body.dischargeRateTolerance)}
                       </strong>
-                      <span className="a-soft">, {t.example(41, body.dischargeRate)}</span>
+                      <span className="a-soft">{text.comma + t.example(41, body.dischargeRate)}</span>
                     </dd>
                   </div>
                 )}

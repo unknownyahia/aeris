@@ -164,7 +164,7 @@ function Happened({ entry, kind }: { entry: HistoryEntry; kind: "part" | "drone"
       )}
       {link && !pieces.includes(other.code) && (
         <>
-          , {t.inside} {link}
+          {t.inside} {link}
         </>
       )}
       {entry.type === "DECIDED" && (

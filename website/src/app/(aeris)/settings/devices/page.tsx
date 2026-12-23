@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
 import { DevicesScreen } from "@/screens/DevicesScreen";
 import { here, need } from "@/server/here";
+import { titled } from "@/server/tongue";
 import { text } from "@/text";
 import { addSource, changeSource } from "../actions";
 
-export const metadata: Metadata = { title: text.devices.title };
+export const generateMetadata = titled(() => text.devices.title);
 
 export default async function Page() {
   const { api, who, may, now } = await here();

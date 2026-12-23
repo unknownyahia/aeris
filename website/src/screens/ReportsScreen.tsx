@@ -15,7 +15,7 @@ import {
   type Who,
 } from "@/ui";
 import { Link } from "@/ui/link";
-import { amount, daysBetween, longDay, shortDay } from "@/ui/format";
+import { amount, calendarDay, daysBetween, longDay, shortDay } from "@/ui/format";
 import { how, judged, moneyInTable, type How } from "./decision-facts";
 import { Box, BoxKey } from "./OutcomeBox";
 
@@ -39,7 +39,7 @@ export function ReportsScreen({ who, now, may, numbers, decisions, lessons }: Re
   const { year, firstYear, routes, tests } = numbers;
   const { all, well, judged: known, open } = judged(routes);
   const years = Array.from({ length: Math.min(6, year - (firstYear ?? year) + 1) }, (_, i) => year - i);
-  const thisYear = Number(longDay(now).slice(-4));
+  const thisYear = Number(calendarDay(now).slice(0, 4));
   for (let y = year + 1; y <= thisYear; y++) years.unshift(y);
   const exports: [keyof typeof t.exports, IconName, string][] = [
     ["tests", "report", `/reports/tests.csv?year=${year}`],
@@ -96,9 +96,9 @@ export function ReportsScreen({ who, now, may, numbers, decisions, lessons }: Re
                     </div>
                     {l.answeredAt ? (
                       <div>
-                        <p>“{l.change}”</p>
+                        <p>{text.quoted(l.change!)}</p>
                         <p className="a-note">
-                          {l.answeredBy?.name}, {longDay(l.answeredAt, now)}
+                          {text.listed(l.answeredBy?.name, longDay(l.answeredAt, now))}
                         </p>
                       </div>
                     ) : (
@@ -232,7 +232,7 @@ function Turned({ counts }: { counts: Record<How, number> }) {
     <span
       className="s-boxes"
       role="img"
-      aria-label={kinds.map((k) => t.many(counts[k], t.key[k])).join(", ")}
+      aria-label={text.listed(...kinds.map((k) => t.many(counts[k], t.key[k])))}
     >
       {kinds.flatMap((k) => Array.from({ length: counts[k] }, (_, i) => <Box key={k + i} how={k} />))}
     </span>
