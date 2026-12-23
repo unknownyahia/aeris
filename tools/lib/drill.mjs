@@ -1,9 +1,8 @@
 // "aeris rollback --drill": the whole life of a version, under other names. An older AERIS starts, people write records,
 // the new one takes over, people write more, and then the old one comes back. Every record must still be there.
-import { randomBytes } from "node:crypto";
 import { apiAs } from "./entrance.mjs";
 import { clock } from "./shell.mjs";
-import { freePorts, system } from "./system.mjs";
+import { placeForCheck, system } from "./system.mjs";
 import { filesOf } from "./versions.mjs";
 
 // Not records of people: simulated flights, and what AERIS notes about itself.
@@ -57,7 +56,7 @@ export async function useIt(aeris, mark) {
 
 export async function drill(root, { old, say = console.log } = {}) {
   const began = Date.now();
-  const place = { project: `aeris-check-${randomBytes(3).toString("hex")}`, ports: await freePorts(), say: () => {} };
+  const place = { ...(await placeForCheck()), say: () => {} };
   const files = filesOf(root, old);
   const older = system(root, { ...place, files, version: old });
   const newer = system(root, place);

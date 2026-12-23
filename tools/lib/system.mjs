@@ -1,11 +1,12 @@
 // Starts and stops the whole system on this computer. Touches only things that carry the mark of this AERIS.
 import { spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { once } from "node:events";
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
 import { openPrivate, privateFolder, realm, word } from "./private.mjs";
-import { clock, run, runLogged, tail } from "./shell.mjs";
+import { atTheEnd, clock, run, runLogged, tail } from "./shell.mjs";
 import { changeAdministrator, matchSettings } from "./sign-in-admin.mjs";
 
 export const usualPorts = { website: 3206, signIn: 8380, backend: 8280, numbers: 8281 };
@@ -154,7 +155,7 @@ export function system(root, { project = "aeris", ports = usualPorts, demo = tru
       .join("\n\n");
   }
 
-  return {
+  const self = {
     project,
     ports,
     version,
@@ -341,8 +342,14 @@ export function system(root, { project = "aeris", ports = usualPorts, demo = tru
       fs.rmSync(folder, { recursive: true, force: true });
     },
   };
+  // Whoever stops a check in the middle keeps no second AERIS.
+  if (project.startsWith(checks)) atTheEnd(() => own && fs.existsSync(folder) && self.remove());
+  return self;
 }
 
-export async function freePorts() {
-  return { website: await freePort(), signIn: await freePort(), backend: await freePort(), numbers: await freePort() };
+const checks = "aeris-check-";
+/** A name and free ports for a second AERIS, which lives only as long as the check that needs it. */
+export async function placeForCheck() {
+  const ports = { website: await freePort(), signIn: await freePort(), backend: await freePort(), numbers: await freePort() };
+  return { project: checks + randomBytes(3).toString("hex"), ports };
 }

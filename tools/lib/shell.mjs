@@ -5,6 +5,15 @@ import path from "node:path";
 
 export const windows = process.platform === "win32";
 
+const last = new Set();
+/** What has to happen when this program ends, also when somebody presses Ctrl and C. Gives a way to call it off. */
+export function atTheEnd(work) {
+  last.add(work);
+  return () => last.delete(work);
+}
+process.on("exit", () => [...last].reverse().forEach((work) => work()));
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => process.exit(130));
+
 /** On Windows, .cmd files such as npm.cmd need a shell. Real programs such as git never go through one. */
 function prepare(command, args) {
   if (!windows || !/\.(?:cmd|bat)$/i.test(command)) return { command, args, shell: false };
@@ -48,6 +57,7 @@ export function runLogged(command, args, { log, input, title, minutes = 30, cwd,
       windowsHide: true,
       detached: !windows,
     });
+    const forget = atTheEnd(() => stopTree(child));
     const show = () => {
       if (quiet || !process.stdout.isTTY) return;
       process.stdout.write(`\r  ${title} ... ${clock(Date.now() - started)}   `);
@@ -57,6 +67,7 @@ export function runLogged(command, args, { log, input, title, minutes = 30, cwd,
     const finish = (code, problem) => {
       if (done) return;
       done = true;
+      forget();
       clearInterval(ticker);
       clearTimeout(timer);
       if (!quiet && process.stdout.isTTY) process.stdout.write("\r" + " ".repeat(title.length + 24) + "\r");

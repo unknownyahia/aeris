@@ -1,0 +1,38 @@
+import { expect, test } from "./aeris";
+
+test("a slash finds everything, without the mouse", async ({ as }) => {
+  const noor = await as("noor");
+  await noor.goto("/reports");
+  await noor.keyboard.press("/");
+  const search = noor.getByRole("dialog");
+  await expect(search).toBeVisible();
+  await noor.keyboard.type("bat-014");
+  const found = search.locator(".s-hit");
+  await expect(found.first()).toBeVisible();
+  const second = await found.nth(1).locator(".a-code").textContent();
+  await noor.keyboard.press("ArrowDown");
+  await noor.keyboard.press("ArrowDown");
+  await expect(noor.locator(":focus .a-code")).toHaveText(second!);
+  await noor.keyboard.press("Escape");
+  await expect(search).toBeHidden();
+});
+
+test("Enter opens the first one, even before the answer is there", async ({ as }) => {
+  const noor = await as("noor");
+  await noor.goto("/");
+  await noor.getByRole("button", { name: "Search" }).click();
+  await noor.keyboard.type("BAT-0142");
+  await noor.keyboard.press("Enter");
+  await noor.waitForURL(/\/parts\/[0-9a-f-]{36}$/);
+  await expect(noor.getByRole("heading", { level: 1 })).toContainText("BAT-0142");
+});
+
+test("nothing found is a sentence, and an Arabic keyboard finds the same", async ({ as }) => {
+  const noor = await as("noor");
+  await noor.goto("/");
+  await noor.keyboard.press("/");
+  await noor.keyboard.type("zz-top");
+  await expect(noor.getByText("Nothing of yours carries")).toBeVisible();
+  await noor.getByRole("searchbox").fill("bat ٠١٤٢");
+  await expect(noor.getByRole("dialog").getByText("BAT-0142").first()).toBeVisible();
+});

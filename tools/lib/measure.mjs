@@ -1,7 +1,6 @@
 // "aeris measure": how good is AERIS, in numbers that a program can measure. It starts a second AERIS, fills it with the
 // largest customer we can imagine today, uses it with twenty people at once, and removes it. docs/learning/numbers.md
 // shows the result. The goals come from the plan of 22 December 2026 (docs/review), and they stand here in one place.
-import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import os from "node:os";
@@ -10,7 +9,7 @@ import { restoreCheck } from "./backup.mjs";
 import { apiAs } from "./entrance.mjs";
 import { found, mistakesInNumbers, readDecisions, readMistakes } from "./learning.mjs";
 import { run } from "./shell.mjs";
-import { freePorts, system } from "./system.mjs";
+import { placeForCheck, system } from "./system.mjs";
 import { visitor } from "./visitor.mjs";
 
 export const goals = {
@@ -88,7 +87,7 @@ export function fetchedFor({ text, headers }) {
 }
 
 export async function measure(root, { say = console.log } = {}) {
-  const made = async () => system(root, { project: `aeris-measure-${randomBytes(3).toString("hex")}`, ports: await freePorts(), say: () => {} });
+  const made = async () => system(root, { ...(await placeForCheck()), say: () => {} });
   const aeris = await made();
   const numbers = {};
   const note = (name, value) => {

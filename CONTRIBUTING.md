@@ -40,7 +40,7 @@ These are the rules that the code follows. Most of them have a test behind them,
 3. Use the building blocks in `src/ui`, and show a new screen in `/ui` with sample data, also with the odd cases.
 4. New styles use only the variables of `src/ui/tokens.css`. No new colours, no `!important`. A test checks this.
 5. Every list has four states: loading, empty (says what to do next), error (says what happened and offers a retry) and filled. `src/ui/states.tsx` has them.
-6. Every text a person reads stands in `src/text/en.ts`, in plain words, without "please" and without internal codes. Leave room for longer texts and use logical CSS (`margin-inline-start`, not `margin-left`).
+6. Every text a person reads stands in `src/text/en.ts`, in plain words, without "please" and without internal codes, and the same in Arabic in `ar.ts`. A page finds out its language first (`here()`, `person()` or `tongue()`), and no file reads a word while it loads. Leave room for longer texts and use logical CSS (`margin-inline-start`, not `margin-left`). Tests check all of this.
 7. Every number shows its unit. Every measured or estimated value shows where it comes from.
 8. A state (`useState`) keeps only what a person has chosen or typed. What follows from the data is worked out each time, because a page lives on after the data has changed. A test checks this.
 9. The page behind a label (`src/app/(public)`) runs no program and weighs less than 100 KB. Whatever it needs has to work with links and forms alone, in English and Arabic.
@@ -105,7 +105,8 @@ After a change in `docs/api/openapi.yaml`, run `npm run api:types` in `website`.
 2. Rules in `domain` have small, fast tests with the edge cases: zero, limits, missing values, equal times.
 3. A test that needs records creates them itself, through the services or through `TestDatabase`. Tests never depend on their order.
 4. Website logic is tested with `node --test` in `website/tests`. `load.mjs` there loads any TypeScript file, and `show(component, props)` gives its HTML and its text. Tests of sessions use a real database, and `aeris check website` brings it.
-5. Never delete, skip or weaken a test to get past a check. If a test is wrong, fix it and say why.
+5. What only a real browser can show is tested in `website/browser` with Playwright: `./aeris start --check --browser`, with `flight` behind it for one file. `pages.spec.ts` opens every page that it finds in `src/app`, in both languages, by day and by night, on a computer and on a small phone, and looks at it with the rules for screen readers and keyboards (axe). A new page with an id in its address needs one line there: on which page a link to it stands.
+6. Never delete, skip or weaken a test to get past a check. If a test is wrong, fix it and say why.
 
 ## Learn
 

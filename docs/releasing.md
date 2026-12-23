@@ -11,13 +11,15 @@ A version is a state of AERIS that passed every check. It has a number, a tag in
 ./aeris release 0.2.0
 ```
 
-The first line shows what is new and proposes a number. The second one does the work, in about 15 minutes:
+The first line shows what is new and proposes a number. The second one does the work, in about half an hour:
 
 1. All checks.
-2. The drill: a second AERIS starts with the old version, is used, gets the new version, is used, and goes back. Every record must still be there.
-3. The measuring: how fast this version is with a thousand drones ([numbers](learning/numbers.md)). A version that misses a goal which the last one reached does not come out.
-4. The chapter "Next" in `CHANGELOG.md` gets the number and the day.
-5. The tag and the programs of this version. Nothing is uploaded anywhere.
+2. The self-test: a second AERIS starts, is used and attacked like in real life, and is removed.
+3. The same in a real browser, on every page.
+4. The drill: a second AERIS starts with the old version, is used, gets the new version, is used, and goes back. Every record must still be there.
+5. The measuring: how fast this version is with a thousand drones ([numbers](learning/numbers.md)). A version that misses a goal which the last one reached does not come out.
+6. The chapter "Next" in `CHANGELOG.md` gets the number and the day.
+7. The tag and the programs of this version. Nothing is uploaded anywhere.
 
 If anything fails, there is no version, and nothing has changed.
 
