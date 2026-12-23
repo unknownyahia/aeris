@@ -27,6 +27,7 @@ This is the first public version. What came before it were drafts, and nobody us
 - **Arabic.** Every page speaks English or Arabic, with its own right-to-left layout, the sentences of the history and the pages for signing in too. AERIS begins in the language of the browser, and one press changes it. Whoever types ٣٤٫٥ is understood.
 - **Organisations.** Several of them use one AERIS and never see each other. The database itself keeps them apart.
 - **People.** Five roles, invitations with a link that works once, sessions for a working day. The browser holds only a random word.
+- **What changed around the batteries.** A page in the settings: who came and who left, another role, other fleets, a new name, a new certificate of a test device. Each with who did it, when, and what was there before. And a to-do says who gave it to whom.
 - **A history that nobody can change without being found.** Every record carries a seal, and every night one fingerprint of all of them leaves the database.
 - **One command.** `./aeris start` builds and starts everything. Backups are encrypted, a restore is tried out in seconds, and every version can go back to the one before.
 - **Tried in a real browser.** Before a version comes out, a browser opens every page in both languages, by day and by night, on a computer and on a phone, and walks the ways that people go: a flight, a swap without a signal, a decision, a lost label.

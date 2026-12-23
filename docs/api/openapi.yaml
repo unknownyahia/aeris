@@ -71,6 +71,8 @@ paths:
           $ref: '#/components/responses/SignInRequired'
         '403':
           $ref: '#/components/responses/PermissionMissing'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /organisations:
@@ -121,6 +123,8 @@ paths:
           $ref: '#/components/responses/SignInRequired'
         '403':
           $ref: '#/components/responses/PermissionMissing'
+        '404':
+          $ref: '#/components/responses/NotFound'
         '409':
           $ref: '#/components/responses/Conflict'
         '413':
@@ -214,6 +218,49 @@ paths:
           $ref: '#/components/responses/NotAccepted'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+  /organisation/history:
+    get:
+      tags:
+      - People
+      operationId: getOrganisationHistory
+      summary: What changed in the organisation, newest first.
+      description: 'Its people, their roles and fleets, names, test devices, protocols and models. What happens to a battery or a drone stands in its own
+        history. Permission: `READ`.'
+      parameters:
+      - $ref: '#/components/parameters/OrganisationHeader'
+      - $ref: '#/components/parameters/Limit'
+      - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Fine.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - items
+                - next
+                properties:
+                  items:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/HistoryEntry'
+                  next:
+                    type:
+                    - string
+                    - 'null'
+                    description: Send it back as cursor. Empty at the end.
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/PermissionMissing'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
   /members:
     get:
       tags:
@@ -262,7 +309,7 @@ paths:
       - People
       operationId: changeMember
       summary: Change the role or the fleets of a person.
-      description: 'Permission: `PEOPLE`.'
+      description: 'The old state ends and stays readable, and the new one gets a new id. Permission: `PEOPLE`.'
       parameters:
       - $ref: '#/components/parameters/OrganisationHeader'
       - name: memberId
@@ -5001,6 +5048,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PublicPassport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '429':
@@ -5032,6 +5081,8 @@ paths:
               schema:
                 type: string
                 format: binary
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '404':
           $ref: '#/components/responses/NotFound'
         '429':
@@ -8185,6 +8236,7 @@ components:
       - lesson
       - dueOn
       - assignedTo
+      - given
       - mine
       - status
       - dismissReason
@@ -8278,6 +8330,22 @@ components:
           oneOf:
           - $ref: '#/components/schemas/PersonShort'
           - type: 'null'
+        given:
+          type:
+          - object
+          - 'null'
+          required:
+          - by
+          - at
+          properties:
+            by:
+              oneOf:
+              - $ref: '#/components/schemas/PersonShort'
+              - type: 'null'
+            at:
+              $ref: '#/components/schemas/Time'
+          additionalProperties: false
+          description: Who gave it to `assignedTo`, and when.
         mine:
           type: boolean
           description: You may solve it, and it does not belong to a colleague.

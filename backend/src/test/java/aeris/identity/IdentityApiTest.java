@@ -361,6 +361,14 @@ class IdentityApiTest extends ApiTest {
         var limited =
                 as(ann).patch("/members/" + tom, Map.of("fleets", List.of(north))).expect(200);
         assertEquals(north.toString(), limited.text("fleets.0"));
+        as(ann).patch("/members/" + tom, Map.of("fleets", List.of())).refused(404, "NOT_FOUND");
+        tom = limited.text("id");
+        assertEquals(
+                tom,
+                as(ann).patch("/members/" + tom, Map.of("fleets", List.of(north)))
+                        .expect(200)
+                        .text("id"),
+                "nothing is different, so nothing is new");
         as(ann).patch("/members/" + tom, Map.of("fleets", List.of(foreign)))
                 .refused(422, "FLEET_OF_OTHER_ORGANISATION");
         assertEquals(

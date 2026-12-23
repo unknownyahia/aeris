@@ -125,6 +125,97 @@ class HistoryApiTest extends ApiTest {
     }
 
     @Test
+    void anOrganisationKeepsItsPastToo() {
+        Person ann = person("Ann");
+        organisation(ann, "Farm");
+        UUID north =
+                as(ann).post("/fleets", Map.of("code", "NORTH", "name", "North field"))
+                        .expect(201)
+                        .id();
+        as(ann).patch("/fleets/" + north, Map.of("name", "North farm")).expect(200);
+        as(ann).patch("/organisation", Map.of("name", "Farm of Doha")).expect(200);
+        Person tom = member(as(ann), "Tom", "TECHNICIAN");
+        String member = as(ann).get("/members").expect(200).text("items.1.id");
+        String assessor =
+                as(ann).patch("/members/" + member, Map.of("role", "ASSESSOR"))
+                        .expect(200)
+                        .text("id");
+        String now =
+                as(ann).patch("/members/" + assessor, Map.of("fleets", List.of(north)))
+                        .expect(200)
+                        .text("id");
+        UUID bench =
+                as(ann).post(
+                                "/sources",
+                                Map.of(
+                                        "kind",
+                                        "BENCH_TESTER",
+                                        "name",
+                                        "Bench 1",
+                                        "calibrationReference",
+                                        "CAL-1",
+                                        "calibratedUntil",
+                                        "2027-01-31"))
+                        .expect(201)
+                        .id();
+        as(ann).patch(
+                        "/sources/" + bench,
+                        Map.of("calibrationReference", "CAL-2", "calibratedUntil", "2030-01-31"))
+                .expect(200);
+        as(ann).patch("/sources/" + bench, Map.of("active", false)).expect(200);
+        UUID quad = as(ann).post("/drone-models", model(1)).expect(201).id();
+        as(ann).seen("\"1\"").put("/drone-models/" + quad, model(2)).expect(200);
+        as(ann).seen("\"2\"").put("/drone-models/" + quad, model(1)).expect(200);
+
+        // Everybody in the organisation reads it, also somebody who sees one fleet only.
+        Answer all = as(tom).get("/organisation/history").expect(200);
+        assertEquals(
+                List.of(
+                        "Halden Quad: places gone, Battery 2",
+                        "Halden Quad: new places, Battery 2",
+                        "New drone model: Halden Quad",
+                        "Bench 1 is switched off",
+                        "Bench 1: calibrated until 31 January 2030. Before: until 31 January 2027",
+                        "Bench 1: certificate CAL-2. Before: CAL-1",
+                        "New test device: Bench 1",
+                        "Tom sees only North farm now. Before: all fleets",
+                        "Tom is assessor now. Before: technician",
+                        "Tom belongs to the organisation now, as technician",
+                        "The organisation is called Farm of Doha now. Before: Farm",
+                        "The fleet is called North farm now. Before: North field",
+                        "New fleet: North farm",
+                        "Ann belongs to the organisation now, as owner"),
+                texts(all));
+        assertTrue(
+                all.at("items")
+                        .valueStream()
+                        .allMatch(i -> "Ann".equals(i.path("person").path("name").asString())));
+        assertTrue(
+                as(tom).with("Accept-Language", "ar")
+                        .get("/organisation/history?limit=1")
+                        .expect(200)
+                        .text("items.0.text")
+                        .contains("أماكن أُزيلت"));
+
+        as(ann).delete("/members/" + now).expect(204);
+        Answer first = as(ann).get("/organisation/history?limit=1").expect(200);
+        assertEquals("Tom has no access any more. Before: assessor", first.text("items.0.text"));
+        assertEquals(
+                List.of("Halden Quad: places gone, Battery 2"),
+                texts(
+                        as(ann).get("/organisation/history?limit=1&cursor=" + first.text("next"))
+                                .expect(200)));
+        assertFalse(
+                texts(as(owner).get("/organisation/history").expect(200)).stream()
+                        .anyMatch(t -> t.contains("Farm")),
+                "nobody reads the past of another organisation");
+    }
+
+    private static Map<String, Object> model(int batteries) {
+        return Map.of("maker", "Halden", "name", "Quad", "batteries", batteries, "motors", 4);
+    }
+
+    @Test
     void strangersLearnNothingAndGuestsSeeNoDrone() {
         Person mechanic = person("Mechanic");
         UUID shop = organisation(mechanic, "Shop");

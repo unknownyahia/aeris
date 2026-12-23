@@ -1,4 +1,6 @@
 // What every test in a real browser needs: the people of the sample data, and an eye on what goes wrong in the browser.
+import { readdirSync } from "node:fs";
+import path from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base, type BrowserContextOptions, type Page } from "@playwright/test";
 
@@ -99,6 +101,18 @@ export const test = base.extend<Fixtures, OfWorker>({
   },
 });
 export { expect };
+
+const folder = path.resolve(__dirname, "../src/app/(aeris)");
+/** Every page, such as "/drones/[id]/edit". They stand in the folders of the website, so a new one is tried without telling anybody. */
+export const pages = readdirSync(folder, { recursive: true, encoding: "utf8" })
+  .filter((file) => path.basename(file) === "page.tsx")
+  .map((file) => `/${path.dirname(file).split(path.sep).join("/")}`.replace(/^\/\.$/, "/"))
+  // Tested in pages.spec.ts, organisations.spec.ts and file-with-tests.spec.ts. And /ui is only for building AERIS.
+  .filter(
+    (page) =>
+      !["/[...nothing]", "/join/[secret]", "/parts/import/[id]", "/ui", "/ui/[screen]"].includes(page),
+  )
+  .sort();
 
 /** Where a link to a page stands whose address holds an id. */
 const linkOn: Record<string, string> = {

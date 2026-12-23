@@ -51,6 +51,9 @@ class RequestShapeFilter extends OncePerRequestFilter {
                     ErrorCode.REQUEST_TOO_LARGE,
                     "Send at most 1 MB, and say in Content-Length how much it is. A file goes to /files.");
         if (request.getQueryString() == null) return null;
+        if (request.getQueryString().contains("%00"))
+            return Refusal.of(
+                    ErrorCode.BAD_REQUEST, "The address holds a sign that is none (%00).");
         return UriComponentsBuilder.newInstance()
                 .query(request.getQueryString())
                 .build()

@@ -101,7 +101,7 @@ After a change in `docs/api/openapi.yaml`, run `npm run api:types` in `website`.
 
 ## Tests
 
-1. Each new address has at least these tests: it works, a person without the permission is refused, another organisation gets 404, a wrong input names the field, and a repeated request changes nothing.
+1. Each new address has at least these tests: it works, a person without the permission is refused, another organisation gets 404, a wrong input names the field, and a repeated request changes nothing. `StrangeInputTest` finds the new address in the API file and sends it a few hundred inputs that nobody types.
 2. Rules in `domain` have small, fast tests with the edge cases: zero, limits, missing values, equal times.
 3. A test that needs records creates them itself, through the services or through `TestDatabase`. Tests never depend on their order.
 4. Website logic is tested with `node --test` in `website/tests`. `load.mjs` there loads any TypeScript file, and `show(component, props)` gives its HTML and its text. Tests of sessions use a real database, and `aeris check website` brings it.

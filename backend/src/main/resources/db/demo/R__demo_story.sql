@@ -21,7 +21,9 @@ DECLARE
     noor CONSTANT uuid := '0a000000-0000-7000-8000-0000000000a2';
     sami CONSTANT uuid := '0a000000-0000-7000-8000-0000000000a3';
     layla CONSTANT uuid := '0a000000-0000-7000-8000-0000000000a4';
+    omar CONSTANT uuid := '0a000000-0000-7000-8000-0000000000a5';
     hana CONSTANT uuid := '0a000000-0000-7000-8000-0000000000a6';
+    yousef CONSTANT uuid := '0a000000-0000-7000-8000-0000000000a7';
     model CONSTANT uuid := pg_temp.nr(1, 1);
     battery CONSTANT uuid := pg_temp.nr(2, 41);
     motor CONSTANT uuid := pg_temp.nr(2, 12);
@@ -32,6 +34,7 @@ DECLARE
 BEGIN
     IF EXISTS (SELECT 1 FROM fleet WHERE organisation_id = doha) THEN RETURN; END IF;
 
+    PERFORM set_config('app.person_id', noor::text, true);
     -- The drone model with its places, and the two part types.
     INSERT INTO product_model (id, code, maker, name, organisation_id, created_by, active, created_at) VALUES (model, 'AX-HEAVY-LIFT', 'Halden', 'AX heavy lift', doha, noor, true, pg_temp.ago(347));
     INSERT INTO product_slot_definition (product_model_id, slot_code, display_name, expected_category, mandatory) VALUES
@@ -56,6 +59,7 @@ BEGIN
         (pg_temp.nr(4, 1), doha, 'NORTH', 'North farm', pg_temp.ago(347)), (pg_temp.nr(4, 2), doha, 'SOUTH', 'South farm', pg_temp.ago(347)),
         (pg_temp.nr(4, 3), doha, 'TRAIN', 'Training', pg_temp.ago(347));
 
+    PERFORM set_config('app.person_id', layla::text, true);
     -- Test devices, and a protocol that counts only in the demo.
     INSERT INTO evidence_source (id, organisation_id, kind, name, maker, model, serial_number, calibration_reference, calibrated_until, active, created_at) VALUES
         (bench1, doha, 'BENCH_TESTER', 'Bench 1', 'Halden', 'BT-60', 'BT-0117', 'CAL-0098', (pg_temp.ago(-19))::date, true, pg_temp.ago(347)),
@@ -287,4 +291,16 @@ BEGIN
     UPDATE component_instance SET status = 'RETIRED', retired_at = pg_temp.ago(greatest(d.day - CASE d.route WHEN 'KEEP' THEN 150 WHEN 'REPAIR' THEN 120 ELSE 10 END, 30), '12:00')
       FROM story_decision d WHERE component_instance.id = pg_temp.nr(5, d.bat) AND d.outcome IS NOT NULL AND d.route <> 'REUSE';
     PERFORM set_config('app.organisation_id', '', true), set_config('app.person_id', '', true);
+
+    -- What else changed in that year: somebody left, Omar got another role, a fleet got another name, and Bench 1 a new certificate.
+    INSERT INTO person (id, issuer, subject, display_name) VALUES (yousef, 'demo', yousef::text, 'Yousef Karim') ON CONFLICT DO NOTHING;
+    INSERT INTO membership (id, organisation_id, person_id, role, granted_by, granted_at, ended_at, ended_by) VALUES
+        (pg_temp.nr(20, 1), doha, yousef, 'TECHNICIAN', khalid, pg_temp.ago(330), pg_temp.ago(96, '16:30'), khalid),
+        (pg_temp.nr(20, 2), doha, omar, 'TECHNICIAN', khalid, pg_temp.ago(347, '00:00'), pg_temp.ago(262, '10:40'), khalid);
+    UPDATE membership SET follows = pg_temp.nr(20, 2), granted_at = pg_temp.ago(262, '10:40') WHERE organisation_id = doha AND person_id = omar AND ended_at IS NULL;
+    INSERT INTO setting_change (organisation_id, about, about_id, field, before, after, changed_at, changed_by) VALUES
+        (doha, 'FLEET', pg_temp.nr(4, 1), 'NAME', 'North field', 'North farm', pg_temp.ago(204, '10:05'), noor),
+        (doha, 'DEVICE', bench1, 'CALIBRATION_REFERENCE', 'CAL-0019', 'CAL-0098', pg_temp.ago(341, '11:30'), layla),
+        (doha, 'DEVICE', bench1, 'CALIBRATED_UNTIL', pg_temp.ago(340)::date::text, pg_temp.ago(-19)::date::text, pg_temp.ago(341, '11:30'), layla),
+        (doha, 'DEVICE', pg_temp.nr(3, 4), 'ACTIVE', 'true', 'false', pg_temp.ago(300, '15:10'), layla);
 END $story$;

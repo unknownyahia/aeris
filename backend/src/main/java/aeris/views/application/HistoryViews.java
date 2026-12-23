@@ -20,7 +20,10 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
-/** Everything that happened to a drone or a part, and whether anybody changed it behind the back of AERIS. */
+/**
+ * Everything that happened to a drone or a part, and whether anybody changed it behind the back of AERIS. And what is
+ * different in the organisation around them.
+ */
 @Service
 public class HistoryViews {
     public record Short(UUID id, String code) {}
@@ -176,6 +179,44 @@ public class HistoryViews {
                  WHERE {whose} = :id),
             """;
 
+    /**
+     * People, names, devices and models of an organisation. Some of them keep their past in their own rows, and what would
+     * have been written over stands in setting_change. What happens to a battery or a drone is not repeated here.
+     */
+    private static final String ORGANISATION =
+            """
+            WITH change AS (
+                SELECT s.id, s.changed_at AS at, s.changed_by AS person,
+                       jsonb_build_object('about', s.about, 'field', s.field, 'before', s.before, 'after', s.after, 'name', CASE s.about
+                           WHEN 'FLEET' THEN (SELECT f.name FROM fleet f WHERE f.id = s.about_id) WHEN 'DEVICE' THEN (SELECT v.name FROM evidence_source v WHERE v.id = s.about_id)
+                           WHEN 'DRONE_MODEL' THEN (SELECT concat_ws(' ', m.maker, m.name) FROM product_model m WHERE m.id = s.about_id) END) AS facts
+                  FROM setting_change s WHERE s.organisation_id = :id AND s.about <> 'TO_DO'
+                UNION ALL -- who came, and who got another role; nobody invited the one who made the organisation
+                SELECT m.id, m.granted_at, coalesce(m.granted_by, m.person_id), jsonb_build_object('field', 'ROLE', 'name', p.display_name, 'before', o.role, 'after', m.role)
+                  FROM membership m JOIN person p ON p.id = m.person_id LEFT JOIN membership o ON o.id = m.follows WHERE m.organisation_id = :id AND m.role IS DISTINCT FROM o.role
+                UNION ALL -- who left
+                SELECT substr(sha256_hex(m.id || 'end'), 1, 32)::uuid, m.ended_at, m.ended_by, jsonb_build_object('field', 'ROLE', 'name', p.display_name, 'before', m.role)
+                  FROM membership m JOIN person p ON p.id = m.person_id
+                 WHERE m.organisation_id = :id AND m.ended_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM membership n WHERE n.follows = m.id)
+                UNION ALL -- who sees other fleets now; without one, a person sees all of them
+                SELECT substr(sha256_hex(m.id || 'fleets'), 1, 32)::uuid, m.granted_at, m.granted_by, jsonb_build_object('field', 'FLEETS', 'name', p.display_name, 'before', b.names, 'after', a.names)
+                  FROM membership m JOIN person p ON p.id = m.person_id
+                  CROSS JOIN LATERAL (SELECT string_agg(f.name, ', ' ORDER BY f.name) AS names FROM membership_fleet x JOIN fleet f ON f.id = x.fleet_id WHERE x.membership_id = m.follows) b
+                  CROSS JOIN LATERAL (SELECT string_agg(f.name, ', ' ORDER BY f.name) AS names FROM membership_fleet x JOIN fleet f ON f.id = x.fleet_id WHERE x.membership_id = m.id) a
+                 WHERE m.organisation_id = :id AND a.names IS DISTINCT FROM b.names
+                UNION ALL
+                SELECT substr(sha256_hex(a.organisation_id || a.protocol_code || ' ' || a.protocol_version), 1, 32)::uuid, a.activated_at, a.activated_by,
+                       jsonb_build_object('field', 'CHECKED_BY', 'name', a.protocol_code || ' ' || a.protocol_version, 'after', a.reviewed_by)
+                  FROM protocol_activation a WHERE a.organisation_id = :id
+                UNION ALL
+                SELECT t.id, t.created_at, t.created_by, jsonb_build_object('about', 'BATTERY_MODEL', 'field', 'NEW', 'name', t.name)
+                  FROM component_type t WHERE t.organisation_id = :id AND t.category = 'BATTERY'
+                UNION ALL
+                SELECT substr(sha256_hex('battery model ' || h.id), 1, 32)::uuid, h.changed_at, h.changed_by, jsonb_build_object('field', 'VALUES', 'name', t.name)
+                  FROM battery_model_history h JOIN component_type t ON t.id = h.component_type_id WHERE t.organisation_id = :id),
+            line AS (SELECT c.*, 'SETTING' AS type, NULL::text AS source, NULL::uuid AS record, NULL::uuid AS drone, NULL::uuid AS part, CAST(:id AS uuid) AS organisation FROM change c)
+            """;
+
     /** Names, the place in the chain, and one page, the newest first. */
     private static final String REST =
             """
@@ -221,6 +262,17 @@ public class HistoryViews {
                 limit,
                 cursor,
                 true);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Entry> ofOrganisation(int limit, String cursor) {
+        access.require(Permission.READ);
+        return page(
+                ORGANISATION + REST.replace("{part}", "l.part"),
+                access.organisation(),
+                limit,
+                cursor,
+                false);
     }
 
     private Page<Entry> page(String sql, UUID id, int limit, String cursor, boolean ofDrone) {

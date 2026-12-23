@@ -55,6 +55,9 @@ public class WorkViews {
     /** `again`: somebody had changed something because of it, and it came back. */
     public record LessonShort(UUID id, String slip, String device, String person, boolean again) {}
 
+    /** Who gave the to-do to the person that has it now. Nobody, when AERIS did it. */
+    public record Given(PersonShort by, Instant at) {}
+
     public record Item(
             UUID id,
             WorkKind kind,
@@ -67,6 +70,7 @@ public class WorkViews {
             LessonShort lesson,
             LocalDate dueOn,
             PersonShort assignedTo,
+            Given given,
             boolean mine,
             Status status,
             String dismissReason,
@@ -120,6 +124,7 @@ public class WorkViews {
             UUID about,
             LocalDate dueOn,
             PersonShort assignedTo,
+            Given given,
             boolean mine,
             boolean flies,
             Status status,
@@ -131,18 +136,22 @@ public class WorkViews {
             """
             SELECT w.id, w.kind, w.component_instance_id, w.about, w.due_on, w.assigned_to, w.status, w.closed_note, w.created_at,
                    CASE WHEN w.assigned_to IS NOT NULL THEN (SELECT a.display_name FROM person a WHERE a.id = w.assigned_to) END AS display_name,
+                   g.changed_at AS given_at, g.changed_by AS given_by, CASE WHEN g.changed_by IS NOT NULL THEN (SELECT a.display_name FROM person a WHERE a.id = g.changed_by) END AS giver,
                    EXISTS (SELECT 1 FROM component_installation i WHERE i.component_instance_id = w.component_instance_id AND i.valid_to IS NULL) AS flies,
                    (w.kind = ANY (:mine) OR l.person_id = app_person()) AND (w.assigned_to IS NULL OR w.assigned_to = app_person()) AS mine,
                    l.id AS lesson, l.slip, l.earlier_lesson_id IS NOT NULL AS again,
                    CASE WHEN l.source_id IS NOT NULL THEN (SELECT s.name FROM evidence_source s WHERE s.id = l.source_id) END AS device,
                    CASE WHEN l.person_id IS NOT NULL THEN (SELECT p.display_name FROM person p WHERE p.id = l.person_id) END AS person
               FROM work_item w LEFT JOIN lesson l ON l.id = w.lesson_id
+              LEFT JOIN LATERAL (SELECT c.changed_at, c.changed_by FROM setting_change c WHERE c.about_id = w.id ORDER BY c.changed_at DESC LIMIT 1) g ON w.assigned_to IS NOT NULL
              WHERE (l.id IS NULL OR :corrects OR l.person_id = app_person())
             """;
 
     private Row row(ResultSet r, int n) throws SQLException {
         UUID lesson = r.getObject("lesson", UUID.class);
         UUID assigned = r.getObject("assigned_to", UUID.class);
+        UUID giver = r.getObject("given_by", UUID.class);
+        Timestamp given = r.getTimestamp("given_at");
         return new Row(
                 r.getObject("id", UUID.class),
                 WorkKind.valueOf(r.getString("kind")),
@@ -150,6 +159,11 @@ public class WorkViews {
                 r.getObject("about", UUID.class),
                 r.getObject("due_on", LocalDate.class),
                 assigned == null ? null : new PersonShort(assigned, r.getString("display_name")),
+                given == null
+                        ? null
+                        : new Given(
+                                giver == null ? null : new PersonShort(giver, r.getString("giver")),
+                                given.toInstant()),
                 r.getBoolean("mine"),
                 r.getBoolean("flies"),
                 Status.valueOf(r.getString("status")),
@@ -272,6 +286,7 @@ public class WorkViews {
                 r.lesson(),
                 r.dueOn(),
                 r.assignedTo(),
+                r.given(),
                 r.mine(),
                 r.status(),
                 r.dismissReason(),

@@ -77,5 +77,8 @@ The three audiences follow Annex XIII of the EU Batteries Regulation: public mod
 - A battery model belongs to the organisation that entered it. Whoever has such a battery reads the model too. Only its own organisation changes it, and models that come with AERIS are changed by nobody. (DB)
 - A device with an account of its own can do one thing: send tests of its own source to `POST /parts/{partId}/evidence`. It never sees anything, not even the health that its test leads to. Only whoever runs AERIS gives it the account (`aeris device`), and switching the device off stops it at once. (DB)
 - A simulated drone flies only in an organisation with sample data. Whoever took off steers it. Everybody who may change what is in the drone may stop it and let it land. Everybody who sees the drone sees the flight, and people of other organisations do not learn who flies.
+- What changed in an organisation (people, roles, fleets, names, devices, models) is read by everybody in it, and by nobody outside. (DB)
+- The rights of the program name every single value that it may change. For each one, a check in `rules.sql` says who keeps what was there before. (DB)
+- A battery is sold on its page. A whole drone can be sold in the database only (`transfer_drone`, with its checks): there is no page for it yet.
 - A person cannot type values for a source that sends them itself, such as the simulation. A simulated flight is always marked as simulated. (DB)
 - Prices never leave the organisation, not even with the part.

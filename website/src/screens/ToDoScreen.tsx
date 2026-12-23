@@ -15,6 +15,7 @@ import {
   type Save,
   type Who,
 } from "@/ui";
+import { longDay } from "@/ui/format";
 import { GiveForm, PutAsideForm } from "./ToDoForms";
 import { sentence, solveAt } from "./WorkQueueScreen";
 
@@ -35,6 +36,11 @@ const t = text.toDo;
 export function ToDoScreen({ who, now, item, solvers, mayChange, change }: ToDoData) {
   const says = sentence(item, now);
   const open = item.status === "OPEN";
+  const from = item.assignedTo && item.given && (
+    <p className="a-note" style={{ marginTop: "var(--space-4)" }}>
+      {t.from(item.given.by?.name ?? text.product, item.assignedTo.name, longDay(item.given.at, now))}
+    </p>
+  );
   return (
     <Frame active="work" who={who}>
       <TopBar path={[{ label: text.places.work, href: "/" }, { label: item.part?.code ?? t.crumb }]}>
@@ -77,12 +83,14 @@ export function ToDoScreen({ who, now, item, solvers, mayChange, change }: ToDoD
                 {!item.assignedTo && text.listed(...solvers.map((s) => s.person.name))}
               </Line>
             </ul>
+            {from}
           </Panel>
         </Columns>
       ) : (
         <Columns main={1}>
           <Panel title={t.who}>
             <GiveForm {...{ item, solvers, change }} />
+            {from}
           </Panel>
           <Panel title={t.aside}>
             {item.kind === "SAME_SLIP" ? (

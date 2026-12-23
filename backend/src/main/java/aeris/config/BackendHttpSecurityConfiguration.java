@@ -18,6 +18,7 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.access.intercept.AuthorizationFilter;
+import org.springframework.security.web.firewall.RequestRejectedHandler;
 import org.springframework.security.web.header.writers.CrossOriginResourcePolicyHeaderWriter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
 
@@ -27,6 +28,13 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
  */
 @Configuration
 public class BackendHttpSecurityConfiguration {
+    /** Spring looks at an address before anybody else does. One with signs that no address has does not exist. */
+    @Bean
+    RequestRejectedHandler strangeAddresses(ProblemWriter problems) {
+        return (request, response, why) ->
+                problems.write(request, response, Refusal.notFound("This address"));
+    }
+
     @Bean
     SecurityFilterChain aerisHttpSecurity(
             HttpSecurity http, Environment env, WhoIsAskingFilter who, ProblemWriter problems)

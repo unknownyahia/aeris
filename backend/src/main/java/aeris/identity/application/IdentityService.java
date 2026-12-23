@@ -236,39 +236,30 @@ public class IdentityService {
                 .orElseThrow(() -> Refusal.notFound("This person"));
     }
 
-    /** Empty means: leave as it is. A new role becomes a new row, so the member gets a new id. */
+    /**
+     * Empty means: leave as it is. Another role or other fleets become a new row, so the member gets a new id, and the old
+     * row still tells who could see what, and until when.
+     */
     @Transactional
     public Member change(UUID id, Role role, List<UUID> fleets) {
         access.require(Permission.PEOPLE);
         Member before = member(id);
-        UUID now = id;
-        if (role != null && role != before.role()) {
-            if (before.role() == Role.OWNER) keepAnOwnerBesides(id);
-            now = UuidV7.generate();
-            jdbc.sql("SELECT change_role(?, ?, ?)")
-                    .params(id, now, role.name())
-                    .query()
-                    .singleValue();
-        }
-        if (fleets != null && (now.equals(id) || !fleets.equals(before.fleets()))) {
-            // Changing the own role can end the right to do this. Then the database says no, and
-            // nothing is saved.
-            jdbc.sql("DELETE FROM membership_fleet WHERE membership_id = ?").param(now).update();
-            for (UUID fleet : List.copyOf(Set.copyOf(fleets))) {
-                if (jdbc.sql("SELECT count(*) FROM fleet WHERE id = ? AND organisation_id = ?")
-                                .params(fleet, access.organisation())
-                                .query(Integer.class)
-                                .single()
-                        == 0)
-                    throw Refusal.of(
-                            ErrorCode.FLEET_OF_OTHER_ORGANISATION,
-                            "fleets",
-                            "One of these fleets does not belong to your organisation.");
-                jdbc.sql("INSERT INTO membership_fleet (membership_id, fleet_id) VALUES (?, ?)")
-                        .params(now, fleet)
-                        .update();
-            }
-        }
+        Role newRole = role == null ? before.role() : role;
+        Set<UUID> newFleets = Set.copyOf(fleets == null ? before.fleets() : fleets);
+        if (newRole == before.role() && newFleets.equals(Set.copyOf(before.fleets())))
+            return before;
+        if (before.role() == Role.OWNER && newRole != Role.OWNER) keepAnOwnerBesides(id);
+        if (fleets().stream().map(Fleet::id).filter(newFleets::contains).count()
+                != newFleets.size())
+            throw Refusal.of(
+                    ErrorCode.FLEET_OF_OTHER_ORGANISATION,
+                    "fleets",
+                    "One of these fleets does not belong to your organisation.");
+        UUID now = UuidV7.generate();
+        jdbc.sql("SELECT change_member(?, ?, ?, ?)")
+                .params(id, now, newRole.name(), newFleets.toArray(UUID[]::new))
+                .query()
+                .singleValue();
         return member(now);
     }
 

@@ -513,6 +513,8 @@ export const en = {
     give: "Save",
     given: (name: string) => `${name} finds it in the work queue now`,
     free: "It waits for whoever has time first",
+    from: (who: string, to: string, day: string) =>
+      who === to ? `${to} took it on ${day}.` : `${who} gave it to ${to} on ${day}.`,
     aside: "Nobody has to do this?",
     asideWhat:
       "Then put it aside, with a reason. It does not come back for the same reason, only for a new one, for example the next test.",
@@ -732,6 +734,9 @@ export const en = {
   history: {
     title: (code: string) => `Everything that happened to ${code}`,
     lead: "The newest first. No entry is ever replaced or deleted. If somebody changes one from the outside, its seal breaks, and it says so here.",
+    ofOrganisation: "What changed in your organisation",
+    ofOrganisationLead:
+      "People, names, test devices and models, the newest first. No entry is ever replaced or deleted. What happens to a battery or a drone stands in its own history.",
     path: "Everything that happened",
     all: "Everything that happened",
     head: { when: "When", what: "What", who: "Who", seal: "Record" },
@@ -1947,6 +1952,7 @@ export const en = {
       devices: "Test devices",
       protocols: "Test protocols",
       models: "Models",
+      changes: "Changes",
       account: "Your account",
     },
     settings: "Settings",

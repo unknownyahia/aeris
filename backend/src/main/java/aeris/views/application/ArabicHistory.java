@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * Says what happened with a noun ("putting in") and not with a verb ("was put in"): in Arabic, a verb would have to know
@@ -140,6 +141,7 @@ final class ArabicHistory implements HistorySentence {
                                     : "الإضافة إلى الأسطول " + own(f.text("after"));
             case "DRONE_OUT_OF_USE" -> "الإخراج من الخدمة" + reason(f);
             case "DRONE_BACK_IN_USE" -> "العودة إلى الخدمة" + reason(f);
+            case "SETTING" -> setting(f);
             default -> "تغيير";
         };
     }
@@ -158,6 +160,98 @@ final class ArabicHistory implements HistorySentence {
             case "BACK_IN_USE" -> "العودة إلى الخدمة";
             default -> "صيانة";
         };
+    }
+
+    private static String setting(HistoryFacts f) {
+        String name = own(f.text("name"));
+        String after = f.text("after");
+        String before = f.text("before");
+        return switch (f.text("field")) {
+            case "ROLE" ->
+                    !f.has("before")
+                            ? "انضمام " + name + " إلى المؤسسة. الدور: " + role(after)
+                            : !f.has("after")
+                                    ? "انتهاء وصول "
+                                            + name
+                                            + " إلى المؤسسة. الدور قبل ذلك: "
+                                            + role(before)
+                                    : "الدور الجديد لـ "
+                                            + name
+                                            + ": "
+                                            + role(after)
+                                            + ". قبل ذلك: "
+                                            + role(before);
+            case "FLEETS" ->
+                    "ما يظهر لـ "
+                            + name
+                            + ": "
+                            + fleets(f, "after")
+                            + ". قبل ذلك: "
+                            + fleets(f, "before");
+            case "NAME", "TYPE_CODE" ->
+                    switch (f.text("about")) {
+                                case "ORGANISATION" -> "الاسم الجديد للمؤسسة: ";
+                                case "FLEET" -> "الاسم الجديد للأسطول: ";
+                                case "PART_TYPE" -> "الاسم الجديد لنوع القطعة: ";
+                                default -> "الاسم الجديد لطراز الطائرة: ";
+                            }
+                            + own(after)
+                            + ". قبل ذلك: "
+                            + own(before);
+            case "MANUFACTURER_PART_NUMBER" ->
+                    name + ": رقم الشركة المصنّعة " + own(after) + ". قبل ذلك: " + own(before);
+            case "MAKER", "MANUFACTURER" ->
+                    name + ": الشركة المصنّعة " + own(after) + ". قبل ذلك: " + own(before);
+            case "PLACES" ->
+                    name
+                            + (f.has("after")
+                                    ? ": أماكن جديدة، " + places(after)
+                                    : ": أماكن أُزيلت، " + places(before));
+            case "PARTNER_CODE" -> "رمز شريك جديد. القديم لم يعد يؤدي إلى شيء";
+            case "NEW" ->
+                    switch (f.text("about")) {
+                                case "FLEET" -> "أسطول جديد: ";
+                                case "DEVICE" -> "جهاز اختبار جديد: ";
+                                case "DRONE_MODEL" -> "طراز طائرة جديد: ";
+                                default -> "طراز بطارية جديد: ";
+                            }
+                            + name;
+            case "CALIBRATION_REFERENCE" ->
+                    name
+                            + ": شهادة المعايرة "
+                            + own(after)
+                            + (before.isEmpty() ? "" : ". قبل ذلك: " + own(before));
+            case "CALIBRATED_UNTIL" ->
+                    name
+                            + ": المعايرة سارية حتى "
+                            + DAY.format(LocalDate.parse(after))
+                            + (before.isEmpty()
+                                    ? ""
+                                    : ". قبل ذلك: حتى " + DAY.format(LocalDate.parse(before)));
+            case "ACTIVE" -> ("true".equals(after) ? "العودة إلى استخدام " : "إيقاف ") + name;
+            case "CHECKED_BY" -> "الاختبارات بالطريقة " + name + " معتمدة. راجعها " + own(after);
+            default -> "قيم جديدة لطراز البطارية " + name;
+        };
+    }
+
+    private static String role(String role) {
+        return switch (role) {
+            case "OWNER" -> "المالك";
+            case "FLEET_MANAGER" -> "مدير الأسطول";
+            case "TECHNICIAN" -> "الفني";
+            case "ASSESSOR" -> "المقيّم";
+            default -> "المدقّق";
+        };
+    }
+
+    private static String fleets(HistoryFacts f, String which) {
+        return f.has(which) ? own(f.text(which)) + " فقط" : "كل الأساطيل";
+    }
+
+    private static String places(String names) {
+        return Stream.of(names.split("; "))
+                .map(ArabicHistory::named)
+                .collect(Collectors.joining("، "));
     }
 
     private static String test(HistoryFacts f, String what) {

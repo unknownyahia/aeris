@@ -1,19 +1,5 @@
 // Every page of AERIS in the four looks of playwright.config.ts: two languages, day and night, a computer and a phone.
-import { readdirSync } from "node:fs";
-import path from "node:path";
-import { expect, expectGood, test } from "./aeris";
-
-const folder = path.resolve(__dirname, "../src/app/(aeris)");
-/** The pages stand in the folders of the website, so a new one is tried out without telling anybody. */
-const pages = readdirSync(folder, { recursive: true, encoding: "utf8" })
-  .filter((file) => path.basename(file) === "page.tsx")
-  .map((file) => `/${path.dirname(file).split(path.sep).join("/")}`.replace(/^\/\.$/, "/"))
-  // Tested below, in organisations.spec.ts and in file-with-tests.spec.ts. And /ui is only for building AERIS.
-  .filter(
-    (page) =>
-      !["/[...nothing]", "/join/[secret]", "/parts/import/[id]", "/ui", "/ui/[screen]"].includes(page),
-  )
-  .sort();
+import { expect, expectGood, pages, test } from "./aeris";
 
 test.describe.configure({ mode: "parallel" });
 for (const page of pages)

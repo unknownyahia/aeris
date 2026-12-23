@@ -43,7 +43,6 @@ export type EvidenceInput = Shapes["NewEvidence"];
 export type NewDroneModel = Shapes["NewDroneModel"];
 export type NewPartType = Shapes["NewPartType"];
 export type NumberCheck = Shapes["NumberCheck"];
-export type NumberMatch = Shapes["NumberMatch"];
 export type NumberScheme = Shapes["NumberScheme"];
 export type Opinion = Shapes["Opinion"];
 export type Organisation = Shapes["Organisation"];
