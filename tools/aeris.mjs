@@ -1,10 +1,10 @@
 // The one command of AERIS: it starts it, checks it, backs it up and brings out new versions.
-import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import readline from "node:readline";
 import { fileURLToPath } from "node:url";
 import { backup, backupsIn, fill, keyFor, megabytes, open as openBackup, restoreCheck } from "./lib/backup.mjs";
+import { browserCheck } from "./lib/browser-check.mjs";
 import { allGroups, findJava, runChecks } from "./lib/checks.mjs";
 import { called, devices, giveAccount, takeAccount } from "./lib/devices.mjs";
 import { currentBranch, git, unsaved } from "./lib/git.mjs";
@@ -18,7 +18,7 @@ import { BackupProblem, readKey, written } from "./lib/sealed-file.mjs";
 import { clock, run, windows } from "./lib/shell.mjs";
 import { helpIn } from "./lib/sign-in-admin.mjs";
 import { startCheck } from "./lib/start-check.mjs";
-import { dockerProblem, freePorts, system } from "./lib/system.mjs";
+import { dockerProblem, placeForCheck, system } from "./lib/system.mjs";
 import { before, beforeLastMigration, closeChapter, filesOf, isNewKind, isVersion, leavesBehind, nameOf, newestFirst, news, releases, toStart } from "./lib/versions.mjs";
 
 const root = path.resolve(process.env.AERIS_ROOT ?? path.join(path.dirname(fileURLToPath(import.meta.url)), ".."));
@@ -60,12 +60,14 @@ const inWords = (version) => (version === "folder" ? "the version in this folder
 
 const commands = {
   /**
-   * Starts everything on this computer. With --check: starts a second, separate AERIS, tries it out and removes it.
+   * Starts everything on this computer. With --check: starts a second, separate AERIS, tries it out and removes it. With
+   * --check --browser, a real browser tries it out (website/browser).
    * Sample data runs on the folder as it is. Your own data runs on the newest release, and a backup comes before each new
    * version. A version that does not start is taken back at once.
    */
   async start(...options) {
-    if (options.includes("--check")) return startCheck(root, { say });
+    const only = options.filter((option) => !option.startsWith("--"));
+    if (options.includes("--check")) return options.includes("--browser") ? browserCheck(root, { say, only }) : startCheck(root, { say });
     const memory = remembered(privateFolder("aeris")) ?? { demo: !options.includes("--empty") };
     const version = toStart(root, { ...memory, fresh: options.includes("--new") });
     if (memory.stay && version === memory.stay) say(`\nAERIS stays in ${inWords(version)}, because you went back to it. For the newest one:  ${me} start --new`);
@@ -92,6 +94,8 @@ const commands = {
   async rollback(to, ...rest) {
     if (to === "--drill") {
       const old = rest[0] ?? releases(root)[0] ?? beforeLastMigration(root);
+      if (!old) return say("\nThere is no older version yet, so there is no way back that could be tried out.");
+      if (isVersion(old) && leavesBehind(root, old)) return say(`\nThis version leaves ${old} behind on purpose, so there is no way back that could be tried out.`);
       say(`\nGoing back, tried out on a second AERIS. The old version is ${old}. This takes about 5 minutes:`);
       return drill(root, { old, say });
     }
@@ -126,7 +130,9 @@ const commands = {
     if (behind && !isNewKind(version, last)) return problem(`The database of this version leaves ${last} behind, so nobody could go back. Such a version needs a new first number: ${Number(last.split(".")[0]) + 1}.0.0`);
     say(`\nVersion ${version}. First every check:`);
     if (await commands.check()) return problem("So there is no release. Nothing was changed.");
-    if (!behind && (await commands.rollback("--drill"))) return problem("So there is no release. Nothing was changed.");
+    if (await startCheck(root, { say })) return problem("So there is no release. Nothing was changed.");
+    if (await browserCheck(root, { say })) return problem("So there is no release. Nothing was changed.");
+    if (await commands.rollback("--drill")) return problem("So there is no release. Nothing was changed.");
     const { entry, worse } = await measured(version);
     if (!entry || worse.length) return problem("So there is no release. Nothing was changed.");
     keepNumbers(root, entry);
@@ -175,7 +181,7 @@ const commands = {
       const wrong = aeris.open();
       if (wrong) return problem(wrong);
       say("\nWould a backup work?");
-      const copy = running({ project: `aeris-check-${randomBytes(3).toString("hex")}`, ports: await freePorts(), say: () => {} });
+      const copy = running({ ...(await placeForCheck()), say: () => {} });
       const result = await restoreCheck({ aeris, copy, folder: path.join(root, ".aeris", "restore-check"), say });
       for (const line of result.wrong) say(`  FAILED ${line}`);
       say(result.wrong.length ? "\nThis backup would not bring everything back." : `\nYes. Getting everything back takes ${clock(result.seconds * 1000)}. The copy is removed.`);
@@ -413,6 +419,7 @@ const commands = {
   ${me} doctor       looks whether this computer has everything for working on AERIS
   ${me} check        runs every test; add safety, tools, website or backend for one part
   ${me} start --check    starts a second AERIS, uses it like people do, and removes it
+  ${me} start --check --browser    the same in a real browser, on every page and in both languages
   ${me} measure      how fast AERIS is with a thousand drones
   ${me} why backup   what was decided and learned about something, and why not something else
   ${me} release      brings out a new version

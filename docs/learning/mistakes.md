@@ -4,6 +4,19 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 61. A check that somebody stopped left a second AERIS behind
+2026-12-24. Found while building. Behind it: only the good case. Areas: tools.
+
+**What happened.** `aeris start --check` makes a second AERIS and removes it at the end. Whoever pressed Ctrl and C in the middle kept it: five running programs, three gigabytes of memory, and a folder with passwords. Nothing said so.
+
+**Why.** The clean-up stood in a `finally`, and a signal ends a program without it. We had only ever tried the way to the end.
+
+**What we changed.** One place makes every second system, and that place takes it along when the program ends, however it ends. The throwaway database of the tests does the same.
+
+**What stops it.** [`Whoever stops a check in the middle keeps no second AERIS`](../../tools/test/start.test.mjs)
+
+**What we learned.** Whatever a program puts into the world needs somebody who takes it away again, also after an accident.
+
 ## 60. The second language came to everybody
 2026-12-23. Found by measuring. Behind it: a change with a long shadow. Areas: website.
 

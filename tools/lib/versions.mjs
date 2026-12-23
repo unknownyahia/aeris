@@ -51,10 +51,10 @@ export function before(root, now, worked = []) {
   return older.find((version) => worked.includes(version)) ?? older[0];
 }
 
-/** The commit before the database changed the last time. The first drill uses it, as long as there is no release. */
+/** The commit before the database changed the last time, or nothing. The first drill uses it, as long as there is no release. */
 export function beforeLastMigration(root) {
   const last = git(root, "log", "-1", "--format=%H", "--", migrations).trim();
-  return git(root, "rev-parse", "--short=10", `${last}^`).trim();
+  return run("git", ["rev-parse", "--verify", "--quiet", "--short=10", `${last}^`], { cwd: root }).out.trim();
 }
 
 const migrations = "backend/src/main/resources/db/migration";

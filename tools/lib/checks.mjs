@@ -236,7 +236,8 @@ function count(text, pattern, what) {
   return n ? `${n} ${what}` : undefined;
 }
 
-async function installPackages(root, long) {
+/** `long` runs a command in a folder of AERIS. Nothing happens when the packages are there already. */
+export async function installPackages(root, long) {
   const folder = path.join(root, website);
   const lock = createHash("sha256").update(fs.readFileSync(path.join(folder, "package-lock.json"))).digest("hex");
   const mark = path.join(folder, "node_modules", ".aeris-lock");

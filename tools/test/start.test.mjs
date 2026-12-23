@@ -1,7 +1,8 @@
 // The parts of "aeris start" that work without Docker. The whole of it is tried by "aeris start --check".
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash, createPrivateKey, createPublicKey, pbkdf2Sync, X509Certificate } from "node:crypto";
+import { once } from "node:events";
 import fs from "node:fs";
 import net from "node:net";
 import os from "node:os";
@@ -180,6 +181,20 @@ for (const [mode, expected] of [
     assert.equal(r.code, 1);
     assert.match(r.out, expected);
   });
+
+test("Whoever stops a check in the middle keeps no second AERIS", { skip: process.platform === "win32" }, async () => {
+  const [folder, lines] = [temporary(), path.join(temporary(), "lines")];
+  const env = { ...process.env, AERIS_DOCKER: JSON.stringify([process.execPath, path.join(here, "fake-docker.mjs"), "slow"]), AERIS_DOCKER_LINES: lines, AERIS_PRIVATE_FOLDER: folder, NODE_TEST_CONTEXT: undefined };
+  const child = spawn(process.execPath, [path.join(root, "tools/aeris.mjs"), "start", "--check"], { env });
+  const ended = once(child, "close");
+  const said = () => (fs.existsSync(lines) ? fs.readFileSync(lines, "utf8") : "");
+  while (!/ build$/m.test(said()) && child.exitCode === null) await new Promise((next) => setTimeout(next, 50));
+  assert.deepEqual(fs.readdirSync(folder).map((name) => name.replace(/-[0-9a-f]+$/, "")), ["aeris-check"]);
+  child.kill("SIGINT");
+  assert.deepEqual(await ended, [130, null]);
+  assert.match(said(), /--project-name aeris-check-[0-9a-f]+ down --volumes/);
+  assert.deepEqual(fs.readdirSync(folder), [], "its passwords are gone, too");
+});
 
 test("A port that is already used is named", async (t) => {
   const server = net.createServer();

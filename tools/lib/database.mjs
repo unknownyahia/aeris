@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
-import { run, runLogged, windows } from "./shell.mjs";
+import { atTheEnd, run, runLogged, windows } from "./shell.mjs";
 
 const image = "postgres:17-alpine";
 const fast = ["-c", "fsync=off", "-c", "synchronous_commit=off", "-c", "full_page_writes=off", "-c", "jit=off"];
@@ -32,6 +32,12 @@ export async function startDatabase(root, { onWait = () => {} } = {}) {
   fs.writeFileSync(hosts, `127.0.0.1 ${name}\n127.0.0.1 localhost\n`);
   const make = (database) => started.sql("postgres", `CREATE DATABASE ${database}`);
   const drop = (database) => started.sql("postgres", `DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);
+  const stop = () => {
+    forget();
+    started.stop();
+    fs.rmSync(hosts, { force: true });
+  };
+  const forget = atTheEnd(stop);
   return {
     name,
     async fresh(database) {
@@ -60,10 +66,7 @@ export async function startDatabase(root, { onWait = () => {} } = {}) {
     },
     // Relative to backend, where Maven runs, so spaces in the folder name do no harm.
     javaOption: `-Djdk.net.hosts.file=../.aeris/database/hosts-${id}`,
-    stop() {
-      started.stop();
-      fs.rmSync(hosts, { force: true });
-    },
+    stop,
   };
 }
 

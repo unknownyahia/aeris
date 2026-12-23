@@ -18,9 +18,10 @@
     "start": "next start",
     "lint": "eslint",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "typecheck": "next typegen && tsc --noEmit",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"tests/**/*.mjs\" \"*.{ts,mjs}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.mjs\" \"*.{ts,mjs}\"",
+    "browser": "playwright test",
+    "typecheck": "next typegen && tsc --noEmit && tsc --noEmit --project browser",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"tests/**/*.mjs\" \"browser/**/*.ts\" \"*.{ts,mjs}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\" \"tests/**/*.mjs\" \"browser/**/*.ts\" \"*.{ts,mjs}\"",
     "api:types": "openapi-typescript ../docs/api/openapi.yaml -o src/api/schema.ts",
     "api:check": "openapi-typescript ../docs/api/openapi.yaml -o src/api/schema.ts --check"
   },
@@ -36,6 +37,8 @@
     "three": "^0.186.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
     "@types/node": "^20",
     "@types/pg": "8.23.1",
     "@types/react": "^19",

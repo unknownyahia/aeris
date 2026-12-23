@@ -13,7 +13,7 @@ import { testVirus, withPlace } from "./sample-files.mjs";
 import { clock, run } from "./shell.mjs";
 import { administration, helpIn, matchSettings } from "./sign-in-admin.mjs";
 import { signInCheck } from "./sign-in-check.mjs";
-import { freePorts, system } from "./system.mjs";
+import { placeForCheck, system } from "./system.mjs";
 import { visitor } from "./visitor.mjs";
 
 export async function startCheck(root, { say = console.log, more = [] } = {}) {
@@ -22,7 +22,7 @@ export async function startCheck(root, { say = console.log, more = [] } = {}) {
     heard.push(text);
     say(text);
   };
-  const aeris = system(root, { project: `aeris-check-${randomBytes(3).toString("hex")}`, ports: await freePorts(), say: speak });
+  const aeris = system(root, { ...(await placeForCheck()), say: speak });
   speak("\nStarting a second AERIS, only for this check:");
   let failed = 0;
   const step = async (title, work) => {
@@ -419,7 +419,7 @@ export async function startCheck(root, { say = console.log, more = [] } = {}) {
       if (await works(second)) return "Signing out at the sign-in service did not reach AERIS";
     });
     await step("A backup brings everything back into a second, empty AERIS", async () => {
-      const copy = system(root, { project: `aeris-check-${randomBytes(3).toString("hex")}`, ports: await freePorts(), say: () => {} });
+      const copy = system(root, { ...(await placeForCheck()), say: () => {} });
       const { wrong } = await restoreCheck({ aeris, copy, folder: path.join(aeris.folder, "restore-check"), say: () => {} });
       return wrong.join("\n") || undefined;
     });
