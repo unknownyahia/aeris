@@ -4,6 +4,32 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 65. A strange word in an address was "our mistake"
+2026-12-24. Found by a check. Behind it: only the good case. Areas: website.
+
+**What happened.** An address with something wrong behind its question mark, for example a link that a mail program had cut in the middle, showed "Something went wrong at our side". The log called for help each time.
+
+**Why.** The backend refused the word, as it should. The website knew what to do when something does not exist or when nobody is signed in, and took every other refusal for a failure.
+
+**What we changed.** Such an address leads nowhere, like every other wrong one, and the page says so. Whoever opens more pages in a minute than anybody can read is asked to wait.
+
+**What stops it.** [`no address makes a page stumble, whatever somebody types into it`](../../website/browser/strange-addresses.spec.ts) tries every page.
+
+**What we learned.** When two programs talk, every refusal of the one needs its place in the other.
+
+## 64. A page that somebody closed called for help
+2026-12-24. Found by a check. Behind it: only the good case. Areas: backend. The same as 18.
+
+**What happened.** Whoever closed the page of a drone while its live line was open left "Unexpected problem" in the log of the backend. An alert could have gone out for it.
+
+**Why.** Mistake 18 had taught AERIS that a caller can be gone. But a line that stays open ends with another message than an ordinary answer, and the lesson knew only the first one.
+
+**What we changed.** Both mean that the caller is gone.
+
+**What stops it.** After the browser has tried out everything, [`no program may have called for help`](../../tools/lib/browser-check.mjs): one error in any log fails the check, whatever its message is.
+
+**What we learned.** This one came back because its guard knew one message and not the kind. After a repair, ask which other ways lead to the same place.
+
 ## 63. Inputs that nobody types made AERIS stumble
 2026-12-24. Found by a check. Behind it: only the good case. Areas: backend.
 

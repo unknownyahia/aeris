@@ -102,7 +102,7 @@ export const test = base.extend<Fixtures, OfWorker>({
 });
 export { expect };
 
-const folder = path.resolve(__dirname, "../src/app/(aeris)");
+export const folder = path.resolve(__dirname, "../src/app/(aeris)");
 /** Every page, such as "/drones/[id]/edit". They stand in the folders of the website, so a new one is tried without telling anybody. */
 export const pages = readdirSync(folder, { recursive: true, encoding: "utf8" })
   .filter((file) => path.basename(file) === "page.tsx")
@@ -138,7 +138,8 @@ async function wayTo(page: Page, route: string): Promise<string> {
       throw new Error(`On which page does a link to ${route} stand? Say it in linkOn.`);
     return `${await wayTo(page, above)}/${last}`;
   }
-  await page.goto(on.includes("[") ? await wayTo(page, on) : on);
+  const answer = await page.goto(on.includes("[") ? await wayTo(page, on) : on);
+  expect(answer?.status(), page.url()).toBe(200);
   const links = await page.evaluate(() => [
     location.href,
     ...Array.from(document.links, (link) => link.href),

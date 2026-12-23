@@ -1,4 +1,6 @@
-import { expect, pages, test } from "./aeris";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { expect, folder, pages, test } from "./aeris";
 
 const words = [
   "",
@@ -10,9 +12,12 @@ const words = [
   "%F0%9F%98%80%27%22%3Cb%3E",
   "x".repeat(2_000),
 ];
-/** Every word that a page of AERIS reads behind the question mark. A page that does not know one takes no notice. */
+/** Every word that a page of AERIS reads behind the question mark. A page takes no notice of one that it does not know. */
 const names =
-  "about after category code drone fleet from health in model news row search show slot then todo where year";
+  "about after category code drone fleet from health in model news row search show slot then todo where year".split(
+    " ",
+  );
+const ids = ["x", "%27", "%0A", "00000000-0000-0000-0000-000000000000"];
 
 test("no address makes a page stumble, whatever somebody types into it", async ({
   as,
@@ -20,20 +25,23 @@ test("no address makes a page stumble, whatever somebody types into it", async (
   complaints,
 }) => {
   test.setTimeout(300_000);
-  const { request } = (await as("khalid")).context();
+  // Nobody may ask more than 300 things in a minute, so two people take turns.
+  const people = [await as("khalid"), await as("noor")].map((page) => page.context().request);
   const stumbled: string[] = [];
+  let asked = 0;
   const ask = async (address: string) => {
-    const answer = await request.get(address, { maxRedirects: 0 });
+    await new Promise((next) => setTimeout(next, 250));
+    const answer = await people[asked++ % people.length].get(address, { maxRedirects: 0 });
     if (answer.status() >= 500) stumbled.push(`${answer.status()} ${address.slice(0, 120)}`);
   };
   for (const page of pages) {
     const address = await addresses(page);
-    for (const word of words) await ask(`${address}?${names.replaceAll(" ", `=${word}&`)}=${word}`);
-    // In the place of every id. The web server itself refuses %00.
+    if (readFileSync(path.join(folder, page, "page.tsx"), "utf8").includes("searchParams"))
+      for (const word of words) await ask(`${address}?${names.map((name) => `${name}=${word}`).join("&")}`);
     for (const [id] of address.matchAll(/[0-9a-f-]{36}/g))
-      for (const word of ["x", "%27", "%0A", "00000000-0000-0000-0000-000000000000"])
-        await ask(address.replace(id, word));
+      for (const word of ids) await ask(address.replace(id, word));
   }
   expect(stumbled).toEqual([]);
+  expect(asked).toBeGreaterThan(200);
   complaints.length = 0;
 });
