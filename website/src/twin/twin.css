@@ -1,0 +1,566 @@
+/*
+ * Things in space (src/twin): a drone to look at, and a drone that flies. Classes start with "t-". They stand on the petrol
+ * field, so their colours are the same by day and by night.
+ */
+.t-twin {
+  position: relative;
+  width: 100%;
+  max-width: 660px;
+  aspect-ratio: 6 / 5;
+  justify-self: center;
+}
+.t-drawing {
+  position: absolute;
+  inset: 0;
+}
+.t-drawing > svg {
+  width: 100%;
+  height: 100%;
+}
+.t-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: grab;
+}
+.t-canvas:active {
+  cursor: grabbing;
+}
+/* The model begins exactly over the drawing, so the one can fade into the other. */
+.t-ready > .t-canvas {
+  opacity: 1;
+  transition: opacity 0.3s;
+}
+.t-ready > .t-drawing {
+  visibility: hidden;
+  transition: visibility 0s 0.3s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-ready > * {
+    transition: none;
+  }
+}
+
+/* The words and the buttons over the parts. The canvas moves them. */
+.t-pins {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.t-pins > li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+.t-pin {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translate(-50%, 50%);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.t-pin-battery {
+  width: auto;
+  min-width: 44px;
+  transform: translate(-50%, 0);
+}
+.t-dot {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--on-field);
+  border-radius: 50%;
+  background: var(--field);
+  transition: scale 0.16s;
+}
+.t-pin:hover .t-dot,
+.t-pin[aria-pressed="true"] .t-dot {
+  background: var(--on-field);
+  scale: 1.35;
+}
+.t-flag {
+  position: relative;
+  margin-bottom: 22px;
+  padding: 3px 9px 4px;
+  border-radius: var(--round-plate);
+  background: var(--on-field);
+  color: var(--field);
+  font-size: var(--text-l);
+  font-stretch: 112%;
+  font-variant-numeric: tabular-nums;
+  font-weight: 760;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.t-flag::after {
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 22px;
+  background: var(--on-field);
+  content: "";
+}
+.t-flag > small {
+  display: block;
+  margin-top: -3px;
+  font-size: var(--text-xs);
+  font-stretch: 100%;
+  font-weight: 600;
+}
+.t-many .t-flag {
+  padding: 1px 6px 2px;
+  font-size: var(--text-s);
+}
+.t-about {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -6px;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+.t-hint {
+  color: var(--on-field-2);
+  font-size: var(--text-s);
+}
+.t-card {
+  display: grid;
+  gap: 12px;
+  max-width: 100%;
+  padding: 14px 16px 14px 20px;
+  border-radius: var(--round-plate);
+  background: var(--paper);
+  color: var(--ink);
+  pointer-events: auto;
+}
+.a-field .t-card .a-soft {
+  color: var(--ink-2);
+}
+.t-card .a-actions {
+  gap: 8px;
+}
+@media (max-width: 600px) {
+  .t-about {
+    position: static;
+    margin-top: 100%;
+  }
+}
+
+.t-live {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  margin-top: 26px;
+}
+.t-live > p:empty {
+  display: none;
+}
+
+/* A drone that flies. The land fills the whole place, and everything else stands on it. */
+.t-flight {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  /* The frame of a phone takes the place above and below. */
+  grid-template:
+    "says map" auto
+    "numbers numbers" auto
+    "land land" minmax(150px, 1fr)
+    "orders orders" auto
+    "sticks sticks" auto / minmax(0, 1fr) auto;
+  gap: 10px 20px;
+  min-height: max(560px, calc(100dvh - 194px));
+  padding: 20px var(--side) 18px;
+  overflow: hidden;
+}
+.t-flight > * {
+  position: relative;
+}
+.t-flight > .t-canvas {
+  position: absolute;
+  z-index: -1;
+  cursor: grab;
+}
+@media (min-width: 1100px) {
+  .t-flight {
+    grid-template:
+      "says compass map" auto
+      ". . height" minmax(150px, 1fr)
+      "sticks orders height" auto / minmax(250px, 1fr) minmax(0, 420px) minmax(250px, 1fr);
+    gap: 18px 24px;
+    min-height: max(660px, calc(100dvh - 56px));
+    padding: 34px var(--side) 30px;
+  }
+}
+/* The words stand on the land, so it steps back a little behind them. */
+.t-flight::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--field) 88%, transparent), transparent 42%),
+    linear-gradient(0deg, color-mix(in srgb, var(--field) 70%, transparent), transparent 30%);
+  content: "";
+  pointer-events: none;
+}
+.t-flight > .t-canvas:active {
+  cursor: grabbing;
+}
+.t-says {
+  grid-area: says;
+  max-width: 340px;
+}
+.t-says h1 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 10px;
+}
+.t-tag {
+  border-color: var(--sim-on-field);
+  background: color-mix(in srgb, var(--sim-on-field) 14%, transparent);
+  color: var(--sim-on-field);
+  font-size: var(--text-s);
+  font-stretch: 100%;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+.t-says .a-lead {
+  color: var(--on-field);
+}
+.t-full {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 12px;
+  max-width: 240px;
+  margin-top: 10px;
+}
+.t-full > p {
+  grid-column: 1 / -1;
+}
+.t-full strong {
+  font-size: var(--text-subtitle);
+  font-stretch: 112%;
+  font-variant-numeric: tabular-nums;
+  font-weight: 760;
+}
+.t-charge {
+  position: relative;
+  height: 14px;
+  border: 2px solid var(--on-field);
+  border-radius: 3px;
+}
+.t-charge > i {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-start: 2px;
+  width: calc((100% - 4px) * var(--charge) / 100);
+  background: var(--sim-on-field);
+}
+.t-charge > b {
+  position: absolute;
+  inset-block: -7px;
+  width: 2px;
+  background: var(--on-field);
+}
+
+.t-map {
+  display: contents;
+}
+.t-plan {
+  grid-area: map;
+  display: block;
+  width: clamp(104px, 22vw, 204px);
+  border-radius: var(--round-plate);
+  background: var(--field);
+  overflow: hidden;
+}
+.t-plan rect,
+.t-plan circle {
+  fill: none;
+  stroke: var(--field-line);
+  stroke-width: 0.3;
+}
+.t-plan rect {
+  stroke: var(--on-field-2);
+}
+.t-pad {
+  fill: var(--on-field-2);
+}
+.t-way {
+  fill: none;
+  stroke: var(--sim-on-field);
+  stroke-width: 0.6;
+  stroke-linejoin: round;
+}
+.t-craft {
+  fill: var(--on-field);
+  stroke: var(--field);
+  stroke-width: 0.5;
+  paint-order: stroke;
+  transform: translate(calc(var(--east) * 1px), calc(var(--south) * 1px)) rotate(calc(var(--heading) * 1deg));
+}
+.t-numbers {
+  grid-area: numbers;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+@media (min-width: 1100px) {
+  .t-map {
+    display: grid;
+    grid-area: map;
+    justify-self: end;
+    align-content: start;
+    gap: 10px;
+    width: 204px;
+  }
+  .t-plan,
+  .t-numbers {
+    grid-area: auto;
+    width: 100%;
+  }
+}
+.t-numbers dt {
+  color: var(--on-field-2);
+  font-size: var(--text-xs);
+}
+.t-numbers dd {
+  font-size: var(--text-l);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.t-compass {
+  grid-area: compass;
+  justify-self: center;
+  width: min(100%, 300px);
+  mask-image: linear-gradient(90deg, transparent, #000 22% 78%, transparent);
+}
+.t-compass text {
+  fill: var(--on-field);
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.t-compass path,
+.t-height path {
+  stroke: var(--on-field-2);
+  stroke-width: 1.5;
+}
+.t-band {
+  transform: translateX(calc(var(--heading) * -2.2px));
+}
+.t-compass .t-hand,
+.t-height .t-hand {
+  stroke: var(--on-field);
+  stroke-width: 4;
+}
+.t-height {
+  grid-area: height;
+  align-self: end;
+  justify-self: end;
+  width: 74px;
+  margin-bottom: 176px;
+}
+.t-height text {
+  fill: var(--on-field);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  text-anchor: end;
+}
+.t-height .t-hand {
+  transform: translateY(calc(var(--height) * -21px));
+}
+
+.t-orders {
+  grid-area: orders;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  gap: 14px;
+}
+.t-orders .a-actions {
+  justify-content: center;
+}
+.t-orders .a-button-field-plain {
+  background: color-mix(in srgb, var(--field) 82%, transparent);
+}
+.t-trouble {
+  padding: 8px 14px;
+  border-radius: var(--round-plate);
+  background: var(--weak-soft);
+  color: var(--weak);
+  font-weight: 600;
+  text-align: center;
+}
+.t-start {
+  gap: 16px;
+  width: 100%;
+  padding: 20px;
+}
+.t-start .a-soft {
+  color: var(--ink-2);
+}
+.t-choice {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.t-choice legend {
+  margin-bottom: 8px;
+  font-weight: 650;
+}
+.t-choice label {
+  position: relative;
+  display: grid;
+  min-height: var(--touch);
+  padding: 8px 12px;
+  border: 1.5px solid var(--edge);
+  border-radius: var(--round-control);
+  cursor: pointer;
+}
+.t-choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.t-choice span {
+  display: grid;
+}
+.t-choice strong {
+  font-size: var(--text-xl);
+}
+.t-choice small {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+.t-choice label:has(:checked) {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+.t-choice label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.t-sticks {
+  grid-area: sticks;
+  display: flex;
+  justify-content: space-between;
+  transition: opacity 0.2s;
+}
+/* Beside the orders there is room for them, and the orders lie in the middle between them. */
+@media (min-width: 1100px) {
+  .t-flight > .t-sticks {
+    position: absolute;
+    grid-area: auto;
+    inset-inline: var(--side);
+    bottom: 30px;
+    pointer-events: none;
+  }
+}
+.t-resting {
+  opacity: 0.35;
+}
+.t-stick {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  min-width: 132px;
+}
+.t-stick p {
+  display: grid;
+  color: var(--on-field);
+  text-align: center;
+}
+.t-keys {
+  color: var(--on-field-2);
+}
+.t-plate {
+  position: relative;
+  width: 132px;
+  height: 132px;
+  border: 1.5px solid var(--field-line);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--field) 72%, transparent);
+  touch-action: none;
+  cursor: grab;
+  pointer-events: auto;
+}
+.t-knob {
+  position: absolute;
+  inset: 30%;
+  border: 2px solid var(--on-field);
+  border-radius: 50%;
+  background: var(--field-raised);
+  pointer-events: none;
+}
+.t-arrow {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--on-field-2);
+  cursor: inherit;
+}
+.t-arrow-up {
+  top: 0;
+  left: calc(50% - 22px);
+  rotate: 180deg;
+}
+.t-arrow-down {
+  bottom: 0;
+  left: calc(50% - 22px);
+}
+.t-arrow-left {
+  top: calc(50% - 22px);
+  left: 0;
+  rotate: 90deg;
+}
+.t-arrow-right {
+  top: calc(50% - 22px);
+  right: 0;
+  rotate: -90deg;
+}
+
+/* On a small screen the plan says where the nose points to, and the numbers how high it is. Nobody has keys there. */
+@media (max-width: 1099px) {
+  .t-compass,
+  .t-height,
+  .t-stick p,
+  .t-hands {
+    display: none;
+  }
+  .t-plate {
+    width: 124px;
+    height: 124px;
+  }
+}

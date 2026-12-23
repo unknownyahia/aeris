@@ -1,0 +1,3 @@
+#!/bin/sh
+# The same command for macOS and Linux as aeris.cmd for Windows.
+exec node "$(dirname "$0")/tools/aeris.mjs" "$@"

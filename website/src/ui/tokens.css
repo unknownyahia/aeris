@@ -1,0 +1,121 @@
+/*
+ * The look of AERIS: an instrument in daylight.
+ * New pages use these variables and no other colours, sizes or distances.
+ * light-dark() holds the value for day and night side by side. Every pair has enough contrast (tests/ui.test.mjs).
+ */
+:root {
+  color-scheme: light dark;
+
+  /* Fields: the petrol case of the battery. The same by day and by night. */
+  --field: #06343f;
+  --field-raised: #0b4450;
+  --field-line: #2c6370;
+  --on-field: #f5f9f9;
+  --on-field-2: #bfd3d8;
+
+  /* Surfaces */
+  --paper: light-dark(#ffffff, #0a2a33);
+  --page: light-dark(#edf0ef, #031c22);
+  --page-2: light-dark(#dee4e3, #123c47);
+  --line: light-dark(#cbd3d2, #25505b);
+  --edge: light-dark(#66787c, #86a3aa);
+
+  /* Text */
+  --ink: light-dark(#06343f, #f1f7f7);
+  --ink-2: light-dark(#38555d, #c9dadd);
+  --ink-3: light-dark(#51686f, #a7bec3);
+  --example: light-dark(#5f7479, #8fa9af);
+
+  /* Amber marks a measurement and nothing else. */
+  --mark: light-dark(#f7b500, #ffc23d);
+  --mark-on-field: #f7b500;
+  --on-mark: #2a1d00;
+
+  /* State: a text colour, a soft ground for it, and a filling */
+  --good: light-dark(#0f6b4f, #8be0c2);
+  --good-soft: light-dark(#d6eee5, #12463a);
+  --good-fill: light-dark(#1f8a6b, #45b492);
+  --worn: light-dark(#8a4300, #ffc58f);
+  --worn-soft: light-dark(#fce4cf, #4e3014);
+  --worn-fill: light-dark(#e58a2b, #f0a04b);
+  --weak: light-dark(#9e1f17, #ffb3ab);
+  --weak-soft: light-dark(#f9dad6, #571f1a);
+  --weak-fill: light-dark(#bf2e24, #e05a4f);
+  --none: light-dark(#51686f, #a7bec3);
+  --none-soft: light-dark(#e1e7e6, #1b434e);
+  --none-fill: light-dark(#a9b7b9, #5f7d85);
+  --sim: light-dark(#5a43a6, #cdbfff);
+  --sim-soft: light-dark(#e6e0f7, #352c60);
+  --sim-on-field: #cdbfff;
+  --focus: light-dark(#0a62d6, #9cc7ff);
+
+  /* The drone in space. It stands on the petrol field, so it looks the same by day and by night. */
+  --twin-shell: #eef3f3;
+  --twin-frame: #0f3c48;
+  --twin-arm: #1d5563;
+  --twin-metal: #9db4ba;
+  --twin-blade: #c9d9dd;
+  /* The farm it flies over. */
+  --twin-ground: #0a3f4a;
+  --twin-crop: #1c6a62;
+  --twin-crop-2: #2b7a78;
+  --twin-tree: #155650;
+  --twin-wall: #7f9aa1;
+
+  /* The type plate is metal, by day and by night. */
+  --plate-ink: #06343f;
+  --plate-ink-2: #38555d;
+  --plate-line: #06343f3d;
+  --plate: linear-gradient(176deg, #fafbfb 0%, #e9edec 38%, #d9dfde 72%, #e4e9e8 100%);
+
+  /* Letters. Archivo in three widths, B612 Mono only for codes. fonts.ts loads them. */
+  --font: var(--font-archivo), var(--font-archivo-more), "Helvetica Neue", Arial, sans-serif;
+  --font-code: var(--font-b612), "Cascadia Mono", Consolas, monospace;
+  --font-arabic: var(--font-plex-arabic), "Segoe UI", Tahoma, sans-serif;
+  --text-xs: 13px;
+  --text-s: 14px;
+  --text-m: 15px;
+  --text-l: 16px;
+  --text-xl: 17px;
+  --text-heading: 21px;
+  --text-subtitle: 28px;
+  --text-title: clamp(34px, 3.4vw, 48px);
+  --text-result: clamp(108px, 11.5vw, 164px);
+
+  /* Distances */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --side: clamp(20px, 3.4vw, 48px);
+  --inside: clamp(18px, 2.1vw, 30px);
+  --gap: 28px;
+
+  /* Corners */
+  --round-plate: 4px;
+  --round-control: 6px;
+  --round-sheet: 22px;
+
+  /* Heights a finger can hit */
+  --touch: 44px;
+  --touch-phone: 60px;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Phone pages are read in the sun: every word has at least 7 to 1. */
+.a-phone {
+  --ink-2: light-dark(#2f4d56, #c9dadd);
+  --ink-3: light-dark(#2f4d56, #c9dadd);
+  --good: light-dark(#0b5540, #97e6ca);
+  --worn: light-dark(#743800, #ffc58f);
+  --weak: light-dark(#8b1a13, #ffb3ab);
+  --none: light-dark(#2f4d56, #c9dadd);
+}

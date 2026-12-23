@@ -1,0 +1,19 @@
+{
+  "realm": "master",
+  "sslRequired": "external",
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 10,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "defaultSignatureAlgorithm": "ES256",
+  "eventsEnabled": true,
+  "eventsExpiration": 2592000,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": false,
+  "components": {
+    "org.keycloak.keys.KeyProvider": [
+      { "name": "signatures", "providerId": "ecdsa-generated", "config": { "priority": ["100"], "ecdsaEllipticCurveKey": ["P-256"] } }
+    ]
+  }
+}
