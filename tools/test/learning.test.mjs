@@ -24,6 +24,11 @@ test("no link in any document leads nowhere", () => {
   assert.deepEqual(deadLinks(root, files), []);
 });
 
+test("the front page counts the decisions and the mistakes right", () => {
+  const [, decisions, mistakes] = fs.readFileSync(path.join(root, "README.md"), "utf8").match(/(\d+) decisions and (\d+) mistakes/);
+  assert.deepEqual([Number(decisions), Number(mistakes)], [readDecisions(root).length, readMistakes(root).length]);
+});
+
 const mistake = (more = {}) => `## 1. Something broke
 2026-12-23. Found ${more.found ?? "by a check"}. Behind it: ${more.kind ?? "only the good case"}. Areas: ${more.areas ?? "backend"}.${more.again ?? ""}
 

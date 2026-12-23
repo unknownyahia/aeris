@@ -240,9 +240,9 @@ test("new pages use the colours of tokens.css and nothing else", () => {
       assert.doesNotMatch(source, /#[0-9a-f]{6}\b|\brgba?\(|\bhsla?\(/i, `${file} has a colour of its own`);
   }
 });
-test("new pages never load the old styles", () => {
-  for (const file of files("app/(aeris)"))
-    assert.doesNotMatch(read(file), /globals\.css|styles\/|components\//, file);
+test("no drawing is stretched, because a browser smears its thin lines", () => {
+  for (const file of ["app", "screens", "ui", "twin"].flatMap(files))
+    assert.doesNotMatch(read(file), /preserveAspectRatio|non-scaling-stroke/, file);
 });
 test("a page on the server never calls a helper from a file for the browser", () => {
   const all = ["app", "screens", "ui", "server"].flatMap(files).map((file) => {

@@ -82,6 +82,9 @@ textarea {
 .a-phone-head :focus-visible {
   outline-color: var(--mark-on-field);
 }
+.a-rail .a-places :focus-visible {
+  outline-offset: -4px;
+}
 
 /* Words */
 .a-title,
@@ -184,11 +187,20 @@ a.a-code {
   min-height: 100vh;
 }
 .a-rail {
-  display: flex;
-  flex-direction: column;
-  padding: 26px 0 20px;
   background: var(--field);
   color: var(--on-field);
+}
+/* The places stay in view while a long page goes by. */
+.a-rail > div {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 100dvh;
+  padding: 26px 0 20px;
+  overflow-y: auto;
+  scrollbar-color: var(--field-line) transparent;
+  scrollbar-width: thin;
 }
 .a-logo {
   display: inline-flex;
@@ -1942,6 +1954,9 @@ legend {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .a-rail > div {
+    display: contents;
   }
   .a-rail nav,
   .a-rail-end {

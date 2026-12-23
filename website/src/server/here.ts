@@ -110,6 +110,16 @@ export async function need<T>(answer: Parameters<typeof fromApi<T>>[0]): Promise
   }
 }
 
+/** One part and one drone. A page and its title ask for the same one, and the backend is asked only once. */
+export const partAt = cache(async (partId: string) => {
+  const { api } = await here();
+  return need(api.GET("/parts/{partId}", { params: { path: { partId } } }));
+});
+export const droneAt = cache(async (droneId: string) => {
+  const { api } = await here();
+  return need(api.GET("/drones/{droneId}", { params: { path: { droneId } } }));
+});
+
 /** For the few forms after which a lot happens, such as a file with ten thousand tests. */
 export const patient = 100;
 

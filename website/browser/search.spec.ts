@@ -1,4 +1,4 @@
-import { expect, test } from "./aeris";
+import { expect, openPart, test } from "./aeris";
 
 test("a slash finds everything, without the mouse", async ({ as }) => {
   const noor = await as("noor");
@@ -25,6 +25,7 @@ test("Enter opens the first one, even before the answer is there", async ({ as }
   await noor.keyboard.press("Enter");
   await noor.waitForURL(/\/parts\/[0-9a-f-]{36}$/);
   await expect(noor.getByRole("heading", { level: 1 })).toContainText("BAT-0142");
+  await expect(noor).toHaveTitle("BAT-0142 | AERIS");
 });
 
 test("nothing found is a sentence, and an Arabic keyboard finds the same", async ({ as }) => {
@@ -35,4 +36,13 @@ test("nothing found is a sentence, and an Arabic keyboard finds the same", async
   await expect(noor.getByText("Nothing of yours carries")).toBeVisible();
   await noor.getByRole("searchbox").fill("bat ٠١٤٢");
   await expect(noor.getByRole("dialog").getByText("BAT-0142").first()).toBeVisible();
+});
+
+test("the places and the search stay in view while a long page goes by", async ({ as }) => {
+  const noor = await as("noor");
+  await openPart(noor, "BAT-0142");
+  await noor.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(noor.getByRole("heading", { level: 1 })).not.toBeInViewport();
+  await expect(noor.getByRole("link", { name: "Fleet", exact: true })).toBeInViewport();
+  await expect(noor.getByRole("button", { name: "Search" })).toBeInViewport();
 });

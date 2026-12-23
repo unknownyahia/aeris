@@ -49,7 +49,9 @@ export class Field {
   private heading = 0;
   private lean = { x: 0, z: 0 };
   /** Where the camera looks from: behind the drone, and as far around it as somebody has turned it. */
-  private look = { heading: 0, around: -0.5, up: 0.36, far: 6.4, high: 0.13 };
+  private look = { heading: 0, around: -0.5, up: 0.36, far: 6.4, high: 0 };
+  /** The drone stands in the middle of the part that no words cover. */
+  private free: { top: number; bottom: number } | null = null;
   private started = false;
   private drag: { x: number; y: number } | null = null;
   /** Somebody has looked around. The next order brings the camera back behind the drone. */
@@ -122,6 +124,15 @@ export class Field {
     this.model.fill(packs);
     this.stage.wake();
   }
+  /** The words leave this part of the picture free, in CSS pixels from its top. */
+  leave(top: number, bottom: number) {
+    this.free = { top, bottom };
+    this.stage.wake();
+  }
+  /** So far the picture has to move up for that, as a part of its height. */
+  private get high() {
+    return this.free ? 0.5 - (this.free.top + this.free.bottom) / 2 / this.stage.height : 0;
+  }
 
   /** Draws the legs that are over. Only the last one still grows. */
   private finish() {
@@ -180,6 +191,7 @@ export class Field {
     this.started = true;
     const settled =
       Math.abs(this.look.far - (flies ? 8.6 : 6.4)) < 0.01 &&
+      Math.abs(this.look.high - this.high) < 0.001 &&
       this.model.spin < 0.01 &&
       goal.distanceTo(this.at) < 0.001;
     return flies || !settled;
@@ -204,11 +216,10 @@ export class Field {
     const ease = (value: number, aim: number, slow: number) =>
       jump ? aim : nearer(value, aim, seconds, slow);
     look.far = ease(look.far, flies ? 8.6 : 6.4, 0.7);
-    // On the ground there is more in front of the picture: the words about the battery.
-    look.high = ease(look.high, flies ? 0.045 : 0.13, 0.7);
     if (steered && !this.drag) this.turned = false;
     if (!this.turned) look.around = ease(look.around, flies ? 0 : -0.5, 0.9);
     const { camera, width, height } = stage;
+    look.high = ease(look.high, this.high, 0.4);
     const far = look.far * Math.max(1, 1.15 / camera.aspect);
     const from = look.heading + look.around;
     const middle = new Vector3(at.x, at.y + 0.45, at.z);
@@ -218,7 +229,6 @@ export class Field {
       middle.z + Math.cos(from) * far * Math.cos(look.up),
     );
     camera.lookAt(middle);
-    // The controls stand in front of the lower part of the picture.
     camera.setViewOffset(width, height, 0, height * look.high, width, height);
     stage.shine(at);
   }

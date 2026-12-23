@@ -4,20 +4,18 @@ The parts, the words, the pages, and what happens behind them. Why it is like th
 
 ## The parts
 
-```
-  Phone and computer               Test devices, their files
-          |                                |
-   Website (Next.js)                       |
-   pages + its own server                  |
-          |  /api/v3                       |  /api/v3
-          v                                v
-   Backend (Spring Boot, one program with walls inside)
-   identity | parts | drones | evidence | assessment | decisions
-   flight | views | passport | operations
-          |                    |                       |
-   PostgreSQL 17      File store, checked      Keycloak (sign-in only)
-                       by a virus scanner
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="pictures/architecture-dark.png">
+  <img alt="The architecture of AERIS. The same in words stands below." src="pictures/architecture-light.png">
+</picture>
+
+- **Website** (Next.js): the pages and its own small server. The browser talks only to this server, which keeps the tokens and asks the backend.
+- **Backend** (Spring Boot): one program with walls inside. Test devices talk to it directly, with an account that can do nothing but bring results.
+- **PostgreSQL 17**: all data, and the rules that must never break.
+- **File store and virus scanner** (ClamAV): photos and reports, looked at before anybody else can open them.
+- **Keycloak**: signing in, and nothing else. What a person may do stands in AERIS.
+
+All of it runs in Docker on one computer, and `./aeris start` builds and starts it.
 
 ## Words
 
@@ -153,7 +151,7 @@ Numbers are compared without spaces, dashes and capitals, in every script. O and
 
 **Put in, swap, take out.** One question for one place in a drone: what is in it from now on (`PUT /drones/{droneId}/slots/{slot}`)? Whoever stands at a drone cares about that, and not about how a program calls it. The person says which version of the drone was on the page, so nobody writes over a change that they have not seen. One place holds one part, and a part is in one place only. When it is still in another drone, AERIS refuses, unless the person says that it comes out there (`takeFrom`). Then both happen at the same moment. `at` says when it was done, back to the last thing that AERIS knows about the drone. Other modules can object before a part goes in (`Objections`): a battery that somebody has decided to recycle or to take apart does not fly again until somebody decides otherwise. Only what an organisation has in hand goes into its drone, and the database checks that too.
 
-**With the phone at the battery.** The camera reads the label, and the first one of AERIS that it reads counts, so there is nothing to press. The page says which battery it is, how much is left and what one can do with it. A swap takes three taps after the scan, whichever of the two batteries somebody scans first. Before the last tap, AERIS says what a technician should know: the battery is still in another drone, it has another voltage, it was never tested, somebody has decided something about it. "That was a mistake" puts everything back, as a new entry. On a narrow screen, the places stand at the bottom with "Scan" in the middle, and a label scanned with the camera of the phone itself opens the same page.
+**With the phone at the battery.** The camera reads the label, and the first one of AERIS that it reads counts, so there is nothing to press. The page says which battery it is, how much is left and what one can do with it. A swap takes three taps after the scan, whichever of the two batteries somebody scans first. Before the last tap, AERIS says what a technician should know: the battery is still in another drone, it has another voltage, it was never tested, somebody has decided something about it. "That was a mistake" puts everything back, as a new entry. On a narrow screen, the places stand at the bottom with "Scan" in the middle (only a flight needs that place for the thumbs), and a label scanned with the camera of the phone itself opens the same page.
 
 **No signal.** What a person saves on the phone is kept in this browser first and sent then (`src/ui/outbox.ts`). Every try carries the same key, so AERIS stores it once, also when only its answer got lost. The form that waits gets the answer. When it is closed by then, the next page says "Sent". When AERIS says no, the reason stands on `/waiting`, and the form has everything that was typed again. Nothing ever goes out under the name of somebody else who has signed in on the same phone. What was typed and not saved stays in this browser for six days. Signing out empties all of it, and asks first when something still waits; what somebody else has written on this phone stays for that person. A page that is not open needs a signal.
 
