@@ -60,6 +60,7 @@ export type PlaceChange = Shapes["PlaceChange"];
 export type Problem = Shapes["Problem"];
 export type Protocol = Shapes["Protocol"];
 export type PublicPassport = Shapes["PublicPassport"];
+export type BatteryPassport = Shapes["BatteryPassport"];
 export type Role = Shapes["Role"];
 export type Route = Shapes["Route"];
 export type Slot = Shapes["Slot"];

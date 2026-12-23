@@ -25,7 +25,7 @@ export function SharedScreen({ who, now, may, partners, given, received, end, re
   return (
     <Frame active="settings" who={who}>
       <Head title={t.title} lead={t.lead} />
-      <Tabs label={text.people.settings} tabs={settingsTabs("shared", who.preview)} />
+      <Tabs label={text.people.settings} tabs={settingsTabs("shared")} />
       <Columns>
         <div>
           <Panel title={t.given}>

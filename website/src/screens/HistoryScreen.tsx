@@ -5,7 +5,6 @@ import { ButtonLink, Columns, Empty, Frame, Head, Icon, Line, Panel, Table, TopB
 import { Link } from "@/ui/link";
 import { amount, clock, longDay, shortDay } from "@/ui/format";
 import { brokenHistory } from "./battery-facts";
-import { has } from "./pages";
 
 export type HistoryData = {
   who: Who;
@@ -25,12 +24,11 @@ const t = text.history;
 export function HistoryScreen({ who, now, of, entries, next, older, integrity }: HistoryData) {
   const base = of.kind === "part" ? `/parts/${of.id}` : `/drones/${of.id}`;
   const place = of.kind === "part" ? "parts" : "fleet";
-  const listed = of.kind === "part" || has("fleet", who);
   return (
     <Frame active={place} who={who}>
       <TopBar
         path={[
-          { label: text.places[place], href: listed ? `/${place}` : undefined },
+          { label: text.places[place], href: `/${place}` },
           { label: of.code, href: base },
           { label: t.path },
         ]}
@@ -67,7 +65,7 @@ export function HistoryScreen({ who, now, of, entries, next, older, integrity }:
                     <strong>{shortDay(e.at, now)}</strong> <span className="a-soft">{clock(e.at)}</span>
                   </td>
                   <td>
-                    <Happened entry={e} kind={of.kind} who={who} />
+                    <Happened entry={e} kind={of.kind} />
                   </td>
                   <td className="a-extra a-soft">{doneBy(e, who.organisationId)}</td>
                   <td
@@ -115,7 +113,7 @@ export function Events({
           <strong className="a-number">{shortDay(h.at, now)}</strong>
           <div>
             <p>
-              <Happened entry={h} kind={kind} who={who} />
+              <Happened entry={h} kind={kind} />
             </p>
             <p className="a-note">{doneBy(h, who.organisationId)}</p>
           </div>
@@ -143,8 +141,8 @@ const doneBy = (entry: HistoryEntry, organisationId: string) =>
  * One entry in words. In the history of a drone, the code of the battery leads to the battery, and the other way round. A
  * code never breaks at its dash.
  */
-function Happened({ entry, kind, who }: { entry: HistoryEntry; kind: "part" | "drone"; who: Who }) {
-  const other = kind === "drone" ? entry.part : has("drone", who) ? entry.drone : null;
+function Happened({ entry, kind }: { entry: HistoryEntry; kind: "part" | "drone" }) {
+  const other = kind === "drone" ? entry.part : entry.drone;
   const link = other && (
     <Link href={`/${kind === "drone" ? "parts" : "drones"}/${other.id}`}>
       <span className="a-whole">{other.code}</span>

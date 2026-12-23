@@ -40,7 +40,6 @@ import { chains, mayCorrect, type Chain } from "./correction-facts";
 import { mayDecide } from "./decision-facts";
 import { doubts, HowSure } from "./HowSure";
 import { plateNumber } from "./number-facts";
-import { has } from "./pages";
 import { PlaceNow, PlacesBefore } from "./PartPlaces";
 
 export type BatteryData = {
@@ -83,22 +82,20 @@ export function BatteryScreen({ who, now, may, part, model, tests, results, inte
   return (
     <Frame active="parts" who={who}>
       <TopBar path={[{ label: text.places.parts, href: "/parts" }, { label: part.code }]}>
-        {may.includes("SHARE") && has("share", who) && (
+        {may.includes("SHARE") && (
           <ButtonLink kind="quiet" icon="share" href={`${base}/share`}>
             {text.actions.share}
           </ButtonLink>
         )}
-        {has("label", who) && (
-          <ButtonLink icon="print" href={`${base}/label`}>
-            {text.actions.print}
-          </ButtonLink>
-        )}
+        <ButtonLink icon="print" href={`${base}/label`}>
+          {text.actions.print}
+        </ButtonLink>
         {may.includes("EVIDENCE_ADD") && (
           <ButtonLink icon="bench" href={`${base}/test`}>
             {text.actions.addTest}
           </ButtonLink>
         )}
-        {mayDecide(part, who.organisationId, may) && has("decide", who) && (
+        {mayDecide(part, who.organisationId, may) && (
           <ButtonLink kind="main" href={`${base}/decide`}>
             {text.actions.decide}
           </ButtonLink>
@@ -165,7 +162,7 @@ export function BatteryScreen({ who, now, may, part, model, tests, results, inte
               <h1 id="battery" className="a-subtitle">
                 {t.title(part.code)}
               </h1>
-              <PlaceNow {...{ part, now, who }} />
+              <PlaceNow {...{ part, now }} />
             </div>
             {left == null ? (
               <div>
@@ -225,8 +222,7 @@ export function BatteryScreen({ who, now, may, part, model, tests, results, inte
           <Panel
             title={t.tests}
             right={
-              may.includes("EVIDENCE_ADD") &&
-              has("remark", who) && (
+              may.includes("EVIDENCE_ADD") && (
                 <Link className="a-link a-note" href={`${base}/remark`}>
                   {t.addRemark}
                 </Link>
@@ -328,6 +324,9 @@ export function BatteryScreen({ who, now, may, part, model, tests, results, inte
                   {t.cyclesBefore(electronics.cyclesBefore, electronics.exact)}
                 </Line>
               )}
+              <Line icon="file" title={<Link href={`${base}/passport`}>{text.passport.link}</Link>}>
+                {text.passport.linkWhat}
+              </Line>
               {integrity.intact ? (
                 <Line icon="seal" title={<Link href={`${base}/history`}>{t.intact}</Link>}>
                   {t.records(integrity.records, longDay(integrity.checkedAt, now))}
@@ -419,7 +418,7 @@ function TestRows({
                 {t.file}
               </Link>
             )}
-            {has("correct", who) && mayCorrect(test, who, may, now) && (
+            {mayCorrect(test, who, may, now) && (
               <Link
                 className="a-link a-note"
                 href={`${base}/tests/${test.id}/correct`}
@@ -428,7 +427,7 @@ function TestRows({
                 {t.correct}
               </Link>
             )}
-            {other && has("remark", who) && may.includes("EVIDENCE_ADD") && !gone && (
+            {other && may.includes("EVIDENCE_ADD") && !gone && (
               <Link
                 className="a-link a-note"
                 href={`${base}/remark?about=${test.id}`}

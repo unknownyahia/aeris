@@ -540,6 +540,7 @@ test("a form opens only for somebody who may send it", () => {
   const toLookAt = [
     "parts/[id]/number/page.tsx",
     "parts/[id]/history/page.tsx",
+    "parts/[id]/passport/page.tsx",
     "parts/[id]/label/page.tsx",
     "drones/[id]/history/page.tsx",
     "drones/[id]/flight/page.tsx",
@@ -616,14 +617,15 @@ test("the first page of a new person offers both ways in", () => {
   assert.ok((html.match(/<option/g) ?? []).length > 240);
 });
 
-test("the menu shows only places that exist", () => {
+test("every place of the menu has its page, and every page finds everything", () => {
   const { Frame } = load("ui/layout.tsx");
-  const places = (html) => (html.match(/href="\/(fleet|parts|reports)?"/g) ?? []).length;
-  assert.ok(places(show(Frame, { who, active: "work", children: "" }).html) >= 5, "the previews show all");
-  const { html } = show(Frame, { who: { ...who, preview: false }, active: "work", children: "" });
-  const { places: list } = load("ui/layout.tsx");
-  for (const place of list)
-    assert.equal(html.includes(`>${load("text/en.ts").en.places[place.id]}<`), place.ready, place.id);
+  const { html } = show(Frame, { who, active: "work", children: "" });
+  const pages = path.join(frontend, "src/app/(aeris)");
+  const places = [...html.matchAll(/href="(\/[a-z/]*)"/g)].map((m) => m[1]);
+  assert.ok(new Set(places).size >= 7);
+  for (const place of new Set(places))
+    assert.ok(fs.existsSync(path.join(pages, place, "page.tsx")), `${place} leads nowhere`);
+  assert.match(html, new RegExp(`data-search="${who.organisationId}" aria-keyshortcuts="/"`));
 });
 test("a drone without a complete result says why", () => {
   const props = {

@@ -4,12 +4,14 @@ import aeris.identity.api.PersonShort;
 import aeris.parts.api.BatteryModel;
 import aeris.parts.api.BatteryModel.Change;
 import aeris.parts.api.BatteryModel.SourcedValue;
+import aeris.parts.api.ModelFacts.EuField;
 import aeris.parts.api.PartType;
 import aeris.parts.api.PartType.Whose;
 import aeris.parts.api.PublicFields;
 import aeris.parts.api.RestrictedFields;
 import aeris.parts.domain.ModelHistory;
 import aeris.parts.domain.PassportFields;
+import aeris.shared.Refusal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
@@ -47,6 +49,25 @@ public class PartTypeStore {
               FROM component_type t LEFT JOIN battery_model m ON m.component_type_id = t.id LEFT JOIN my_parts_by_type() u ON u.component_type_id = t.id
             """;
 
+    private static final BatteryModel UNKNOWN =
+            new BatteryModel(
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    null,
+                    BatteryModel.BatteryClass.UNKNOWN,
+                    null,
+                    null,
+                    List.of(),
+                    null,
+                    null);
+
     /** Who and what a model is, besides the facts of a battery. */
     public record Names(String code, String name, String maker, String makerPartNumber) {}
 
@@ -80,6 +101,17 @@ public class PartTypeStore {
                 .param(id)
                 .query((row, n) -> read(row, changes))
                 .optional();
+    }
+
+    /** What the EU asks of this model, and what is there. Nothing is, when nobody has entered its facts. */
+    public List<EuField> euFields(UUID id) {
+        return jdbc.sql(TYPE + " WHERE t.id = ?")
+                .param(id)
+                .query((row, n) ->
+                        PassportFields.all(
+                                asked(row, row.getBoolean("described") ? facts(row) : UNKNOWN)))
+                .optional()
+                .orElseThrow(() -> Refusal.notFound("This part type"));
     }
 
     /** Is there already a model with this code in the own list? `except` is the model that gets changed. */
@@ -189,13 +221,7 @@ public class PartTypeStore {
             BatteryModel all = facts(row);
             facts =
                     all.with(
-                            PassportFields.of(
-                                    new PassportFields.Model(
-                                            maker,
-                                            partNumber,
-                                            all,
-                                            words(row, "documents"),
-                                            words(row, "files"))),
+                            PassportFields.of(asked(row, all)),
                             changes,
                             row.getBoolean("interest"));
         }
@@ -210,6 +236,16 @@ public class PartTypeStore {
                 Whose.valueOf(row.getString("whose")),
                 row.getInt("version"),
                 facts);
+    }
+
+    private static PassportFields.Model asked(ResultSet row, BatteryModel facts)
+            throws SQLException {
+        return new PassportFields.Model(
+                row.getString("manufacturer"),
+                row.getString("manufacturer_part_number"),
+                facts,
+                words(row, "documents"),
+                words(row, "files"));
     }
 
     private static Set<String> words(ResultSet row, String column) throws SQLException {

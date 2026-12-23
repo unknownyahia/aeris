@@ -15,6 +15,7 @@ import java.util.TreeSet;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.yaml.snakeyaml.Yaml;
 import tools.jackson.databind.JsonNode;
@@ -80,6 +81,19 @@ public final class Contract {
         return content.containsKey("application/json")
                 ? Optional.of(smallest(map(map(content.get("application/json")).get("schema"))))
                 : Optional.empty();
+    }
+
+    /** What has to stand behind the question mark, for example `?form=AAS`. Mostly nothing. */
+    public static String question(String address) {
+        if (!(at(address).get("parameters") instanceof List<?> all)) return "";
+        String asked =
+                all.stream()
+                        .map(p -> resolve(map(p)))
+                        .filter(p -> "query".equals(p.get("in")))
+                        .filter(p -> Boolean.TRUE.equals(p.get("required")))
+                        .map(p -> p.get("name") + "=" + smallest(map(p.get("schema"))))
+                        .collect(Collectors.joining("&"));
+        return asked.isEmpty() ? "" : "?" + asked;
     }
 
     private static Object smallest(Map<String, Object> schema) {

@@ -2139,3 +2139,194 @@ tr[aria-current] > .a-number:first-child {
     grid-area: 2 / 2;
   }
 }
+
+/* The battery passport: every box is one fact */
+.s-eu {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px 48px;
+}
+.s-eu .a-lead {
+  max-width: 52ch;
+  margin-top: 10px;
+}
+.s-eu-count {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: 22px;
+  font-size: var(--text-l);
+  font-weight: 600;
+}
+.s-eu-code {
+  flex-shrink: 0;
+}
+.s-eu-boxes {
+  display: grid;
+  gap: 16px;
+  margin-top: 26px;
+  padding-top: 24px;
+  border-top: 1px solid var(--field-line);
+}
+.s-eu-boxes > div {
+  display: grid;
+  gap: 8px 24px;
+}
+.s-eu-boxes ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.s-eu-boxes a,
+.s-eu-key i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1.5px dashed var(--on-field-2);
+  border-radius: 3px;
+  color: var(--on-field-2);
+  font-size: var(--text-xs);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.s-eu-boxes [data-state="known"] {
+  border: 0;
+  background: var(--on-field);
+  color: var(--field);
+}
+.s-eu-boxes a:hover {
+  outline: 2px solid var(--on-field);
+  outline-offset: 2px;
+}
+.s-eu-boxes .s-eu-key {
+  gap: 8px 22px;
+  color: var(--on-field-2);
+  font-size: var(--text-s);
+}
+.s-eu-key li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.s-eu-key i {
+  width: 18px;
+  height: 18px;
+}
+@media (min-width: 900px) {
+  .s-eu-boxes > div {
+    grid-template-columns: 196px minmax(0, 1fr);
+    align-items: center;
+  }
+  .s-eu-boxes .s-eu-key {
+    padding-inline-start: 220px;
+  }
+}
+@media (max-width: 640px) {
+  .s-eu-code {
+    display: none;
+  }
+}
+/* A box above leads here. The line is marked until somebody chooses another one. */
+.s-eu-row {
+  scroll-margin-top: 24px;
+}
+.s-eu-row:target > * {
+  background: var(--page);
+}
+/* A value, and where it comes from next to it. On a phone it stands below. */
+.s-eu-line {
+  display: grid;
+  gap: 2px 20px;
+  align-items: center;
+}
+.s-eu-line .a-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+}
+.s-eu-line a,
+.s-eu-bar + details summary {
+  justify-self: start;
+  padding-block: 3px;
+}
+.s-eu-line + .s-eu-line {
+  margin-top: 8px;
+}
+.s-eu-line .a-code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+@container (min-width: 561px) {
+  .s-eu-line {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+.s-ends {
+  justify-content: space-between;
+}
+.s-eu-bar {
+  height: 6px;
+  margin-block: 10px 8px;
+  border-radius: 3px;
+  background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 0 / calc(var(--part) * 100%) 100%
+    var(--page-2);
+}
+[dir="rtl"] .s-eu-bar {
+  background-position: 100% 0;
+}
+.s-honest {
+  padding-inline: var(--inside);
+}
+@media print {
+  .s-eu-boxes {
+    display: none;
+  }
+  .s-eu-row {
+    break-inside: avoid;
+  }
+}
+
+/* The search of every page */
+.s-search {
+  min-height: var(--touch-phone);
+}
+.s-search input {
+  font-size: var(--text-xl);
+}
+.s-search-says {
+  margin-top: 14px;
+  color: var(--ink-2);
+}
+.s-hits {
+  display: grid;
+  margin-top: 12px;
+}
+.s-hit {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  min-height: 58px;
+  padding: 8px 10px;
+  border-radius: var(--round-control);
+  text-decoration: none;
+}
+.s-hit > span:first-of-type {
+  display: grid;
+  gap: 1px;
+}
+.s-hit-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+}
+.s-hit-more > span {
+  white-space: nowrap;
+}
+.s-hit:hover,
+.s-hit:focus-visible {
+  background: var(--page);
+}

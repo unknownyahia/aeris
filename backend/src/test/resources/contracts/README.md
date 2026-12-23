@@ -1,0 +1,1 @@
+`aas-3.0.8.json` is the unchanged JSON Schema of the Asset Administration Shell, from [aas-specs-metamodel](https://github.com/admin-shell-io/aas-specs-metamodel/blob/a4e1473752e622e19bc5496762193ba7d02ac1f3/schemas/json/aas.json), licence CC BY 4.0. The tests compare every export with it.

@@ -20,7 +20,6 @@ import {
 } from "@/ui";
 import { fromDayAndTime, longDay, measured, percent } from "@/ui/format";
 import { cyclesBefore } from "./number-facts";
-import { has } from "./pages";
 import { checkTest, number, type ProtocolBody, type Typed } from "./test-check";
 import { WaitingScreen } from "./WaitingScreen";
 import { When } from "./When";
@@ -163,20 +162,12 @@ export function AddTestScreen({
         back={`/parts/${part.id}`}
         actions={
           <>
-            {has("scan") ? (
-              <ButtonLink kind="main" icon="scan" wide href="/scan">
-                {t.scanNext}
-              </ButtonLink>
-            ) : (
-              <ButtonLink kind="main" wide href={`/parts/${part.id}`}>
-                {t.seeBattery}
-              </ButtonLink>
-            )}
-            {has("correct") && (
-              <ButtonLink wide href={`/parts/${part.id}/tests/${evidence.id}/correct`}>
-                {t.correct}
-              </ButtonLink>
-            )}
+            <ButtonLink kind="main" icon="scan" wide href="/scan">
+              {t.scanNext}
+            </ButtonLink>
+            <ButtonLink wide href={`/parts/${part.id}/tests/${evidence.id}/correct`}>
+              {t.correct}
+            </ButtonLink>
           </>
         }
       >

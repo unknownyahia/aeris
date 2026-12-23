@@ -17,7 +17,6 @@ import {
 } from "@/ui";
 import { amount, longDay, measured, shortDay } from "@/ui/format";
 import { nextTest, whereText } from "./battery-facts";
-import { has } from "./pages";
 import { PartsRack } from "./PartsRack";
 
 type Answer = paths["/parts"]["get"]["responses"]["200"]["content"]["application/json"];
@@ -37,21 +36,17 @@ export function PartsScreen({ who, now, batteries, changed }: PartsData) {
   return (
     <Frame active="parts" who={who}>
       <Head title={t.title(counts.all, counts.all - counts.none)} lead={counts.all ? t.lead : undefined}>
-        {has("import", who) && (
-          <ButtonLink icon="upload" href="/parts/import">
-            {t.load}
-          </ButtonLink>
-        )}
-        {has("label", who) && counts.all > 0 && (
+        <ButtonLink icon="upload" href="/parts/import">
+          {t.load}
+        </ButtonLink>
+        {counts.all > 0 && (
           <ButtonLink icon="print" href="/parts/labels">
             {t.labels}
           </ButtonLink>
         )}
-        {has("addPart", who) && (
-          <ButtonLink kind="main" icon="plus" href="/parts/new">
-            {text.actions.addBattery}
-          </ButtonLink>
-        )}
+        <ButtonLink kind="main" icon="plus" href="/parts/new">
+          {text.actions.addBattery}
+        </ButtonLink>
       </Head>
       {counts.all === 0 ? (
         <Columns main={0}>
@@ -80,10 +75,7 @@ export function PartsScreen({ who, now, batteries, changed }: PartsData) {
             }))}
           />
           <Columns main={0}>
-            <Panel
-              title={t.changed}
-              right={has("allParts", who) && <Link href="/parts/all">{t.asTable}</Link>}
-            >
+            <Panel title={t.changed} right={<Link href="/parts/all">{t.asTable}</Link>}>
               <Table
                 label={t.changed}
                 columns={[

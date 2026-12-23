@@ -29,7 +29,7 @@ export function ProtocolsScreen({ who, now, may, protocols, activate }: Protocol
   return (
     <Frame active="settings" who={who}>
       <Head title={t.title} lead={t.lead} />
-      <Tabs label={text.people.settings} tabs={settingsTabs("protocols", who.preview)} />
+      <Tabs label={text.people.settings} tabs={settingsTabs("protocols")} />
       {protocols.map((p) => {
         const body = p.body as Body;
         const sign = p.status === "DRAFT" && may.includes("SETUP");

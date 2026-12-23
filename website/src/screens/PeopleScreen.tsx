@@ -21,21 +21,12 @@ const t = text.people;
 const roles = Object.keys(text.roles) as Role[];
 
 type Tab = keyof typeof t.tabs;
-/** A tab appears as soon as its page exists: the package that connects the page adds it here. */
-const ready: Tab[] = [
-  "organisation",
-  "people",
-  "fleets",
-  "shared",
-  "devices",
-  "protocols",
-  "models",
-  "account",
-];
-export const settingsTabs = (active: Tab, preview?: boolean) =>
-  (Object.keys(t.tabs) as Tab[])
-    .filter((id) => preview || ready.includes(id))
-    .map((id) => ({ label: t.tabs[id], href: `/settings/${id}`, active: id === active }));
+export const settingsTabs = (active: Tab) =>
+  (Object.keys(t.tabs) as Tab[]).map((id) => ({
+    label: t.tabs[id],
+    href: `/settings/${id}`,
+    active: id === active,
+  }));
 
 export function PeopleScreen({
   who,
@@ -54,7 +45,7 @@ export function PeopleScreen({
       <div className="a-head">
         <h1 className="a-title">{t.title}</h1>
       </div>
-      <Tabs label={t.settings} tabs={settingsTabs("people", who.preview)} />
+      <Tabs label={t.settings} tabs={settingsTabs("people")} />
       <Columns>
         <Panel>
           <Table

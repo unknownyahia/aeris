@@ -257,7 +257,10 @@ class SeparationTest extends ApiTest {
                 path = path.replace("{" + id.getKey() + "}", id.getValue());
             assertKnown(path);
             // Even somebody who knows the number learns nothing about a model of somebody else.
-            if (path.endsWith("/numbers")) path += "?value=" + a.ids().get("number");
+            path +=
+                    path.endsWith("/numbers")
+                            ? "?value=" + a.ids().get("number")
+                            : Contract.question(address);
             Answer answer = as(b.owner()).get(path).answer();
             if (answer.text("detail").startsWith("This address does not exist"))
                 continue; // not built yet

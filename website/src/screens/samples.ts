@@ -1,5 +1,7 @@
 import type { MeInside } from "@/api/me";
 import type {
+  Basis,
+  BatteryPassport,
   AccessGrant,
   Assessment,
   BatteryModel,
@@ -231,6 +233,27 @@ export function summary(number: string, more: Partial<PartSummary> = {}): PartSu
 }
 const counts = { all: 38, good: 19, worn: 8, weak: 4, none: 7 };
 export const batteries = { items: Object.keys(rack).map((n) => summary(n)), next: null, counts };
+/** The first page of the table: batteries, and a motor between them. */
+export const allParts = {
+  items: [
+    ...Object.keys(rack)
+      .slice(0, 11)
+      .map((n) => summary(n)),
+    {
+      ...summary("0142"),
+      ...{
+        id: id(701),
+        code: "MOT-0007",
+        serialNumber: "TM-20931",
+        typeName: "Tarn M100",
+        category: "MOTOR",
+      },
+      ...{ health: null, lastTestAt: null, nextTestDue: null, openWork: 0 },
+    },
+  ],
+  next: "more",
+  counts: { ...counts, all: counts.all + 24, none: counts.none + 24 },
+};
 export const changed = ["0142", "0121", "0097", "0098", "0118"].map((n) => summary(n));
 
 export const model: BatteryModel = {
@@ -278,7 +301,7 @@ export const model: BatteryModel = {
   euFields: [
     {
       access: "PUBLIC",
-      filled: 9,
+      filled: 10,
       total: 26,
       missing: [
         "category",
@@ -296,7 +319,6 @@ export const model: BatteryModel = {
         "internalResistance",
         "cycleLifeCRate",
         "markings",
-        "declarationOfConformity",
         "wasteInformation",
       ],
     },
@@ -306,7 +328,7 @@ export const model: BatteryModel = {
       total: 4,
       missing: ["detailedComposition", "spareParts", "safetyMeasures"],
     },
-    { access: "AUTHORITY", filled: 0, total: 1, missing: ["testReports"] },
+    { access: "AUTHORITY", filled: 1, total: 1, missing: [] },
   ],
   changes: [
     {
@@ -1610,6 +1632,103 @@ export const passport: PublicPassport = {
     { kind: "DECLARATION_OF_CONFORMITY", fileId: id(961), name: "HX-41 declaration.pdf" },
     { kind: "WASTE_INFORMATION", fileId: id(962), name: "HX-41 return.pdf" },
   ],
+};
+/** What the EU asks, as in docs/battery-passport-fields.md. Empty where nobody knows it. */
+const askedOf = {
+  PUBLIC:
+    "1 manufacturer,2 category,3 modelIdentifier,7 weight,8 capacity,9 chemistry,10 hazardousSubstances,11 extinguishingAgent,12 criticalRawMaterials,13 materialComposition,14 carbonFootprint,15 dueDiligence,16 recycledContent,17 renewableContent,18 ratedCapacity,19 voltages,20 originalPower,21 expectedLife,22 exhaustionThreshold,23 storageTemperature,24 warranty,25 roundTripEfficiency,26 internalResistance,27 cycleLifeCRate,28 markings,29 declarationOfConformity,30 wasteInformation",
+  LEGITIMATE_INTEREST: "31 detailedComposition,32 spareParts,33 dismantling,34 safetyMeasures",
+  AUTHORITY: "35 testReports",
+};
+const missingOf = model.euFields.flatMap((f) => f.missing);
+const at = (
+  on: string,
+  property: string | undefined,
+  number: number,
+  unit: string,
+  basis: Basis = "MEASURED",
+) => ({
+  ...{ property, number, unit, basis, at: day(on) },
+  evidenceId: id("625"),
+});
+const factsOfOne: [number, string, BatteryPassport["facts"][number]["values"]][] = [
+  [4, "serialNumber", [{ text: "HT-90412" }]],
+  [5, "placeOfManufacture", []],
+  [6, "monthOfManufacture", [{ text: "2025-03" }]],
+  [
+    36,
+    "valuesWhenNew",
+    [at("2026-01-12", "DISCHARGE_CAPACITY", 40.6, "Ah"), at("2026-01-12", "PACK_RESISTANCE", 17.5, "mOhm")],
+  ],
+  [37, "remainingCapacity", [at("2026-12-12", undefined, 82.9, "%")]],
+  [38, "remainingPerformance", [at("2026-12-12", "PACK_RESISTANCE", 22.1, "mOhm")]],
+  [39, "certifiedEnergy", []],
+  [40, "status", [{ text: "ORIGINAL" }]],
+  [41, "firstUse", [{ text: "2026-01-12" }]],
+  [42, "throughput", []],
+  [43, "cycles", [at("2026-12-12", "CYCLE_COUNT", 187, "cycles")]],
+  [44, "harmfulEvents", []],
+  [45, "inspections", [{ number: 2 }]],
+  [
+    46,
+    "operatingConditions",
+    [
+      at("2026-12-12", "TEMPERATURE_MAX", 31, "degC"),
+      at("2026-12-20", "STATE_OF_CHARGE", 63.4, "%", "SIMULATED"),
+    ],
+  ],
+  [47, "identifier", [{ text: label.url }]],
+  [48, "issuer", []],
+  [49, "registration", []],
+  [50, "earlierPassport", []],
+];
+export const batteryPassport: BatteryPassport = {
+  partId: part.id,
+  code: part.code,
+  typeId: type.id,
+  address: label.url,
+  needed: true,
+  facts: [
+    ...Object.entries(askedOf).flatMap(([access, list]) =>
+      list.split(",").map((one) => {
+        const [number, key] = one.split(" ");
+        const needed = key !== "exhaustionThreshold";
+        return {
+          ...{ number: Number(number), key, needed, known: needed && !missingOf.includes(key), values: [] },
+          access: access as BatteryPassport["facts"][number]["access"],
+          about: "MODEL" as const,
+        };
+      }),
+    ),
+    ...factsOfOne.map(([number, key, values]) => ({
+      ...{ number, key, values, known: values.length > 0 },
+      needed: number !== 39 && number !== 50,
+      access: number > 46 ? ("PUBLIC" as const) : ("LEGITIMATE_INTEREST" as const),
+      about: "BATTERY" as const,
+    })),
+  ].sort((a, b) => a.number - b.number),
+  forms: [
+    ["BatteryNameplate", 7, "AddressInformation,UniqueFacilityIdentifier,ManufacturerIdentifier,Markings"],
+    ["HandoverDocumentation", 20, "Documents.DocumentVersions.Language"],
+    ["CarbonFootprint", 0, "ProductCarbonFootprints"],
+    [
+      "TechnicalData",
+      9,
+      "GeneralInformation.ManufacturerIdentifier,GeneralInformation.BatteryCategory,TechnicalPropertyAreas.Lifetime.ExpectedLifetimeInCalendarYears,TechnicalPropertyAreas.PowerCapability.PowerFade",
+    ],
+    ["ProductCondition", 8, "EnergyThroughput,CapacityThroughput,InformationOnAccidents"],
+    ["MaterialComposition", 2, "BatteryMaterials,HazardousSubstances"],
+    ["Circularity", 2, "RecycledContentInformation,RenewableContent,SafetyMeasures.ExtinguishingAgents"],
+  ].map(([name, known, lines], i) => {
+    const missing = String(lines).split(",");
+    return {
+      part: i + 1,
+      name: String(name),
+      known: Number(known),
+      needed: Number(known) + missing.length,
+      missing,
+    };
+  }),
 };
 const waits = (n: number, icon: Waiting["icon"], title: string, at: string, no?: Waiting["no"]): Waiting => ({
   ...{ icon, title, at, no, kind: icon === "swap" ? "swap" : "test" },

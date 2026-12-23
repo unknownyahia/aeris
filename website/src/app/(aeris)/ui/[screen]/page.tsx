@@ -4,6 +4,7 @@ import { AccountScreen } from "@/screens/AccountScreen";
 import { AddDroneScreen } from "@/screens/AddDroneScreen";
 import { AddPartScreen } from "@/screens/AddPartScreen";
 import { AddTestScreen } from "@/screens/AddTestScreen";
+import { AllPartsScreen } from "@/screens/AllPartsScreen";
 import { BatteryScreen } from "@/screens/BatteryScreen";
 import { ChangeDroneScreen } from "@/screens/ChangeDroneScreen";
 import { CorrectTestScreen } from "@/screens/CorrectTestScreen";
@@ -32,6 +33,7 @@ import { OrganisationScreen } from "@/screens/OrganisationScreen";
 import { OutcomeScreen } from "@/screens/OutcomeScreen";
 import { PartScreen } from "@/screens/PartScreen";
 import { PartsScreen } from "@/screens/PartsScreen";
+import { PassportScreen } from "@/screens/PassportScreen";
 import { PeopleScreen } from "@/screens/PeopleScreen";
 import { PersonScreen } from "@/screens/PersonScreen";
 import { PhoneBatteryScreen } from "@/screens/PhoneBatteryScreen";
@@ -55,6 +57,7 @@ import { WorkQueueScreen } from "@/screens/WorkQueueScreen";
 import * as sample from "@/screens/samples";
 import * as save from "../actions";
 import { onlyForBuilders } from "../preview";
+import { SearchPreview } from "./search";
 import { StillTherePreview } from "./still-there";
 
 const { who, now, may, part, model } = sample;
@@ -158,6 +161,33 @@ const screens: Record<string, () => ReactNode> = {
       results={sample.results}
       integrity={sample.integrity}
     />
+  ),
+  "battery-passport": () => (
+    <PassportScreen
+      {...{ who, now, may }}
+      passport={sample.batteryPassport}
+      type={sample.type}
+      documents={sample.documents}
+    />
+  ),
+  "parts-all": () => <AllPartsScreen {...{ who, now }} list={sample.allParts} filter={{}} />,
+  "parts-all-none": () => (
+    <AllPartsScreen
+      {...{ who, now }}
+      list={{ items: [], next: null, counts: noDrones.counts }}
+      filter={{ category: "MOTOR", search: "HT-9" }}
+      later
+    />
+  ),
+  search: () => (
+    <SearchPreview begin="01" found={{ drones: sample.fleet.list.items.slice(0, 2), parts: sample.changed }}>
+      {screens.fleet()}
+    </SearchPreview>
+  ),
+  "search-nothing": () => (
+    <SearchPreview begin="ZZ-9" found={{ drones: [], parts: [] }}>
+      {screens.fleet()}
+    </SearchPreview>
   ),
   "part-motor": () => (
     <PartScreen

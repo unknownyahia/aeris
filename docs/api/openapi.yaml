@@ -4667,20 +4667,21 @@ paths:
       - Evidence
       operationId: exportEvidence
       summary: All tests of a period as a table for Excel.
-      description: 'Permission: `EXPORT`.'
+      description: 'One line for each test, and one column for each value. Tests that were wrong are in it and say so. Flights are not. At most 50,000 tests.
+        Permission: `EXPORT`.'
       parameters:
       - $ref: '#/components/parameters/OrganisationHeader'
       - name: from
         in: query
         required: false
-        description: First day.
+        description: First day. Without it, 1 January of the year of the last day.
         schema:
           type: string
           format: date
       - name: until
         in: query
         required: false
-        description: Last day.
+        description: Last day. Without it, today.
         schema:
           type: string
           format: date
@@ -4901,9 +4902,43 @@ paths:
     get:
       tags:
       - Passport
+      operationId: getPassport
+      summary: What the EU asks about this battery, what is known, and how far the official forms are filled in.
+      description: 'Only a battery has one (WRONG_PART_CATEGORY), and only whoever has it or owns it sees it. Permission: `READ`.'
+      parameters:
+      - $ref: '#/components/parameters/OrganisationHeader'
+      - name: partId
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/Id'
+      responses:
+        '200':
+          description: Fine.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatteryPassport'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/SignInRequired'
+        '403':
+          $ref: '#/components/responses/PermissionMissing'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/NotAccepted'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+  /parts/{partId}/passport/file:
+    get:
+      tags:
+      - Passport
       operationId: exportPassport
-      summary: The passport in one of its forms, with what this reader may see.
-      description: 'Permission: `EXPORT`.'
+      summary: The official forms, filled in, for another program.
+      description: 'AAS: an environment of the Asset Administration Shell, with the seven submodels of IDTA 02035. JSON_LD: the same values as linked data.
+        What nobody knows is not in it. Permission: `EXPORT`.'
       parameters:
       - $ref: '#/components/parameters/OrganisationHeader'
       - name: partId
@@ -4913,15 +4948,13 @@ paths:
           $ref: '#/components/schemas/Id'
       - name: form
         in: query
-        required: false
-        description: Default AERIS.
+        required: true
+        description: Which language the other program understands.
         schema:
           type: string
           enum:
-          - AERIS
-          - JSON_LD
           - AAS
-          - PDF
+          - JSON_LD
       responses:
         '200':
           description: Fine.
@@ -4934,10 +4967,6 @@ paths:
               schema:
                 type: object
                 additionalProperties: true
-            application/pdf:
-              schema:
-                type: string
-                format: binary
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -4946,6 +4975,8 @@ paths:
           $ref: '#/components/responses/PermissionMissing'
         '404':
           $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/NotAccepted'
         '429':
           $ref: '#/components/responses/TooManyRequests'
   /public/passports/{token}:
@@ -8469,6 +8500,142 @@ components:
           oneOf:
           - $ref: '#/components/schemas/Time'
           - type: 'null'
+      additionalProperties: false
+    PassportValue:
+      type: object
+      properties:
+        property:
+          type: string
+          description: Which one, when a fact has several.
+          examples:
+          - CYCLE_COUNT
+        number:
+          type: number
+        unit:
+          type: string
+          examples:
+          - cycles
+        text:
+          type: string
+          description: A word, a number of the maker, a month or a day, when it is not a number with a unit.
+        basis:
+          $ref: '#/components/schemas/Basis'
+        at:
+          $ref: '#/components/schemas/Time'
+          description: When somebody measured it.
+        evidenceId:
+          $ref: '#/components/schemas/Id'
+          description: The test it comes from.
+      additionalProperties: false
+    PassportFact:
+      type: object
+      required:
+      - number
+      - key
+      - access
+      - about
+      - needed
+      - known
+      - values
+      properties:
+        number:
+          type: integer
+          description: As in docs/battery-passport-fields.md.
+          minimum: 1
+          maximum: 50
+        key:
+          type: string
+          examples:
+          - cycles
+        access:
+          type: string
+          enum:
+          - PUBLIC
+          - LEGITIMATE_INTEREST
+          - AUTHORITY
+        about:
+          type: string
+          description: Every battery of this model, or this one.
+          enum:
+          - MODEL
+          - BATTERY
+        needed:
+          type: boolean
+          description: The EU asks for it for batteries of this class.
+        known:
+          type: boolean
+        values:
+          type: array
+          items:
+            $ref: '#/components/schemas/PassportValue'
+          description: Only for facts about the battery. Those of the model stand in the answer about the model.
+      additionalProperties: false
+    PassportForm:
+      type: object
+      required:
+      - part
+      - name
+      - known
+      - needed
+      - missing
+      properties:
+        part:
+          type: integer
+          description: As in the title of the form.
+          minimum: 1
+          maximum: 7
+        name:
+          type: string
+          examples:
+          - ProductCondition
+        known:
+          type: integer
+          description: How many of its values are there.
+          minimum: 0
+        needed:
+          type: integer
+          description: How many it asks for.
+          minimum: 0
+        missing:
+          type: array
+          items:
+            type: string
+            examples:
+            - InformationOnAccidents
+      additionalProperties: false
+    BatteryPassport:
+      type: object
+      required:
+      - partId
+      - code
+      - typeId
+      - address
+      - needed
+      - facts
+      - forms
+      properties:
+        partId:
+          $ref: '#/components/schemas/Id'
+        code:
+          type: string
+        typeId:
+          $ref: '#/components/schemas/Id'
+        address:
+          type: string
+          description: What the code on its label opens. Everybody outside knows the battery by it.
+          format: uri
+        needed:
+          type: boolean
+          description: The EU wants a passport for batteries of this class.
+        facts:
+          type: array
+          items:
+            $ref: '#/components/schemas/PassportFact'
+        forms:
+          type: array
+          items:
+            $ref: '#/components/schemas/PassportForm'
+          description: The seven official forms (IDTA 02035).
       additionalProperties: false
     PublicPassport:
       type: object

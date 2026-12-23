@@ -1,28 +1,23 @@
 import type { Part } from "@/api/types";
 import { text } from "@/text";
-import { Panel, Steps, type Who } from "@/ui";
+import { Panel, Steps } from "@/ui";
 import { Link } from "@/ui/link";
 import { longDay } from "@/ui/format";
 import { staySpan } from "./battery-facts";
-import { has } from "./pages";
 
 const t = text.battery;
 
 /** "In drone AX-07 since 3 December", below the name of the part. */
-export function PlaceNow({ part, now, who }: { part: Part; now: string; who: Who }) {
+export function PlaceNow({ part, now }: { part: Part; now: string }) {
   const { state, drone, holder, since } = part.where;
   return (
     <p className="a-lead">
       {state === "INSTALLED" && drone ? (
         <>
           {t.inDrone}{" "}
-          {has("drone", who) ? (
-            <Link href={`/drones/${drone.id}`} style={{ color: "var(--on-field)", fontWeight: 650 }}>
-              {drone.code}
-            </Link>
-          ) : (
-            <strong>{drone.code}</strong>
-          )}
+          <Link href={`/drones/${drone.id}`} style={{ color: "var(--on-field)", fontWeight: 650 }}>
+            {drone.code}
+          </Link>
         </>
       ) : state === "WITH_OTHER_ORGANISATION" && holder ? (
         t.withOther(holder.name)

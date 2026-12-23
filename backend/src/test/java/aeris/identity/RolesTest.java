@@ -66,10 +66,11 @@ class RolesTest extends ApiTest {
             String method = address.split(" ")[0];
             String path =
                     address.split(" ")[1]
-                            .replace("{protocolId}", "CAP-TEST:0.1")
-                            .replaceAll("\\{token}", "0".repeat(26))
-                            .replace("{slot}", "BATTERY_PRIMARY")
-                            .replaceAll("\\{\\w+}", UUID.randomUUID().toString());
+                                    .replace("{protocolId}", "CAP-TEST:0.1")
+                                    .replaceAll("\\{token}", "0".repeat(26))
+                                    .replace("{slot}", "BATTERY_PRIMARY")
+                                    .replaceAll("\\{\\w+}", UUID.randomUUID().toString())
+                            + Contract.question(address);
             for (var who : people.entrySet()) {
                 Caller caller = as(who.getValue()).in(organisation).seen("\"1\"");
                 Call call =

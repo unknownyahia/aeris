@@ -228,6 +228,27 @@ export async function startCheck(root, { say = console.log, more = [] } = {}) {
       }
       return (await scan(visitor(), await label())).text.includes("This is what the maker says") ? undefined : "The new label does not work";
     });
+    await step("The passport of a battery leaves for other programs, the search finds it, and nobody else gets either", async () => {
+      const api = await apiAs(aeris, aeris.own.people().find((p) => p.username === "noor"));
+      const { id } = (await api("GET", "/parts?category=BATTERY&search=BAT-0142")).items[0];
+      const { owner, labels } = await api("GET", `/parts/${id}`);
+      const noor = await as("noor");
+      const page = await noor.go(`${aeris.website}/parts/${id}/passport`);
+      if (page.status !== 200 || !/facts known/.test(page.text)) return `The page answered ${page.status}`;
+      const file = `${aeris.website}/parts/${id}/passport/file?form=`;
+      const shell = JSON.parse((await noor.go(`${file}AAS`)).text);
+      if (shell.assetAdministrationShells?.[0].assetInformation.globalAssetId !== labels[0].url) return "The file is not about this battery";
+      const linked = await noor.go(`${file}JSON_LD`);
+      if (JSON.parse(linked.text)["@id"] !== labels[0].url || !linked.headers.get("content-disposition")?.includes(".jsonld")) return "The linked data has another name";
+      const find = async (browser) => browser.go(`${aeris.website}/find?words=bat0142&organisation=${owner.id}`);
+      const found = JSON.parse((await find(noor)).text);
+      if (found.parts?.[0]?.id !== id) return `The search found ${found.parts?.map((x) => x.code) ?? found.code}`;
+      const hana = await as("hana");
+      for (const [what, { status }] of [["opened the page", await hana.go(page.url)], ["saved the file", await hana.go(`${file}AAS`)], ["used the search", await find(hana)]])
+        if (status < 400) return `Another company ${what}`;
+      const table = await noor.go(`${aeris.website}/reports/tests.csv?year=${new Date().getUTCFullYear()}`);
+      return table.text.includes("BAT-0142") ? undefined : `The table of all tests answered ${table.status}`;
+    });
     await step("A swap from the phone is stored once, never writes over somebody else, and never goes out under another name", async () => {
       const api = await apiAs(aeris, aeris.own.people().find((p) => p.username === "noor"));
       const { id } = (await api("GET", "/drones?search=AX-07")).items[0];

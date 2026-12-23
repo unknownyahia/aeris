@@ -87,6 +87,14 @@
 			<scope>test</scope>
 		</dependency>
 
+		<!-- Compares the battery passport with the official schema of the Asset Administration Shell. -->
+		<dependency>
+			<groupId>com.networknt</groupId>
+			<artifactId>json-schema-validator</artifactId>
+			<version>3.0.9</version>
+			<scope>test</scope>
+		</dependency>
+
 		<!-- Reads photos in the format WebP, which Java does not know by itself. -->
 		<dependency>
 			<groupId>com.twelvemonkeys.imageio</groupId>

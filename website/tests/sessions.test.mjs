@@ -39,6 +39,9 @@ before(async () => {
     open: load("app/files/[id]/route").GET,
     follow: load("app/(aeris)/drones/[id]/live/route").GET,
     fly: load("app/(aeris)/drones/[id]/flight/orders/route").POST,
+    find: load("app/find/route").GET,
+    passport: load("app/(aeris)/parts/[id]/passport/file/route").GET,
+    tests: load("app/(aeris)/reports/tests.csv/route").GET,
   };
   database = load("server/database").database();
 });
@@ -622,6 +625,69 @@ test("An order goes to the drone as the pilot gave it", { skip }, async () => {
     assert.deepEqual((await no.json()).mistakes, [{ code: "DRONE_CANNOT", detail: "The drone is landing." }]);
     assert.equal((await fly({ organisation: "x", order: "LAND" })).status, 422);
     assert.equal((await fly({ organisation, order: "LAND" }, {})).status, 401);
+    assert.equal(behind.asked.length, 2);
+  } finally {
+    await behind.stop();
+  }
+});
+
+test("The search asks in the organisation of the page, and only for a few", { skip }, async () => {
+  const organisation = "0a000001-0000-7000-8000-000000000001";
+  const behind = await backend();
+  try {
+    const { word } = await signIn();
+    const find = (query, cookies = { [code.cookie.session]: word }) => {
+      next.request({ cookies: { ...cookies, [code.cookie.organisation]: "another window" } });
+      return code.find(new Request(`${site}/find?${new URLSearchParams(query)}`));
+    };
+    const json = { "content-type": "application/json" };
+    behind.answer(() => [200, json, '{"items":[{"code":"X-1"}],"next":null}']);
+    const answer = await find({ words: " ax-1&limit=900 ", organisation });
+    assert.deepEqual(await answer.json(), { parts: [{ code: "X-1" }], drones: [{ code: "X-1" }] });
+    assert.deepEqual(behind.asked.map((a) => a.way).sort(), [
+      "GET /api/v3/drones?search=ax-1%26limit%3D900&limit=6",
+      "GET /api/v3/parts?search=ax-1%26limit%3D900&limit=6",
+    ]);
+    for (const asked of behind.asked) assert.equal(asked.headers["x-organisation"], organisation);
+    assert.equal((await find({ words: "  ", organisation })).status, 404);
+    assert.equal((await find({ words: "ax", organisation: "1" })).status, 404);
+    assert.equal((await find({ words: "ax", organisation }, {})).status, 401);
+    assert.equal(behind.asked.length, 2);
+  } finally {
+    await behind.stop();
+  }
+});
+
+test("Tables and passports are asked for with exactly what the address says", { skip }, async () => {
+  const part = "0a000037-0000-7000-8000-000000000001";
+  const behind = await backend();
+  try {
+    const { word } = await signIn();
+    const cookies = { [code.cookie.session]: word };
+    const passport = (id, form) => {
+      next.request({ cookies });
+      return code.passport(new Request(`${site}/parts/${id}/passport/file?form=${form}`), {
+        params: Promise.resolve({ id }),
+      });
+    };
+    const tests = (year) => {
+      next.request({ cookies });
+      return code.tests(new Request(`${site}/reports/tests.csv?year=${year}`));
+    };
+    behind.answer(() => [200, { "content-type": "application/ld+json" }, "{}"]);
+    const file = await passport(part, "JSON_LD");
+    assert.equal(file.headers.get("content-type"), "application/ld+json");
+    await tests("2026");
+    assert.deepEqual(
+      behind.asked.map((a) => a.way),
+      [
+        `GET /api/v3/parts/${part}/passport/file?form=JSON_LD`,
+        "GET /api/v3/evidence?from=2026-01-01&until=2026-12-31",
+      ],
+    );
+    assert.equal((await passport(part, "PDF&x=1")).status, 404);
+    assert.equal((await passport("../me", "AAS")).status, 404);
+    assert.equal((await tests("2026-01")).status, 404);
     assert.equal(behind.asked.length, 2);
   } finally {
     await behind.stop();

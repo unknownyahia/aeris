@@ -31,7 +31,7 @@ export function ModelsScreen({ who, may, types, next, drones }: ModelsData) {
       <Head title={t.title} lead={t.lead}>
         {add}
       </Head>
-      <Tabs label={text.people.settings} tabs={settingsTabs("models", who.preview)} />
+      <Tabs label={text.people.settings} tabs={settingsTabs("models")} />
       {types.length === 0 ? (
         <Columns main={0}>
           <Panel>

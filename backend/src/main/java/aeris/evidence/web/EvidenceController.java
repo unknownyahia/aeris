@@ -8,10 +8,12 @@ import aeris.evidence.application.SourceService;
 import aeris.evidence.application.SourceService.NewSource;
 import aeris.evidence.application.SourceService.ProtocolView;
 import aeris.evidence.application.SourceService.SourceView;
+import aeris.evidence.application.TestTable;
 import aeris.evidence.domain.Source;
 import aeris.shared.Page;
 import aeris.shared.Refusal;
 import aeris.shared.web.ApiV3;
+import aeris.shared.web.TableFile;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -23,6 +25,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 /** The addresses under Sources in openapi.yaml, and reading tests. Adding a test: see assessment.web. */
@@ -48,10 +51,12 @@ class EvidenceController {
             @NotBlank @Size(min = 3, max = 160) String reviewedBy, @NotNull LocalDate reviewedOn) {}
 
     private final EvidenceReader tests;
+    private final TestTable table;
     private final SourceService sources;
 
-    EvidenceController(EvidenceReader tests, SourceService sources) {
+    EvidenceController(EvidenceReader tests, TestTable table, SourceService sources) {
         this.tests = tests;
+        this.table = table;
         this.sources = sources;
     }
 
@@ -62,6 +67,13 @@ class EvidenceController {
             @RequestParam(defaultValue = "50") @Min(1) @Max(200) int limit,
             @RequestParam(required = false) @Size(max = 500) String cursor) {
         return tests.ofPart(id, kind == null ? Set.of() : kind, limit, cursor);
+    }
+
+    @GetMapping("/evidence")
+    ResponseEntity<String> table(
+            @RequestParam(required = false) LocalDate from,
+            @RequestParam(required = false) LocalDate until) {
+        return TableFile.of("tests.csv", table.of(from, until));
     }
 
     @GetMapping("/evidence/{id}")

@@ -15,13 +15,12 @@ export function Sign({ size = 26, body = "currentColor" }: { size?: number; body
 }
 
 export type Place = "work" | "fleet" | "parts" | "reports" | "settings";
-/** A place appears in the menu as soon as its page exists: the package that connects the page sets `ready` to true. */
-export const places: { id: Place; href: string; icon: IconName; ready: boolean }[] = [
-  { id: "work", href: "/", icon: "queue", ready: true },
-  { id: "fleet", href: "/fleet", icon: "drone", ready: true },
-  { id: "parts", href: "/parts", icon: "battery", ready: true },
-  { id: "reports", href: "/reports", icon: "report", ready: true },
-  { id: "settings", href: "/settings/people", icon: "settings", ready: true },
+const places: { id: Place; href: string; icon: IconName }[] = [
+  { id: "work", href: "/", icon: "queue" },
+  { id: "fleet", href: "/fleet", icon: "drone" },
+  { id: "parts", href: "/parts", icon: "battery" },
+  { id: "reports", href: "/reports", icon: "report" },
+  { id: "settings", href: "/settings/people", icon: "settings" },
 ];
 /** What the frame shows about the signed-in person. It comes from GET /me and the number of open to-dos. */
 export type Who = {
@@ -32,7 +31,7 @@ export type Who = {
   organisationId: string;
   sample: boolean;
   toDos: number;
-  /** Only for /ui: shows places whose page does not exist yet. */
+  /** Only for /ui: a drone there exists on paper, so no page listens to it. */
   preview?: boolean;
 };
 export const initials = (name: string) =>
@@ -45,7 +44,6 @@ export const initials = (name: string) =>
 
 /** Every page on the computer stands in this frame. */
 export function Frame({ active, who, children }: { active: Place; who: Who; children: ReactNode }) {
-  const shown = places.filter((p) => p.ready || who.preview);
   const link = ({ id, href, icon }: (typeof places)[number]) => (
     <li key={id}>
       <Link href={href} aria-current={id === active ? "page" : undefined}>
@@ -78,11 +76,17 @@ export function Frame({ active, who, children }: { active: Place; who: Who; chil
           <Icon name="down" size={18} />
           <span className="a-only-read">{text.frame.change}</span>
         </Link>
+        {/* screens/Search.tsx listens. It looks in the organisation of this page: there may be two windows. */}
+        <button type="button" className="a-find" data-search={who.organisationId} aria-keyshortcuts="/">
+          <Icon name="search" size={20} />
+          <span>{text.search.open}</span>
+          <kbd aria-hidden="true">/</kbd>
+        </button>
         <nav aria-label={text.frame.places}>
-          <ul className="a-places">{shown.filter((p) => p.id !== "settings").map(link)}</ul>
+          <ul className="a-places">{places.filter((p) => p.id !== "settings").map(link)}</ul>
         </nav>
         <div className="a-rail-end">
-          <ul className="a-places">{shown.filter((p) => p.id === "settings").map(link)}</ul>
+          <ul className="a-places">{places.filter((p) => p.id === "settings").map(link)}</ul>
           <div className="a-me">
             <Link href="/settings/account">
               <span className="a-face" aria-hidden="true">
@@ -110,7 +114,7 @@ export function Frame({ active, who, children }: { active: Place; who: Who; chil
       <main className="a-main" id="content">
         {children}
       </main>
-      <PhoneBar {...{ active, who, shown }} />
+      <PhoneBar {...{ active, who }} />
     </div>
   );
 }
@@ -119,7 +123,7 @@ export function Frame({ active, who, children }: { active: Place; who: Who; chil
  * On a phone the places lie under the thumb, with the camera in the middle. What does not fit stands behind "More", also
  * the way out: whoever signs in on a phone has to be able to sign out there.
  */
-function PhoneBar({ active, who, shown }: { active: Place; who: Who; shown: typeof places }) {
+function PhoneBar({ active, who }: { active: Place; who: Who }) {
   const t = text.frame;
   const below = ["work", "fleet", "parts"];
   const tab = ({ id, href, icon }: (typeof places)[number]) => (
@@ -134,18 +138,18 @@ function PhoneBar({ active, who, shown }: { active: Place; who: Who; shown: type
       )}
     </Link>
   );
-  const [first, ...others] = shown.filter(({ id }) => below.includes(id)).map(tab);
+  const [work, fleet, parts] = places.filter(({ id }) => below.includes(id)).map(tab);
   return (
     <nav className="a-bar" aria-label={t.places}>
-      {first}
-      {others.length > 1 && others[0]}
+      {work}
+      {fleet}
       <Link href="/scan" className="a-bar-scan">
         <span>
           <Icon name="scan" size={27} weight={2.1} />
         </span>
         <span>{t.scan}</span>
       </Link>
-      {others.at(-1)}
+      {parts}
       <button type="button" popoverTarget="more" aria-current={below.includes(active) ? undefined : "page"}>
         <Icon name="more" size={23} />
         <span>{t.more}</span>
@@ -160,7 +164,7 @@ function PhoneBar({ active, who, shown }: { active: Place; who: Who; shown: type
             <small>{who.role}</small>
           </span>
         </div>
-        {shown.filter(({ id }) => !below.includes(id)).map(tab)}
+        {places.filter(({ id }) => !below.includes(id)).map(tab)}
         <Link href="/settings/account">
           <Icon name="person" size={23} />
           <span>{text.people.tabs.account}</span>

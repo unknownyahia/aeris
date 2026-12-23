@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Search } from "@/screens/Search";
 import { currentSession } from "@/server/here";
 import { stateOf } from "@/server/sessions";
 import { text } from "@/text";
@@ -24,6 +25,7 @@ export default async function Layout({ children }: { children: ReactNode }) {
       <body>
         {state && <OutboxBar person={state.who} />}
         {children}
+        {state && <Search />}
         {state && <StillThere start={state} />}
       </body>
     </html>

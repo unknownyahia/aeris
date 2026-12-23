@@ -83,9 +83,12 @@ Every page is a screen in `website/src/screens` that gets everything as properti
 | `/drones/<id>/live`, `/drones/<id>/flight/orders` | No pages: the line that tells what happens to a drone, and the way of an order to it | |
 | `/drones/<id>/history`, `/parts/<id>/history` | Everything that ever happened to it, who did it, and its place in the sealed history | `HistoryScreen` |
 | `/parts` | All batteries at a glance | `PartsScreen` |
+| `/parts/all` | Every part in one table, 50 on a page: `?category=`, `?where=` and `?search=` say which | `AllPartsScreen` |
 | `/parts/<id>` | One battery: what is left, how sure that is, how it was measured, where it was | `BatteryScreen` |
 | `/parts/<id>/results/<result>` | How one number came about, so that anybody can work it out again | `ResultScreen` |
 | `/parts/new` | "Which battery is this?": add one, or find out that it is there already | `AddPartScreen` |
+| `/parts/<id>/passport` | What the EU asks about this battery, fact by fact, and how far the official forms are filled in | `PassportScreen` |
+| `/parts/<id>/passport/file` | The official forms for another program, `?form=AAS` or `?form=JSON_LD` | a file |
 | `/parts/<id>/number` | Its numbers, a number that is wrong or on two batteries, new electronics, own code | `NumbersScreen` |
 | `/parts/<id>/share` | Let another organisation look, hand the battery over, or sell it | `ShareScreen` |
 | `/parts/<id>/decide` | Decide what happens to it, with the facts, the doubts and earlier decisions about such batteries | `DecideScreen` |
@@ -104,7 +107,8 @@ Every page is a screen in `website/src/screens` that gets everything as properti
 | `/models/new`, `/models/<id>/edit` | Enter a model with the maker's documents, or change it | `ModelFormScreen` |
 | `/files/<id>` | One photo or report as it is, for whoever may see the test or the model it belongs to | the file itself |
 | `/reports` | A year in numbers: decisions, how they turned out, tests that were wrong, what people learned, and exports | `ReportsScreen` |
-| `/reports/decisions.csv` | All decisions of a year with their outcomes, for Excel | a file |
+| `/reports/decisions.csv`, `/reports/tests.csv` | All decisions of a year with their outcomes, and all tests, the wrong ones too, for Excel | a file |
+| `/find` | No page: what the search of every page asks while somebody types | `Search` |
 | `/settings/account` | The own name, password, second step, and where one is signed in | `AccountScreen` |
 | `/settings/people` and its neighbours | The organisation, people, fleets, sharing, test devices, protocols | `OrganisationScreen`, `PeopleScreen`, `PersonScreen`, `FleetsScreen`, `SharedScreen`, `DevicesScreen`, `ProtocolsScreen` |
 | `/join`, `/join/<secret>` | Create an organisation, or accept an invitation | `JoinScreen`, `InvitationScreen` |
@@ -183,6 +187,10 @@ A file can be opened by whoever may see the test or the model it belongs to, and
 **Look back.** After 90 days AERIS asks how it turned out: as expected, better, worse, failed in use, or nobody did it. The last word counts. Whoever sees a decision differently writes that next to it. It changes nothing, and it is there when the outcome comes.
 
 **Scan a label.** The code holds one address, `<address of AERIS>/P/<26 characters>`, and nothing about the battery. Whoever may see the battery lands on its page. When it belongs to another organisation that the person works for too, one press opens it there. Everybody else reads what the maker says about the model, in English or Arabic, opens the public documents, and learns how to get more: sign in, or give the partner code to the owner. Nothing on this page is about this one battery. The database makes sure of that (`public_passport`, `public_document`), and no program runs on the page. A label that never was and one that ended answer with the same sentence. When the code cannot be read, its first 16 characters stand next to it, and typing them does the same.
+
+**The battery passport.** From 18 February 2027, the EU wants a passport for large batteries. The page shows its 50 facts as boxes: known, or not known yet. Each one leads to its line, with the value and where it comes from: the document of the maker, or the test and its day. A fact about the model is entered once and holds for every battery of it. What the EU asks and nobody knows stays empty, and the page never says that a battery "has" a passport. For machines, AERIS fills in the seven official forms of the IDTA ([battery-passport-fields.md](battery-passport-fields.md)): as Asset Administration Shell, or as linked data.
+
+**Find something.** On every page, the key `/` or the button above the menu opens the search. It finds drones and parts by anything that stands on them: the code, the number of the maker, also an old one, or the label. The arrow keys go through the answers, and Enter opens the first one.
 
 **A label is lost.** Whoever has the battery in hand writes what happened and gets a new label at once. The old one opens nothing any more, for ever. A battery has one label that works, never two, and the old ones stay on the page and in the history.
 

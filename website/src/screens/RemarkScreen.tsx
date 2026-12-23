@@ -22,7 +22,6 @@ import { fromDayAndTime, longDay } from "@/ui/format";
 import type { SavedTest } from "./AddTestScreen";
 import { mainValue, testedBy } from "./battery-facts";
 import { aboutTest } from "./correction-facts";
-import { has } from "./pages";
 import { WaitingScreen } from "./WaitingScreen";
 import { When } from "./When";
 
@@ -108,7 +107,7 @@ export function RemarkScreen({ now, who, part, about, photo }: RemarkData) {
         back={back}
         actions={
           <>
-            {photo && has("scan") && (
+            {photo && (
               <ButtonLink kind="main" icon="scan" wide href="/scan">
                 {text.test.scanNext}
               </ButtonLink>

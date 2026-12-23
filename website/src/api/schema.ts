@@ -1568,7 +1568,7 @@ export interface paths {
         };
         /**
          * All tests of a period as a table for Excel.
-         * @description Permission: `EXPORT`.
+         * @description One line for each test, and one column for each value. Tests that were wrong are in it and say so. Flights are not. At most 50,000 tests. Permission: `EXPORT`.
          */
         get: operations["exportEvidence"];
         put?: never;
@@ -1631,8 +1631,28 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The passport in one of its forms, with what this reader may see.
-         * @description Permission: `EXPORT`.
+         * What the EU asks about this battery, what is known, and how far the official forms are filled in.
+         * @description Only a battery has one (WRONG_PART_CATEGORY), and only whoever has it or owns it sees it. Permission: `READ`.
+         */
+        get: operations["getPassport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/parts/{partId}/passport/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The official forms, filled in, for another program.
+         * @description AAS: an environment of the Asset Administration Shell, with the seven submodels of IDTA 02035. JSON_LD: the same values as linked data. What nobody knows is not in it. Permission: `EXPORT`.
          */
         get: operations["exportPassport"];
         put?: never;
@@ -2792,6 +2812,67 @@ export interface components {
             }[];
             checkedAt: components["schemas"]["Time"];
             lastOutsideCheckpoint: components["schemas"]["Time"] | null;
+        };
+        PassportValue: {
+            /**
+             * @description Which one, when a fact has several.
+             * @example CYCLE_COUNT
+             */
+            property?: string;
+            number?: number;
+            /** @example cycles */
+            unit?: string;
+            /** @description A word, a number of the maker, a month or a day, when it is not a number with a unit. */
+            text?: string;
+            basis?: components["schemas"]["Basis"];
+            /** @description When somebody measured it. */
+            at?: components["schemas"]["Time"];
+            /** @description The test it comes from. */
+            evidenceId?: components["schemas"]["Id"];
+        };
+        PassportFact: {
+            /** @description As in docs/battery-passport-fields.md. */
+            number: number;
+            /** @example cycles */
+            key: string;
+            /** @enum {string} */
+            access: "PUBLIC" | "LEGITIMATE_INTEREST" | "AUTHORITY";
+            /**
+             * @description Every battery of this model, or this one.
+             * @enum {string}
+             */
+            about: "MODEL" | "BATTERY";
+            /** @description The EU asks for it for batteries of this class. */
+            needed: boolean;
+            known: boolean;
+            /** @description Only for facts about the battery. Those of the model stand in the answer about the model. */
+            values: components["schemas"]["PassportValue"][];
+        };
+        PassportForm: {
+            /** @description As in the title of the form. */
+            part: number;
+            /** @example ProductCondition */
+            name: string;
+            /** @description How many of its values are there. */
+            known: number;
+            /** @description How many it asks for. */
+            needed: number;
+            missing: string[];
+        };
+        BatteryPassport: {
+            partId: components["schemas"]["Id"];
+            code: string;
+            typeId: components["schemas"]["Id"];
+            /**
+             * Format: uri
+             * @description What the code on its label opens. Everybody outside knows the battery by it.
+             */
+            address: string;
+            /** @description The EU wants a passport for batteries of this class. */
+            needed: boolean;
+            facts: components["schemas"]["PassportFact"][];
+            /** @description The seven official forms (IDTA 02035). */
+            forms: components["schemas"]["PassportForm"][];
         };
         /** @description Facts about the model only. Never the health, the owner, a serial number or a date of this battery. */
         PublicPassport: {
@@ -6547,9 +6628,9 @@ export interface operations {
     exportEvidence: {
         parameters: {
             query?: {
-                /** @description First day. */
+                /** @description First day. Without it, 1 January of the year of the last day. */
                 from?: string;
-                /** @description Last day. */
+                /** @description Last day. Without it, today. */
                 until?: string;
             };
             header?: {
@@ -6701,11 +6782,42 @@ export interface operations {
             429: components["responses"]["TooManyRequests"];
         };
     };
+    getPassport: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The organisation this call is for. May be left out by people with exactly one. */
+                "X-Organisation"?: components["parameters"]["OrganisationHeader"];
+            };
+            path: {
+                partId: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fine. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatteryPassport"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["SignInRequired"];
+            403: components["responses"]["PermissionMissing"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["NotAccepted"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
     exportPassport: {
         parameters: {
-            query?: {
-                /** @description Default AERIS. */
-                form?: "AERIS" | "JSON_LD" | "AAS" | "PDF";
+            query: {
+                /** @description Which language the other program understands. */
+                form: "AAS" | "JSON_LD";
             };
             header?: {
                 /** @description The organisation this call is for. May be left out by people with exactly one. */
@@ -6730,13 +6842,13 @@ export interface operations {
                     "application/ld+json": {
                         [key: string]: unknown;
                     };
-                    "application/pdf": string;
                 };
             };
             400: components["responses"]["BadRequest"];
             401: components["responses"]["SignInRequired"];
             403: components["responses"]["PermissionMissing"];
             404: components["responses"]["NotFound"];
+            422: components["responses"]["NotAccepted"];
             429: components["responses"]["TooManyRequests"];
         };
     };
