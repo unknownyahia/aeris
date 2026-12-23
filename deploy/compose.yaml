@@ -1,0 +1,218 @@
+# Everything AERIS needs, on one computer. Start it with ".\aeris start" and not with Docker directly:
+# that command first makes the passwords, the certificates and the database users.
+#
+# Rules for every program here: an ordinary user, a read-only file system, no special rights, a memory limit,
+# and a health check. Passwords arrive as files, so "docker inspect" never shows one.
+# Only the website, the sign-in page and the backend can be reached, and only from this computer.
+name: ${AERIS_PROJECT:?Start AERIS with the command aeris start}
+
+x-careful: &careful
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: ${AERIS_RESTART:-on-failure:5}
+  init: true
+  labels: { aeris.owner: "${AERIS_OWNER:?}" }
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+
+services:
+  database:
+    <<: *careful
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+    user: "70:70"
+    entrypoint: [sh, /aeris/start.sh]
+    environment: { POSTGRES_PASSWORD_FILE: /run/secrets/database-admin }
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./database:/aeris:ro
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+      - /run/tls:uid=70,gid=70,mode=0700,size=1m
+      - /var/run/postgresql:uid=70,gid=70,mode=0775,size=1m
+    secrets: [database-admin, database.pem, database.key, ca.pem]
+    networks: [inside]
+    shm_size: 128m
+    mem_limit: 1g
+    pids_limit: 300
+    stop_grace_period: 60s
+    healthcheck:
+      # While the database is being created, it listens to nobody. Only the finished one counts.
+      test: [CMD-SHELL, "[ \"$$(psql -U postgres -Atqc 'SHOW listen_addresses')\" = '*' ]"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+
+  sign-in:
+    <<: *careful
+    init: false # Keycloak wants to be the first program in its container
+    image: aeris/sign-in:${AERIS_VERSION:-local}
+    build:
+      context: ./sign-in
+      additional_contexts: { website: ../website }
+      network: ${AERIS_BUILD_NETWORK:-default}
+    environment:
+      KC_DB_URL: jdbc:postgresql://database:5432/aeris_sign_in?sslmode=verify-full&sslrootcert=/run/secrets/ca.pem
+      KC_DB_USERNAME: aeris_sign_in
+      KC_HOSTNAME: ${AERIS_SIGN_IN_ADDRESS:?}
+      JAVA_OPTS_KC_HEAP: "-XX:MaxRAMPercentage=60 -XX:InitialRAMPercentage=30"
+    ports: ["127.0.0.1:${AERIS_SIGN_IN_PORT:?}:8080"]
+    tmpfs:
+      - /tmp:mode=1777,size=128m
+      - /opt/keycloak/data:uid=1000,gid=0,mode=0770,size=128m
+    secrets: [sign-in-database, sign-in-admin, realm.json, sign-in.pem, sign-in.key, ca.pem]
+    networks: [inside, outside]
+    # Keycloak keeps its connections, so it starts again whenever the database is replaced.
+    depends_on: { database: { condition: service_healthy, restart: true } }
+    mem_limit: 1g
+    pids_limit: 500
+    healthcheck:
+      test: [CMD, bash, /aeris/healthy.sh]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
+  scanner:
+    <<: *careful
+    # It opens what strangers send, so it stands alone: it reaches the internet for new signatures, and of AERIS only the
+    # door of the backend. AERIS works without it, and then new files wait.
+    image: clamav/clamav:1.5.5@sha256:46eb6eaa5c37f92e472b9347090a5bb09f6d2ed57a0fce36af0843ddea98eddd
+    user: "100:101"
+    entrypoint: [sh, /aeris/start.sh]
+    volumes:
+      - signatures:/var/lib/clamav
+      - ./scanner:/aeris:ro
+    tmpfs: ["/tmp:mode=1777,size=256m"]
+    networks: [scanning]
+    mem_limit: 1600m
+    pids_limit: 50
+    healthcheck:
+      test: [CMD-SHELL, "printf 'zPING\\0' | nc -w 3 127.0.0.1 3310 | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+
+  backend:
+    <<: *careful
+    image: aeris/backend:${AERIS_VERSION:-local}
+    build:
+      context: ../backend
+      dockerfile: ../deploy/backend/Dockerfile
+      network: ${AERIS_BUILD_NETWORK:-default}
+      args: [HTTPS_PROXY, NO_PROXY]
+      secrets: [build-ca]
+    environment:
+      SPRING_CONFIG_IMPORT: configtree:/run/secrets/
+      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/aeris?sslmode=verify-full&sslrootcert=/run/secrets/ca.pem&logServerErrorDetail=false
+      SPRING_DATASOURCE_USERNAME: aeris_app
+      SPRING_FLYWAY_USER: aeris_owner
+      SPRING_FLYWAY_LOCATIONS: classpath:db/migration${AERIS_DEMO_DATA:-}
+      SPRING_FLYWAY_PLACEHOLDERS_DEMO_ISSUER: ${AERIS_SIGN_IN_ADDRESS:?}/realms/aeris
+      # A second user for the nightly jobs. It may check and clean up, and it can read no customer data.
+      AERIS_RETENTION_USERNAME: aeris_retention
+      AERIS_CHECKPOINT_DIRECTORY: /checkpoints
+      AERIS_FILES_DIRECTORY: /files
+      AERIS_FILES_SCANNER: scanner:3310
+      AERIS_WATCH_FOLDERS: /checkpoints,/files
+      AERIS_WATCH_WEBSITE: http://website:3206/health/ready
+      AERIS_WATCH_BACKUP: ${AERIS_WANTS_BACKUP:?}
+      # Logs that a program can read, one line of JSON per event.
+      LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
+      AERIS_WEBSITE_ADDRESS: ${AERIS_WEBSITE_ADDRESS:?}
+      AERIS_SECURITY_MODE: jwt
+      AERIS_SECURITY_ISSUER_ON_THIS_COMPUTER: "true"
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_ISSUER_URI: ${AERIS_SIGN_IN_ADDRESS:?}/realms/aeris
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: https://sign-in:8443/realms/aeris/protocol/openid-connect/certs
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_AUDIENCES: aeris-api
+      AERIS_TRUST_CA_FILE: /run/secrets/ca.pem
+    ports: ["127.0.0.1:${AERIS_BACKEND_PORT:?}:8280", "127.0.0.1:${AERIS_NUMBERS_PORT:?}:8281"]
+    tmpfs: ["/tmp:mode=1777,size=256m"]
+    volumes: ["${AERIS_PRIVATE:?}/checkpoints:/checkpoints", "files:/files"]
+    secrets:
+      - ca.pem
+      - { source: database-app, target: spring.datasource.password }
+      - { source: database-owner, target: spring.flyway.password }
+      - { source: database-retention, target: aeris.retention.password }
+      - { source: alert-address, target: aeris.alert-address }
+    networks: [inside, outside, scanning]
+    depends_on:
+      database: { condition: service_healthy }
+      sign-in: { condition: service_healthy }
+    # Usually 300 MB. Painting the largest photo that AERIS takes needs three times as much for a moment, and half of
+    # that lies outside the part that Java looks after.
+    mem_limit: 1280m
+    pids_limit: 500
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:8281/health/ready"]
+      interval: 3s
+      timeout: 5s
+      retries: 60
+
+  website:
+    <<: *careful
+    image: aeris/website:${AERIS_VERSION:-local}
+    build:
+      context: ../website
+      dockerfile: ../deploy/website/Dockerfile
+      network: ${AERIS_BUILD_NETWORK:-default}
+      args: [HTTPS_PROXY, NO_PROXY]
+      secrets: [build-ca]
+    environment:
+      APP_ORIGIN: ${AERIS_WEBSITE_ADDRESS:?}
+      BACKEND_BASE_URL: http://backend:8280
+      BACKEND_HEALTH_ADDRESS: http://backend:8281/health
+      OIDC_ISSUER: ${AERIS_SIGN_IN_ADDRESS:?}/realms/aeris
+      OIDC_SERVER_ADDRESS: https://sign-in:8443/realms/aeris
+      OIDC_CLIENT_ID: aeris-website
+      DATABASE_HOST: database
+      DATABASE_CA: /run/secrets/ca.pem
+      NODE_EXTRA_CA_CERTS: /run/secrets/ca.pem
+    ports: ["127.0.0.1:${AERIS_WEBSITE_PORT:?}:3206"]
+    tmpfs: ["/tmp:mode=1777,size=64m", "/app/.next/cache:uid=1000,gid=1000,mode=0700,size=128m"]
+    secrets:
+      - ca.pem
+      - { source: website-client, target: OIDC_CLIENT_SECRET }
+      - { source: website-session, target: SESSION_ENCRYPTION_KEY }
+      - { source: database-web, target: DATABASE_PASSWORD }
+      - { source: alert-address, target: ALERT_ADDRESS }
+    networks: [inside, outside]
+    depends_on: { backend: { condition: service_healthy } }
+    mem_limit: 768m
+    pids_limit: 200
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:3206/health/ready"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+
+networks:
+  # No way in and no way out: the database lives only here.
+  inside: { name: "${AERIS_PROJECT}-inside", internal: true, labels: { aeris.owner: "${AERIS_OWNER:?}" } }
+  outside: { name: "${AERIS_PROJECT}-outside", labels: { aeris.owner: "${AERIS_OWNER:?}" } }
+  # Only the backend and the virus scanner.
+  scanning: { name: "${AERIS_PROJECT}-scanning", labels: { aeris.owner: "${AERIS_OWNER:?}" } }
+
+volumes:
+  database: { name: "${AERIS_PROJECT}-database", labels: { aeris.owner: "${AERIS_OWNER:?}" } }
+  # Photos and reports. They belong to the database: a backup holds both.
+  files: { name: "${AERIS_PROJECT}-files", labels: { aeris.owner: "${AERIS_OWNER:?}" } }
+  signatures: { name: "${AERIS_PROJECT}-signatures", labels: { aeris.owner: "${AERIS_OWNER:?}" } }
+
+secrets:
+  ca.pem: { file: "${AERIS_PRIVATE:?}/certificates/ca.pem" }
+  database.pem: { file: "${AERIS_PRIVATE:?}/certificates/database.pem" }
+  database.key: { file: "${AERIS_PRIVATE:?}/certificates/database.key" }
+  sign-in.pem: { file: "${AERIS_PRIVATE:?}/certificates/sign-in.pem" }
+  sign-in.key: { file: "${AERIS_PRIVATE:?}/certificates/sign-in.key" }
+  database-admin: { file: "${AERIS_PRIVATE:?}/secrets/database-admin" }
+  database-owner: { file: "${AERIS_PRIVATE:?}/secrets/database-owner" }
+  database-app: { file: "${AERIS_PRIVATE:?}/secrets/database-app" }
+  database-web: { file: "${AERIS_PRIVATE:?}/secrets/database-web" }
+  database-retention: { file: "${AERIS_PRIVATE:?}/secrets/database-retention" }
+  alert-address: { file: "${AERIS_PRIVATE:?}/secrets/alert-address" }
+  sign-in-database: { file: "${AERIS_PRIVATE:?}/secrets/sign-in-database" }
+  sign-in-admin: { file: "${AERIS_PRIVATE:?}/secrets/sign-in-admin" }
+  realm.json: { file: "${AERIS_PRIVATE:?}/made/realm.json" }
+  website-client: { file: "${AERIS_PRIVATE:?}/secrets/website-client" }
+  website-session: { file: "${AERIS_PRIVATE:?}/secrets/website-session" }
+  # Only while building, and only in networks that open encrypted traffic: their own certificate (AERIS_BUILD_CA).
+  build-ca: { file: "${AERIS_BUILD_CA:-./no-extra-ca.txt}" }

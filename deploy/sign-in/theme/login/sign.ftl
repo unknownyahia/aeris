@@ -1,0 +1,1 @@
+<svg class="a-icon" aria-hidden="true" width="28" height="28" viewBox="0 0 26 26"><path d="M1 8h17v13H1z" fill="var(--ink)"></path><path d="M15 3v20M21.5 3v20M13.5 3H23" stroke="var(--mark-on-field)" stroke-width="3" fill="none"></path></svg>

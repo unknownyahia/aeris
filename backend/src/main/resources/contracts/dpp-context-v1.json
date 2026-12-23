@@ -1,0 +1,18 @@
+{
+  "@version": 1.1,
+  "@vocab": "https://aeris.example/ns/v1#",
+  "xsd": "http://www.w3.org/2001/XMLSchema#",
+  "capturedAt": {"@id": "https://aeris.example/ns/v1#capturedAt", "@type": "xsd:dateTime"},
+  "validFrom": {"@id": "https://aeris.example/ns/v1#validFrom", "@type": "xsd:dateTime"},
+  "validTo": {"@id": "https://aeris.example/ns/v1#validTo", "@type": "xsd:dateTime"},
+  "observedAt": {"@id": "https://aeris.example/ns/v1#observedAt", "@type": "xsd:dateTime"},
+  "receivedAt": {"@id": "https://aeris.example/ns/v1#receivedAt", "@type": "xsd:dateTime"},
+  "effectiveAt": {"@id": "https://aeris.example/ns/v1#effectiveAt", "@type": "xsd:dateTime"},
+  "recordedAt": {"@id": "https://aeris.example/ns/v1#recordedAt", "@type": "xsd:dateTime"},
+  "performedAt": {"@id": "https://aeris.example/ns/v1#performedAt", "@type": "xsd:dateTime"},
+  "createdAt": {"@id": "https://aeris.example/ns/v1#createdAt", "@type": "xsd:dateTime"},
+  "assessedAt": {"@id": "https://aeris.example/ns/v1#assessedAt", "@type": "xsd:dateTime"},
+  "component": {"@id": "https://aeris.example/ns/v1#component", "@type": "@id"},
+  "installation": {"@id": "https://aeris.example/ns/v1#installation", "@type": "@id"},
+  "lifecycleVersion": {"@id": "https://aeris.example/ns/v1#lifecycleVersion", "@type": "xsd:integer"}
+}

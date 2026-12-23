@@ -1,0 +1,47 @@
+// The checks themselves are checked: which of them run, what the scanner finds, and that no tool touches other programs.
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { countJavaTests, groupsFor } from "../lib/checks.mjs";
+import { findSecrets } from "../lib/secrets.mjs";
+import { run } from "../lib/shell.mjs";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+
+test("no page and no tool clears the containers or the data of other programs on this computer", () => {
+  const { out } = run("git", ["ls-files", "--cached", "--others", "--exclude-standard", "*.md", "*.mjs", "*.ps1", "*.cmd", "*.sh", "*.yaml", "*.yml", "*.json"], { cwd: root });
+  const files = out.split("\n").filter((file) => file && fs.existsSync(path.join(root, file)));
+  assert.ok(files.length > 100);
+  const clears = /docker\W+(?:system|container|volume|network)\W+prune/;
+  for (const way of ["docker system prune", 'docker(["volume", "prune"])', 'run("docker", ["container", "prune", "-f"])']) assert.match(way, clears);
+  assert.deepEqual(files.filter((file) => clears.test(fs.readFileSync(path.join(root, file), "utf8"))).filter((file) => file !== "tools/test/checks.test.mjs"), []);
+});
+
+test("the scanner finds keys and ignores placeholders", () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "aeris-scan-"));
+  const cases = {
+    "a.txt": ["-----BEGIN " + "PRIVATE KEY-----", 1],
+    "b.txt": ['clientSecret: "' + "q9".repeat(9) + '"', 1],
+    "c.txt": ["postgres://user:" + "hunter2x@db/x", 1],
+    "d.txt": ['password: "${DB_PASSWORD}"\npassword = "<your password here>"\npassword="$POSTGRES_PASSWORD"', 0],
+    ".env": ["A=1", 1],
+    ".env.example": ["A=", 0],
+  };
+  for (const [name, [text]] of Object.entries(cases)) fs.writeFileSync(path.join(folder, name), text);
+  for (const [name, [, expected]] of Object.entries(cases)) assert.equal(findSecrets(folder, [name]).length, expected, name);
+});
+
+test("only the checks that matter run", () => {
+  assert.deepEqual(groupsFor(["README.md"]), ["safety"]);
+  assert.deepEqual(groupsFor(["docs/a.md"]), ["safety", "tools"]);
+  assert.deepEqual(groupsFor(["backend/pom.xml", "website/a.mjs"]).sort(), ["backend", "safety", "website"]);
+});
+
+test("Java results are counted from the reports", () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "aeris-java-"));
+  fs.writeFileSync(path.join(folder, "TEST-a.xml"), '<?xml version="1.0"?>\n<testsuite name="a" tests="10" errors="1" skipped="2" failures="1">');
+  assert.deepEqual(countJavaTests(folder), { passed: 6, bad: 2, skipped: 2 });
+});

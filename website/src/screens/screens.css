@@ -1,0 +1,2141 @@
+/* What only one screen needs. Classes start with "s-". Everything shared is in src/ui/ui.css. */
+.s-loud {
+  font-size: clamp(40px, 4vw, 58px);
+  letter-spacing: -0.035em;
+}
+.s-below-head {
+  padding: 32px var(--side) 0;
+}
+.s-after {
+  padding: 0 var(--side) 56px;
+}
+.s-after .a-panel {
+  margin-top: -28px;
+}
+.s-form {
+  display: grid;
+  gap: 18px;
+  margin-top: 16px;
+}
+.s-more {
+  padding-block: 18px 8px;
+  text-align: center;
+}
+.s-number {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 18px;
+}
+.s-number .a-result {
+  margin-inline-start: -0.05em;
+}
+.s-number > div {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  padding-bottom: 14px;
+}
+.s-result-phone {
+  font-size: clamp(84px, 28.5vw, 112px);
+}
+
+/* Battery */
+.s-battery {
+  display: grid;
+  gap: 36px 56px;
+  margin-bottom: 34px;
+}
+.s-battery-result {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  min-width: 0;
+}
+/* Without a number, the reason stands right under the title. */
+.s-battery-result:not(:has(.s-number)) {
+  justify-content: flex-start;
+  gap: var(--space-5);
+}
+@media (min-width: 1160px) {
+  .s-battery {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  }
+}
+
+/* What speaks against a result stands next to it, as easy to see as the number. */
+.s-doubt {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  font-size: var(--text-l);
+  font-weight: 650;
+}
+.s-sure {
+  display: grid;
+  gap: 14px 44px;
+}
+.s-sure section {
+  min-width: 0;
+}
+.s-sure h3 {
+  padding-block: 6px 12px;
+  font-size: var(--text-m);
+  font-weight: 650;
+}
+/* On a wide screen, what is missing stands below the shorter of the two lists. */
+@media (min-width: 720px) {
+  .s-sure {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+  }
+  .s-sure > :nth-child(1) {
+    grid-area: 1 / 1 / span 2;
+  }
+  .s-sure > :nth-child(3) {
+    grid-area: 2 / 2;
+  }
+  .s-sure-left > :nth-child(1) {
+    grid-area: 1 / 1;
+  }
+  .s-sure-left > :nth-child(2) {
+    grid-area: 1 / 2 / span 2;
+  }
+  .s-sure-left > :nth-child(3) {
+    grid-area: 2 / 1;
+  }
+}
+
+/* One result, taken apart: each term as large as the thing it stands for */
+.s-formula {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 26px clamp(18px, 3.4vw, 56px);
+  margin-block: 40px 30px;
+}
+.s-term {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+}
+.s-term > .a-soft {
+  font-size: var(--text-xl);
+}
+.s-term-value {
+  margin-inline-start: -0.04em;
+  font-size: clamp(56px, 7.4vw, 104px);
+  line-height: 1;
+  font-weight: 700;
+  font-stretch: 118%;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+}
+.s-term-value small {
+  margin-inline-start: 0.12em;
+  font-size: 0.4em;
+  letter-spacing: -0.02em;
+}
+.s-term-none {
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: clamp(56px, 7.4vw, 104px);
+  font-weight: 650;
+}
+.s-term-from {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: end;
+  gap: 8px 12px;
+  padding-top: 14px;
+  font-size: var(--text-l);
+  font-weight: 600;
+}
+.s-sign-of {
+  align-self: start;
+  padding-top: 28px;
+  font-size: clamp(40px, 5vw, 72px);
+  line-height: clamp(56px, 7.4vw, 104px);
+  font-weight: 300;
+  color: var(--on-field-2);
+}
+@media (max-width: 720px) {
+  .s-formula {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 20px 12px;
+  }
+  .s-term {
+    grid-column: 2;
+  }
+  .s-sign-of {
+    grid-column: 1;
+    padding-top: 24px;
+  }
+}
+
+/* Work queue */
+.s-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 34px 64px;
+  margin: 44px 0 30px;
+}
+.s-lead > div:first-child {
+  display: grid;
+  flex: 1 1 340px;
+  gap: 14px;
+  max-width: 560px;
+}
+.s-lead .a-code {
+  font-size: var(--text-xl);
+}
+.s-lead .a-lead {
+  font-size: var(--text-l);
+}
+.s-first-steps > li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px 14px;
+  padding-block: 20px;
+}
+.s-first-steps .a-button {
+  grid-column: 2;
+  justify-self: start;
+}
+@media (min-width: 900px) {
+  .s-first-steps > li {
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .s-first-steps .a-button {
+    grid-column: 3;
+    justify-self: end;
+  }
+}
+.s-first-sign {
+  align-self: start;
+  font-size: var(--text-heading);
+  font-stretch: 116%;
+  font-weight: 750;
+  line-height: 1.2;
+  color: var(--ink-3);
+}
+.s-first-done .s-first-sign {
+  color: var(--good);
+}
+.s-first-done .a-soft {
+  color: var(--ink-3);
+}
+.s-todo {
+  gap: 14px 22px;
+  padding-block: 24px;
+}
+.s-todo > div:first-child {
+  display: grid;
+  flex: 0 0 186px;
+  justify-items: start;
+  gap: 9px;
+}
+.s-todo > div:nth-child(2) {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+.s-todo h3 {
+  margin-bottom: 4px;
+  font-size: 19px;
+  line-height: 1.35;
+  font-weight: 650;
+}
+.s-todo-sign {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1.5px solid var(--edge);
+  border-radius: 5px;
+}
+.s-todo-who {
+  margin-top: 6px;
+}
+.s-todo-end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* A quiet way to more, next to the main one. */
+.s-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 5px;
+  color: var(--ink-2);
+}
+.s-icon:hover {
+  background: var(--page);
+  color: var(--ink);
+}
+.s-icon-field {
+  width: 40px;
+  color: var(--on-field);
+}
+.s-lead > .a-actions {
+  gap: 8px;
+}
+.s-icon-field:hover {
+  background: var(--field-raised);
+  color: var(--on-field);
+}
+.s-later li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px;
+  padding-block: 12px;
+}
+.s-later strong {
+  flex: 0 0 56px;
+  font-weight: 650;
+}
+.s-later span {
+  flex: 1;
+  white-space: nowrap;
+}
+
+/* Decision */
+.s-facts {
+  margin-top: 16px;
+}
+.s-facts dd > strong {
+  display: block;
+  margin-block: 2px;
+  font-size: 19px;
+  line-height: 1.35;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.s-facts dd > .a-note {
+  display: block;
+}
+.s-earlier {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 10px;
+}
+.s-earlier li > span {
+  display: flex;
+  align-items: flex-end;
+  height: 76px;
+  background: var(--page);
+}
+.s-earlier li > span > span {
+  width: 100%;
+  border-top: 3px solid var(--mark);
+  background: var(--tone-fill);
+}
+.s-earlier strong {
+  display: block;
+  margin-top: 7px;
+  font-size: var(--text-l);
+  line-height: 1.3;
+}
+.s-earlier small {
+  font-size: var(--text-xs);
+  color: var(--ink-2);
+}
+
+.s-alike {
+  margin-bottom: 14px;
+}
+.s-said {
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+/* What else was possible: a tick opens the line for the reason. */
+.s-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.s-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 6px 14px 6px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  cursor: pointer;
+}
+.s-chip:has(:checked) {
+  border-color: var(--field);
+  background: var(--field);
+  color: var(--on-field);
+}
+.s-chip:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.s-chip input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--mark-on-field);
+}
+.s-fact-photos {
+  margin-top: 10px;
+}
+.s-before-lines {
+  margin-bottom: 14px;
+}
+.s-money {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  align-items: start;
+  gap: 14px;
+}
+
+/* One decision, afterwards */
+.s-why {
+  max-width: 34ch;
+  margin-block: 6px 10px;
+  font-size: clamp(24px, 2.3vw, 32px);
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  overflow-wrap: anywhere;
+}
+.s-why-small {
+  max-width: 48ch;
+  margin-block: 6px 18px;
+  font-size: 21px;
+  letter-spacing: 0;
+}
+.s-why-not {
+  margin-top: 22px;
+}
+.s-why-not .a-line {
+  gap: 4px 20px;
+}
+.s-why-not .a-line dd {
+  flex: 1 1 220px;
+}
+.s-went {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+}
+.s-went p + p {
+  margin-top: 3px;
+}
+.s-view p + p {
+  margin-top: 5px;
+}
+.s-view > p:first-child {
+  font-size: var(--text-l);
+  line-height: 1.45;
+}
+.s-sure.s-sure-short {
+  grid-template: none / minmax(0, 1fr);
+}
+.s-sure.s-sure-short > :nth-child(n) {
+  grid-area: auto;
+}
+.a-caliper + .s-sure {
+  margin-top: 22px;
+}
+.s-why-not > :is(h3, p) {
+  margin-bottom: 12px;
+}
+
+/* Fleet and drone */
+.s-battery-cell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+}
+.s-drone {
+  display: grid;
+  align-items: center;
+  gap: 30px 60px;
+}
+.s-drone > svg {
+  max-width: 600px;
+}
+.s-drone .s-loud {
+  font-size: clamp(52px, 5vw, 72px);
+}
+@media (min-width: 1100px) {
+  .s-drone {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  }
+}
+.s-slot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 172px 118px;
+}
+.s-slot-read {
+  grid-template-columns: minmax(0, 1fr) 96px 200px;
+}
+.s-slot .a-button {
+  justify-self: end;
+}
+@media (max-width: 720px) {
+  .s-slot {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+}
+.s-under {
+  display: block;
+  margin-top: 6px;
+}
+.s-choose-fleet {
+  display: flex;
+  gap: 8px;
+}
+/* A new drone, and the form of its model */
+.s-new-drone {
+  display: grid;
+  align-items: center;
+  gap: 24px 48px;
+}
+.s-new-drone .a-lead {
+  margin: 10px 0 26px;
+}
+@media (min-width: 1100px) {
+  .s-new-drone {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.s-watch-name {
+  overflow: hidden;
+  font-size: var(--text-heading);
+  font-stretch: 121%;
+  font-weight: 700;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+}
+.s-drone-models {
+  padding-top: 24px;
+}
+.s-kind {
+  display: grid;
+  gap: 6px;
+  padding: 16px 20px 18px;
+  border-radius: 5px;
+  background: var(--field);
+  color: var(--on-field);
+}
+.s-kind > svg {
+  height: 190px;
+}
+.s-kind h3 {
+  font-size: var(--text-xl);
+  font-weight: 650;
+}
+.s-kind a {
+  color: inherit;
+}
+/* The lines of a list, as they were understood */
+.s-look {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 10px;
+  font-weight: 650;
+  color: var(--tone);
+}
+.s-rows .a-table {
+  max-height: 560px;
+  margin-top: 12px;
+  overflow: auto;
+}
+.s-cell-wrong {
+  display: block;
+  margin-top: 3px;
+  font-size: var(--text-s);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--weak);
+}
+.s-take-out {
+  margin-top: 10px;
+}
+.s-event {
+  display: flex;
+  gap: 18px;
+}
+.s-part-facts {
+  display: grid;
+  gap: 32px 64px;
+  margin-top: 36px;
+}
+.s-part-facts .a-lead {
+  max-width: 46ch;
+  margin-top: 8px;
+}
+@media (min-width: 1100px) {
+  .s-part-facts {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+.s-event > strong {
+  flex: 0 0 58px;
+  font-weight: 650;
+}
+
+/* Parts */
+.s-rack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 30px 34px;
+  padding: 34px var(--side) 0;
+}
+.s-rack section {
+  min-width: 0;
+}
+.s-rack h2 {
+  padding-bottom: 12px;
+  font-size: var(--text-l);
+  line-height: 1.3;
+  font-weight: 650;
+}
+.s-rack h2 .a-count {
+  margin-inline-end: 4px;
+  font-size: 34px;
+}
+.s-rack h2 .a-soft {
+  font-weight: 400;
+}
+.s-chosen {
+  position: sticky;
+  bottom: calc(var(--bar, 0px) + 12px);
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  margin: 26px var(--side) 0;
+  padding: 18px 26px;
+  border-radius: var(--round-plate);
+  background: var(--field);
+  color: var(--on-field);
+  font-size: var(--text-xl);
+}
+.s-chosen .a-code {
+  font-size: 20px;
+}
+.s-chosen > span:nth-child(3) {
+  flex: 1 1 200px;
+  font-size: var(--text-l);
+  color: var(--on-field-2);
+}
+
+@media (max-width: 720px) {
+  .s-chosen {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 16px;
+    padding: 14px 18px;
+    font-size: var(--text-m);
+  }
+  .s-chosen > :not(.a-button) {
+    grid-column: 1;
+  }
+  .s-chosen > .a-button {
+    grid-area: 1 / 2 / span 3;
+    align-self: center;
+  }
+}
+
+/* Import */
+.s-sign {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.s-file {
+  display: grid;
+  gap: 12px;
+}
+.s-file dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.s-file small {
+  display: block;
+  font-size: inherit;
+  font-weight: 400;
+}
+.s-file-name,
+.s-unknown {
+  overflow-wrap: anywhere;
+}
+.s-clock {
+  display: block;
+}
+/* The row that somebody came for */
+tr[aria-current] {
+  scroll-margin-block: 30vh;
+}
+tr[aria-current] > * {
+  background: var(--page);
+}
+tr[aria-current] > .a-number:first-child {
+  padding-inline-start: 10px;
+  box-shadow: inset 3px 0 0 var(--mark);
+}
+/* Nothing is wrong, but somebody should look */
+.s-odd {
+  color: var(--worn);
+}
+.s-after-lines {
+  margin-top: 14px;
+}
+.s-pages {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+/* A piece of a spreadsheet */
+.s-sheet {
+  margin-top: 16px;
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+}
+.s-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.s-sheet td {
+  padding: 6px 9px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.s-sheet td:last-child {
+  border-right: 0;
+}
+.s-sheet tr:last-child td {
+  border-bottom: 0;
+}
+.s-sheet tbody td:last-child {
+  text-align: right;
+}
+.s-sheet thead td,
+.s-sheet td:first-child {
+  background: var(--page);
+  color: var(--ink-3);
+  font-size: 0.86em;
+  text-align: center;
+}
+.s-sheet tbody tr:first-child td:not(:first-child) {
+  font-weight: 700;
+}
+@media (max-width: 480px) {
+  .s-sheet {
+    font-size: 13px;
+  }
+  .s-sheet td {
+    padding-inline: 5px;
+  }
+}
+/* The names of the columns, each one as it stands in the file */
+.s-columns {
+  margin-top: 16px;
+}
+.s-columns > div {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.s-columns dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+.s-columns dt code {
+  font-size: 0.94em;
+}
+/* What the file leaves open. It comes up between the file and the rest, so it is marked. */
+.s-question {
+  padding-left: 18px;
+  border-left: 4px solid var(--mark);
+}
+.s-unknowns {
+  display: grid;
+}
+.s-unknowns li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 14px;
+  min-height: 44px;
+  border-top: 1px solid var(--line);
+}
+.s-unknowns li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.s-unknowns label {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.s-unknowns input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--field);
+}
+
+/* Battery models: the plates of the own list, and the form that copies a data sheet */
+.s-models {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 34px var(--gap);
+  padding: 30px var(--side) 0;
+}
+.s-model {
+  display: block;
+  border-radius: 5px;
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.16s ease-out;
+}
+.s-model:hover {
+  transform: translateY(-3px);
+}
+.s-model .a-plate-head small {
+  font-size: var(--text-xl);
+  font-weight: 650;
+  color: var(--plate-ink);
+}
+.s-model-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 16px;
+  padding-top: 12px;
+}
+.s-model-line + .s-model-line {
+  padding-top: 4px;
+}
+.s-not-stated {
+  font-weight: 400;
+  color: var(--plate-ink-2);
+}
+.s-aside {
+  max-width: 34ch;
+}
+.s-under-title {
+  margin: -8px 0 16px;
+}
+.s-block {
+  display: block;
+}
+.s-details {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.s-details summary,
+.s-passport summary {
+  cursor: pointer;
+}
+.s-details summary {
+  font-weight: 650;
+}
+.s-details li {
+  padding-block: 5px;
+  color: var(--ink-2);
+}
+.s-details ul {
+  margin-top: 8px;
+}
+.s-three {
+  align-items: start;
+}
+@media (min-width: 720px) {
+  .s-three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.s-docs li {
+  position: relative;
+  display: grid;
+  gap: 12px 14px;
+  padding-block: 18px;
+  padding-inline-start: 40px;
+  border-top: 1px solid var(--line);
+}
+.s-doc-number {
+  position: absolute;
+  inset-block-start: 19px;
+  inset-inline-start: 0;
+  font-size: var(--text-heading);
+  font-weight: 750;
+  font-stretch: 116%;
+  color: var(--ink-3);
+}
+.s-remove {
+  display: grid;
+  place-items: center;
+  align-self: end;
+  width: 44px;
+  height: 50px;
+  border: 0;
+  border-radius: var(--round-control);
+  background: none;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.s-remove:hover {
+  background: var(--page);
+  color: var(--ink);
+}
+@media (min-width: 720px) {
+  .s-docs li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 168px;
+    align-items: start;
+  }
+  .s-docs li:has(.s-remove) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 168px 44px;
+  }
+  .s-docs .s-remove {
+    align-self: start;
+    margin-top: 27px;
+  }
+}
+.s-fact {
+  display: grid;
+  gap: 12px 22px;
+  padding-block: 18px;
+  border-top: 1px solid var(--line);
+}
+.s-fact-value {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+.s-fact-value > :first-child {
+  width: 100%;
+}
+.s-fact-source {
+  display: grid;
+  align-content: start;
+  gap: 12px 14px;
+}
+@media (min-width: 720px) {
+  .s-fact {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 2fr);
+  }
+  .s-fact-inside {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 6px;
+    border-top: 0;
+  }
+  .s-fact-source {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr) 72px;
+  }
+}
+.s-class {
+  max-width: 380px;
+  margin-bottom: 26px;
+}
+.s-passport + .s-passport {
+  margin-top: 28px;
+}
+.s-passport h3 {
+  padding-bottom: 12px;
+}
+.s-passport details {
+  border-top: 1px solid var(--line);
+}
+.s-passport details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.s-passport summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: var(--touch);
+  padding-block: 11px;
+  list-style: none;
+}
+.s-passport summary::-webkit-details-marker {
+  display: none;
+}
+.s-passport summary::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline: 3px 4px;
+  border: solid var(--ink-3);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+[dir="rtl"] .s-passport summary::before {
+  transform: rotate(135deg);
+}
+.s-passport [open] > summary::before {
+  transform: rotate(45deg);
+}
+.s-passport summary > span:first-of-type {
+  flex: 1;
+}
+.s-passport [open] > summary {
+  font-weight: 650;
+}
+.s-parts-form {
+  display: grid;
+  justify-items: start;
+  gap: 14px;
+}
+.s-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 12px 14px;
+  width: 100%;
+}
+.s-row-list {
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--line);
+}
+.s-signs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 26px;
+}
+.s-signs label {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-height: var(--touch);
+  cursor: pointer;
+}
+.s-signs input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--field);
+}
+@media (min-width: 1160px) {
+  .s-watch {
+    position: sticky;
+    top: 24px;
+  }
+}
+.s-watch .a-plate {
+  padding-inline: 20px;
+}
+.s-watch .a-plate-facts > div {
+  padding-inline: 13px 8px;
+}
+.s-watch .a-plate-facts dd {
+  white-space: nowrap;
+}
+.s-watch-lines {
+  margin-block: 16px 18px;
+}
+.s-watch-end {
+  display: grid;
+  gap: 10px;
+}
+.s-watch .a-message {
+  margin-bottom: 18px;
+}
+
+/* Reports */
+.s-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 16px;
+}
+.s-key li {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.s-route {
+  flex: 0 0 150px;
+}
+.s-boxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.s-box {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 3px;
+  color: var(--paper);
+}
+.s-box-small {
+  width: 24px;
+  height: 24px;
+}
+.s-box-good {
+  background: var(--good-fill);
+}
+.s-box-better {
+  background: var(--ink);
+}
+.s-box-worse {
+  background: var(--weak-fill);
+}
+.s-box-open {
+  border: 1.5px dashed var(--edge);
+}
+.s-box-link {
+  display: grid;
+  border-radius: 3px;
+}
+.s-box-link:hover {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.s-counts {
+  gap: 8px 22px;
+}
+.s-counts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.s-slips li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 6px;
+}
+.s-slips strong {
+  font-weight: 650;
+}
+.s-lesson {
+  display: grid;
+  gap: 6px 40px;
+}
+@media (min-width: 860px) {
+  .s-lesson {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  }
+}
+.s-under-table {
+  padding-block: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+/* People */
+.s-person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.s-person > span:last-child {
+  display: grid;
+  min-width: 0;
+}
+.s-person .a-note {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 560px) {
+  .s-person .a-face {
+    display: none;
+  }
+}
+.s-invited {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 0 6px;
+  border-top: 1px solid var(--line);
+}
+.s-invited p {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* One person: the fleets to choose */
+.s-checks {
+  margin-top: 6px;
+}
+.s-checks li + li {
+  border-top: 1px solid var(--line);
+}
+.s-checks label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding-inline: 16px;
+  cursor: pointer;
+}
+.s-checks input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--field);
+}
+.s-checks label > .a-note {
+  margin-inline-start: auto;
+}
+
+/* The organisation */
+.s-rename {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+}
+.s-rename > .a-button {
+  min-height: 50px;
+}
+.s-rename > .a-message {
+  grid-column: 1 / -1;
+}
+.s-own {
+  margin-block: 14px 18px;
+}
+.s-own li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 64px;
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+}
+.s-own li > :first-child {
+  flex: 1 1 170px;
+  min-width: 0;
+}
+.s-own li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.s-own strong {
+  display: block;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.s-own small {
+  display: block;
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+.s-own-wide li {
+  gap: 24px;
+  padding-block: 18px;
+}
+.s-own-wide small {
+  max-width: 52ch;
+  margin-top: 3px;
+}
+.s-now {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  color: var(--good);
+}
+.s-join header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.s-or {
+  margin-top: 34px;
+  padding-top: 26px;
+  border-top: 1px solid var(--line);
+}
+
+/* Sign in */
+.s-sign-in {
+  display: grid;
+  min-height: 100vh;
+  background: var(--paper);
+}
+/* On a phone the button to sign in must be in sight without scrolling. */
+.s-sign-in > div {
+  height: min(38vh, 90vw);
+  padding: 20px 12px 14px;
+  background: var(--field);
+}
+.s-sign-in > div > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.s-sign-in main {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 28px 24px;
+}
+.s-sign-in main > div {
+  max-width: 440px;
+}
+.s-sign-in .a-lead {
+  margin-block: 18px 34px;
+}
+.s-sign-in .a-message {
+  margin-block: -8px 26px;
+}
+.s-found {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 34px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-l);
+}
+@media (min-width: 900px) {
+  .s-sign-in {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+  .s-sign-in > div {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 28px clamp(12px, 2.8vw, 40px);
+  }
+  .s-sign-in main {
+    gap: 40px;
+    padding: 44px clamp(24px, 4.5vw, 64px) 36px;
+  }
+}
+
+/* Phone: scan */
+.s-scan {
+  background: #02161c;
+}
+.s-camera {
+  position: relative;
+  flex: 1;
+  min-height: 420px;
+  overflow: hidden;
+}
+.s-camera > video,
+.s-camera > img,
+.s-camera > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.s-scan-top {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding: 14px;
+}
+.s-scan-top > * {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: #02161cb3;
+  color: var(--on-field);
+}
+.s-aim {
+  position: absolute;
+  inset: 0;
+  width: 264px;
+  height: 264px;
+  margin: auto;
+}
+.s-aim i {
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  border: 0 solid var(--mark-on-field);
+}
+.s-aim i:nth-child(1) {
+  inset: 0 auto auto 0;
+  border-width: 6px 0 0 6px;
+}
+.s-aim i:nth-child(2) {
+  inset: 0 0 auto auto;
+  border-width: 6px 6px 0 0;
+}
+.s-aim i:nth-child(3) {
+  inset: auto auto 0 0;
+  border-width: 0 0 6px 6px;
+}
+.s-aim i:nth-child(4) {
+  inset: auto 0 0 auto;
+  border-width: 0 6px 6px 0;
+}
+.s-aim i {
+  transition: border-color 0.15s;
+}
+.s-aim-found i {
+  border-color: var(--on-field);
+}
+.s-scan .a-phone-sheet {
+  margin-top: -20px;
+}
+.s-scan-ways {
+  display: grid;
+  gap: 10px;
+  margin-top: 20px;
+}
+.s-scan .a-lead {
+  margin-top: 6px;
+}
+.s-scan .a-button {
+  min-height: 56px;
+}
+
+/* Phone: test and swap */
+.s-test {
+  display: grid;
+  gap: 16px;
+}
+.s-source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.s-source p {
+  display: grid;
+}
+.s-source a {
+  padding-block: 12px;
+}
+.s-test-end {
+  margin: auto -20px -20px;
+}
+/* Why there is no result. */
+.s-reasons {
+  margin-block-start: var(--space-4);
+  padding-inline-start: 1.1em;
+  list-style: disc;
+}
+.s-reasons li + li {
+  margin-block-start: var(--space-2);
+}
+.s-says {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 60px;
+  padding: 12px 16px;
+  border-radius: var(--round-control);
+  background: var(--tone-soft);
+  color: var(--tone);
+  font-size: var(--text-l);
+  line-height: 1.35;
+}
+.s-says .a-count {
+  font-size: 30px;
+}
+.s-swap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-block: 14px 8px;
+}
+/* Both batteries stand on the same line, also when only one of them has a word more to say. */
+.s-swap:has(.s-pack) {
+  align-items: flex-start;
+}
+.s-swap:has(.s-pack) > svg {
+  margin-top: 59px;
+}
+.s-swap > div {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.s-swap .a-code {
+  margin-top: 10px;
+  white-space: normal;
+  font-size: var(--text-xl);
+}
+.s-pack {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+.s-pack .a-pack {
+  height: 158px;
+  border-width: 4px;
+  border-radius: 9px;
+}
+.s-pack .a-pack::before {
+  inset: -14px 30% auto;
+  height: 11px;
+  border: 4px solid var(--ink);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: none;
+}
+.s-pack .a-pack {
+  margin-top: 12px;
+}
+.s-pack > strong {
+  position: absolute;
+  color: var(--paper);
+}
+.s-pack > .s-pack-above {
+  color: var(--ink);
+}
+.s-leaving .a-pack {
+  opacity: 0.55;
+}
+.s-leaving .s-pack > strong {
+  color: var(--ink);
+}
+.s-swapped {
+  display: grid;
+  gap: 14px;
+  padding-top: 24px;
+}
+.s-no-signal {
+  padding: 40px 20px 26px;
+  background: var(--mark-on-field);
+  color: var(--on-mark);
+  font-size: var(--text-xl);
+}
+.s-no-signal p {
+  margin-top: 8px;
+}
+
+/* One out of a list, with a finger: a drone, a battery from the shelf, a place */
+.s-pick {
+  display: grid;
+}
+.s-pick a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  padding-block: 8px;
+  border-top: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+.s-pick li:last-child a {
+  border-bottom: 1px solid var(--line);
+}
+.s-pick a > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.s-pick strong {
+  display: block;
+  font-size: var(--text-xl);
+  line-height: 1.35;
+}
+.s-pick small {
+  font-size: var(--text-s);
+  color: var(--ink-2);
+}
+.s-pick-inside {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+.s-search-here {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+}
+.s-search-here > div {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+.s-search-here .a-button {
+  min-height: 54px;
+}
+.s-inside {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2px 12px;
+  padding: 14px 16px;
+  border-radius: var(--round-control);
+  background: var(--paper);
+}
+.s-inside > .a-note {
+  grid-column: 1 / -1;
+}
+.s-inside strong {
+  font-size: var(--text-xl);
+}
+.s-shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.s-whys {
+  display: grid;
+  gap: 8px;
+}
+.s-whys legend {
+  padding-block-end: 10px;
+}
+.a-phone-body h2 + .a-lines,
+.a-phone-body h2 + .s-pick {
+  margin-top: 10px;
+}
+.s-no {
+  margin-top: 4px;
+  color: var(--weak);
+}
+.s-no + .a-actions {
+  gap: 20px;
+}
+.s-no + .a-actions > * {
+  padding-block: 8px;
+}
+
+/* Public passport */
+.s-public {
+  background: var(--paper);
+}
+.s-public .a-phone-body {
+  justify-content: space-between;
+}
+.s-public .a-phone-end {
+  background: var(--paper);
+}
+.s-public .a-lead {
+  margin-top: 10px;
+}
+.s-public-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.s-public-top .a-logo {
+  align-self: center;
+  margin: 0;
+  font-size: 19px;
+}
+.s-public-top a {
+  padding-block: 10px;
+  font-size: var(--text-xl);
+}
+/* One word is not worth fetching a font: the phone has Arabic letters of its own. */
+.s-public[lang="en"] .s-public-top a {
+  font-family: "Segoe UI", Tahoma, sans-serif;
+}
+.s-links a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  text-decoration: none;
+}
+.s-links span {
+  flex: 1;
+}
+
+/* The sticker is printed: millimetres, black on white */
+.s-showcase {
+  display: grid;
+  place-items: center;
+  gap: 40px;
+  padding: 46px 0 14px;
+  background: radial-gradient(closest-side, var(--page-2), transparent);
+}
+.s-showcase p {
+  max-width: 62ch;
+  text-align: center;
+  text-wrap: balance;
+}
+.s-sticker {
+  display: flex;
+  gap: 2.2mm;
+  width: 50mm;
+  height: 30mm;
+  padding: 2.4mm;
+  overflow: hidden;
+  background: #ffffff;
+  color: #000000;
+  text-align: start;
+}
+.s-sticker svg {
+  flex: none;
+}
+.s-sticker > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+.s-sticker > div > div {
+  display: grid;
+}
+.s-sticker strong {
+  margin-bottom: 1mm;
+  font-size: 9.4pt;
+  line-height: 1;
+  font-weight: 800;
+  font-stretch: 125%;
+  letter-spacing: 0.04em;
+}
+/* A long name ends after two lines, because the code below it matters more. */
+.s-sticker span,
+.s-sticker b {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.s-sticker span {
+  font-size: 6pt;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.s-sticker b,
+.s-sticker code {
+  font-family: var(--font-code);
+  line-height: 1.25;
+}
+.s-sticker b {
+  font-size: 8pt;
+}
+.s-sticker code {
+  font-size: 6.4pt;
+}
+@media screen {
+  .s-sticker {
+    zoom: 2.4;
+    border-radius: 1.2mm;
+    box-shadow: 0 1mm 3mm #06343f2e;
+  }
+}
+@media screen and (max-width: 560px) {
+  .s-sticker {
+    zoom: 1.6;
+  }
+}
+.s-print {
+  display: grid;
+  gap: 18px;
+}
+.s-twice {
+  display: flex;
+  gap: 12px;
+  cursor: pointer;
+}
+.s-twice input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--field);
+}
+.s-twice > span {
+  display: grid;
+}
+/* The button stays in sight next to a long list. */
+.s-stay {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+}
+.s-print-here {
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--worn-soft);
+  color: var(--worn);
+}
+/* A small picture of the sheet. Whoever has used some of its labels says here where to begin. */
+.s-places legend {
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+.s-places .a-note {
+  margin-top: 8px;
+}
+.s-a4 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  width: min(100%, 210px);
+  padding: 6px;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+}
+.s-a4 label {
+  position: relative;
+  aspect-ratio: 70 / 37;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.s-a4 label:hover {
+  border-color: var(--ink);
+}
+.s-a4 [data-used="true"] {
+  border-color: var(--field);
+  background: var(--field);
+}
+.s-a4 label:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.s-a4 input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.s-old-labels {
+  display: grid;
+}
+.s-old-labels li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 4px 20px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 560px) {
+  .s-old-labels li {
+    grid-template-columns: 1fr auto;
+  }
+  .s-old-labels code {
+    grid-column: 1 / -1;
+  }
+}
+.s-find {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.s-choose {
+  margin-bottom: 14px;
+}
+.s-choose-one {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+.s-choose-one input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--field);
+}
+.s-public-you {
+  display: grid;
+  gap: 4px;
+  margin-top: 22px;
+  padding: 14px 16px;
+  border-radius: 6px;
+  background: var(--page);
+}
+
+/* What comes out of the printer: only the labels, at their real size. A page that has none prints as it always did. */
+@page label {
+  size: 50mm 30mm;
+  margin: 0;
+}
+@page sheet {
+  size: A4;
+  margin: 0;
+}
+.s-printout {
+  display: none;
+}
+@media print {
+  body:has(> .s-printout) {
+    background: none;
+  }
+  body:has(> .s-printout) > :not(.s-printout) {
+    display: none;
+  }
+  .s-printout {
+    display: block;
+  }
+  .s-printout > .s-sticker {
+    page: label;
+  }
+  .s-printout > * + * {
+    break-before: page;
+  }
+  .s-a4-page {
+    display: grid;
+    grid-template-columns: repeat(3, 70mm);
+    grid-auto-rows: 37mm;
+    page: sheet;
+  }
+  .s-a4-page > div {
+    display: grid;
+    place-items: center;
+  }
+}
+
+/* Numbers of a battery, adding one, and sharing it */
+.s-first {
+  margin-top: 0;
+}
+.s-two {
+  align-items: start;
+}
+@media (min-width: 720px) {
+  .s-two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.s-number-row {
+  display: grid;
+  gap: 16px 18px;
+  align-items: start;
+}
+@media (min-width: 720px) {
+  .s-number-row {
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  }
+}
+.s-found-number:empty {
+  display: none;
+}
+.s-found-number {
+  display: grid;
+  gap: 10px;
+}
+.s-free {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 650;
+  color: var(--good);
+}
+.s-hint {
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border-inline-start: 4px solid var(--worn);
+  background: var(--worn-soft);
+}
+.s-clash {
+  display: grid;
+  gap: 16px;
+  padding: 18px 20px;
+  border: 2px solid var(--weak);
+  border-radius: var(--round-control);
+}
+.s-other {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+}
+.s-other > p:first-child {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.s-finds li + li {
+  border-top: 1px solid var(--line);
+}
+.s-finds a {
+  display: block;
+  padding: 12px 4px;
+  color: inherit;
+  text-decoration: none;
+}
+.s-finds a:hover .a-code {
+  text-decoration: underline;
+}
+.s-watch .a-plate + .s-watch-end,
+.s-watch .a-plate + .a-message {
+  margin-top: 18px;
+}
+.s-long {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.s-added {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 28px 36px;
+  padding: 18px 8px;
+}
+.s-added .a-lead {
+  margin: 8px 0 22px;
+}
+.s-numbers > li {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding-block: 20px;
+  border-top: 1px solid var(--line);
+}
+.s-numbers > li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.s-number-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.s-number-value .a-code {
+  font-size: var(--text-xl);
+}
+.s-add-number {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.s-inside {
+  width: 100%;
+  padding: 20px;
+  border: 1px solid var(--edge);
+  border-radius: var(--round-control);
+}
+.s-inside > .s-form {
+  margin-top: 0;
+}
+.s-anchor {
+  display: block;
+  scroll-margin-top: 90px;
+}
+.s-with-button {
+  display: grid;
+  gap: 12px;
+  align-items: start;
+}
+@media (min-width: 560px) {
+  .s-with-button {
+    grid-template-columns: minmax(0, 340px) auto;
+    justify-content: start;
+  }
+  .s-with-button .a-button {
+    margin-top: 27px;
+  }
+}
+.s-shared li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 14px;
+  border-top: 1px solid var(--line);
+}
+.s-shared .a-button {
+  flex-shrink: 0;
+}
+.s-shared li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.s-only-narrow {
+  display: none;
+}
+/* The same width at which a-extra steps back. */
+@container (max-width: 560px) {
+  .s-only-narrow {
+    display: block;
+  }
+}
+.s-partner-code {
+  padding: 16px 0 14px;
+  font: 700 var(--text-subtitle) / 1.1 var(--font-code);
+  letter-spacing: 0.04em;
+}
+.s-after-text {
+  padding-top: 18px;
+}
+
+/* A test that was put right, with the wrong one below it. */
+.a-table .s-has-was > * {
+  padding-block-end: 6px;
+  border-bottom: 0;
+}
+.a-table .s-was > * {
+  padding-block: 0 13px;
+  color: var(--ink-2);
+  font-size: var(--text-s);
+  line-height: 1.4;
+}
+.a-table .s-was:has(+ .s-was) > * {
+  padding-block-end: 4px;
+  border-bottom: 0;
+}
+.s-was .s-note {
+  color: var(--ink);
+  white-space: pre-line;
+}
+.s-row-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 14px;
+}
+/* Documents of a battery model */
+.s-documents {
+  margin-block-end: var(--space-4);
+}
+.s-documents li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1.2fr) minmax(0, 1fr) var(--touch);
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding-block: 12px;
+  border-top: 1px solid var(--line);
+}
+.s-documents li > .a-icon {
+  color: var(--ink-2);
+}
+@media (max-width: 640px) {
+  .s-documents li {
+    grid-template-columns: 24px minmax(0, 1fr) var(--touch);
+  }
+  .s-documents li > p {
+    grid-area: 2 / 2;
+  }
+}

@@ -1,0 +1,12 @@
+# One line ending everywhere, so Windows, macOS and Linux see the same files.
+* text=auto eol=lf
+*.cmd text eol=crlf
+
+# Recorded data keeps its exact bytes.
+*.csv -text
+
+*.png binary
+*.webp binary
+*.gif binary
+*.jpg binary
+*.pdf binary

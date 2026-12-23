@@ -1,0 +1,91 @@
+{
+  "realm": "aeris",
+  "displayName": "AERIS",
+  "enabled": true,
+  "loginTheme": "aeris",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["en", "ar"],
+  "defaultLocale": "en",
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "rememberMe": false,
+  "passwordPolicy": "length(12) and notUsername(undefined) and notEmail(undefined) and maxLength(128) and passwordBlacklist(known.txt) and maxAuthAge(0)",
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyInitialCounter": 0,
+  "otpPolicyPeriod": 30,
+  "otpPolicyDigits": 6,
+  "otpPolicyLookAheadWindow": 1,
+  "otpPolicyCodeReusable": false,
+  "requiredActions": [
+    { "alias": "UPDATE_PASSWORD", "name": "Password", "providerId": "UPDATE_PASSWORD", "enabled": true, "priority": 10, "config": { "max_auth_age": "0" } },
+    { "alias": "CONFIGURE_TOTP", "name": "Second step", "providerId": "CONFIGURE_TOTP", "enabled": true, "priority": 20, "config": { "max_auth_age": "120" } },
+    { "alias": "UPDATE_PROFILE", "name": "Name and e-mail", "providerId": "UPDATE_PROFILE", "enabled": true, "priority": 30, "config": { "max_auth_age": "0" } }
+  ],
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 10,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "maxDeltaTimeSeconds": 43200,
+  "defaultSignatureAlgorithm": "ES256",
+  "components": {
+    "org.keycloak.keys.KeyProvider": [
+      { "name": "signatures", "providerId": "ecdsa-generated", "config": { "priority": ["100"], "ecdsaEllipticCurveKey": ["P-256"] } },
+      { "name": "own-messages", "providerId": "hmac-generated", "config": { "priority": ["100"], "algorithm": ["HS512"] } },
+      { "name": "own-cookies", "providerId": "aes-generated", "config": { "priority": ["100"] } }
+    ]
+  },
+  "browserSecurityHeaders": {
+    "contentSecurityPolicy": "default-src 'none'; script-src 'self' 'unsafe-hashes' 'sha256-plgzAEh+9InVxGxY6icWXHo0pdZmPMtTiFkhEmspCF0=' 'sha256-0uPkleEZJLOD6QEsFwhmVwbbuJee7MXOA2GkwWalSD4='; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; frame-ancestors 'none'",
+    "xFrameOptions": "DENY",
+    "xContentTypeOptions": "nosniff",
+    "referrerPolicy": "no-referrer",
+    "strictTransportSecurity": "max-age=31536000; includeSubDomains"
+  },
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 4500,
+  "ssoSessionMaxLifespan": 45000,
+  "accessCodeLifespan": 60,
+  "accessCodeLifespanLogin": 1800,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "eventsEnabled": true,
+  "eventsExpiration": 2592000,
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": false,
+  "clients": [
+    {
+      "clientId": "aeris-website",
+      "name": "AERIS",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": false,
+      "defaultClientScopes": ["basic", "profile", "email"],
+      "optionalClientScopes": [],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "backchannel.logout.url": "http://website:3206/auth/signed-out",
+        "backchannel.logout.session.required": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "for the backend",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": { "included.custom.audience": "aeris-api", "access.token.claim": "true", "id.token.claim": "false" }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,578 @@
+[
+ {
+  "says": "It keeps its place, and the battery gets emptier",
+  "leg": {
+   "number": 2,
+   "doing": "HOLDING",
+   "why": null,
+   "since": "2026-12-24T08:00:00.000Z",
+   "until": null,
+   "place": {
+    "east": 3.0,
+    "north": -4.0,
+    "height": 2.0,
+    "heading": 10.0
+   },
+   "motion": {
+    "forward": 0.0,
+    "sideways": 0.0,
+    "up": 0.0,
+    "turn": 0.0
+   },
+   "charge": 80.0,
+   "drain": 0.12
+  },
+  "moments": [
+   {
+    "at": "2026-12-24T08:00:00.000Z",
+    "place": {
+     "east": 3.0,
+     "north": -4.0,
+     "height": 2.0,
+     "heading": 10.0
+    },
+    "charge": 80.0
+   },
+   {
+    "at": "2026-12-24T08:00:01.000Z",
+    "place": {
+     "east": 3.0,
+     "north": -4.0,
+     "height": 2.0,
+     "heading": 10.0
+    },
+    "charge": 79.88
+   },
+   {
+    "at": "2026-12-24T08:04:10.000Z",
+    "place": {
+     "east": 3.0,
+     "north": -4.0,
+     "height": 2.0,
+     "heading": 10.0
+    },
+    "charge": 50.0
+   }
+  ]
+ },
+ {
+  "says": "Straight ahead to the north-east",
+  "leg": {
+   "number": 2,
+   "doing": "STEERED",
+   "why": null,
+   "since": "2026-12-24T08:00:00.000Z",
+   "until": "2026-12-24T08:00:03.000Z",
+   "place": {
+    "east": 0.0,
+    "north": 0.0,
+    "height": 2.0,
+    "heading": 45.0
+   },
+   "motion": {
+    "forward": 5.0,
+    "sideways": 0.0,
+    "up": 0.0,
+    "turn": 0.0
+   },
+   "charge": 80.0,
+   "drain": 0.1
+  },
+  "moments": [
+   {
+    "at": "2026-12-24T08:00:00.000Z",
+    "place": {
+     "east": 0.0,
+     "north": 0.0,
+     "height": 2.0,
+     "heading": 45.0
+    },
+    "charge": 80.0
+   },
+   {
+    "at": "2026-12-24T08:00:00.500Z",
+    "place": {
+     "east": 1.767767,
+     "north": 1.767767,
+     "height": 2.0,
+     "heading": 45.0
+    },
+    "charge": 79.95
+   },
+   {
+    "at": "2026-12-24T08:00:01.234Z",
+    "place": {
+     "east": 4.362849,
+     "north": 4.362849,
+     "height": 2.0,
+     "heading": 45.0
+    },
+    "charge": 79.8766
+   },
+   {
+    "at": "2026-12-24T08:00:03.000Z",
+    "place": {
+     "east": 10.606602,
+     "north": 10.606602,
+     "height": 2.0,
+     "heading": 45.0
+    },
+    "charge": 79.7
+   }
+  ]
+ },
+ {
+  "says": "A curve to the right",
+  "leg": {
+   "number": 2,
+   "doing": "STEERED",
+   "why": null,
+   "since": "2026-12-24T08:00:00.000Z",
+   "until": "2026-12-24T08:00:03.000Z",
+   "place": {
+    "east": 0.0,
+    "north": 0.0,
+    "height": 2.0,
+    "heading": 0.0
+   },
+   "motion": {
+    "forward": 5.0,
+    "sideways": 0.0,
+    "up": 0.0,
+    "turn": 60.0
+   },
+   "charge": 80.0,
+   "drain": 0.1
+  },
+  "moments": [
+   {
+    "at": "2026-12-24T08:00:00.250Z",
+    "place": {
+     "east": 0.162692,
+     "north": 1.23577,
+     "height": 2.0,
+     "heading": 15.0
+    },
+    "charge": 79.975
+   },
+   {
+    "at": "2026-12-24T08:00:01.000Z",
+    "place": {
+     "east": 2.387324,
+     "north": 4.134967,
+     "height": 2.0,
+     "heading": 60.0
+    },
+    "charge": 79.9
+   },
+   {
+    "at": "2026-12-24T08:00:02.500Z",
+    "place": {
+     "east": 8.909615,
+     "north": 2.387324,
+     "height": 2.0,
+     "heading": 150.0
+    },
+    "charge": 79.75
+   },
+   {
+    "at": "2026-12-24T08:00:03.000Z",
+    "place": {
+     "east": 9.549297,
+     "north": -0.0,
+     "height": 2.0,
+     "heading": 180.0
+    },
+    "charge": 79.7
+   }
+  ]
+ },
+ {
+  "says": "Everything at once: ahead, to the right, up, and turning to the left",
+  "leg": {
+   "number": 2,
+   "doing": "STEERED",
+   "why": null,
+   "since": "2026-12-24T08:00:00.000Z",
+   "until": "2026-12-24T08:00:03.000Z",
+   "place": {
+    "east": -6.0,
+    "north": 7.0,
+    "height": 3.0,
+    "heading": 200.0
+   },
+   "motion": {
+    "forward": 3.5355,
+    "sideways": 3.5355,
+    "up": 1.5,
+    "turn": -60.0
+   },
+   "charge": 80.0,
+   "drain": 0.1
+  },
+  "moments": [
+   {
+    "at": "2026-12-24T08:00:00.100Z",
+    "place": {
+     "east": -6.441268,
+     "north": 6.765374,
+     "height": 3.15,
+     "heading": 194.0
+    },
+    "charge": 79.99
+   },
+   {
+    "at": "2026-12-24T08:00:01.700Z",
+    "place": {
+     "east": -7.795333,
+     "north": -0.200687,
+     "height": 5.55,
+     "heading": 98.0
+    },
+    "charge": 79.83
+   },
+   {
+    "at": "2026-12-24T08:00:03.000Z",
+    "place": {
+     "east": -1.964332,
+     "north": -1.654519,
+     "height": 7.5,
+     "heading": 20.0
+    },
+    "charge": 79.7
+   }
+  ]
+ },
+ {
+  "says": "Backwards past north, so the heading begins at 360 again",
+  "leg": {
+   "number": 2,
+   "doing": "STEERED",
+   "why": null,
+   "since": "2026-12-24T08:00:00.000Z",
+   "until": "2026-12-24T08:00:03.000Z",
+   "place": {
+    "east": 2.0,
+    "north": 2.0,
+    "height": 2.0,
+    "heading": 10.0
+   },
+   "motion": {
+    "forward": -5.0,
+    "sideways": 0.0,
+    "up": 0.0,
+    "turn": -45.0
+   },
+   "charge": 80.0,
+   "drain": 0.1
+  },
+  "moments": [
+   {
+    "at": "2026-12-24T08:00:00.500Z",
+    "place": {
+     "east": 2.054187,
+     "north": -0.483376,
+     "height": 2.0,
+     "heading": 347.5
+    },
+    "charge": 79.95
+   },
+   {
+    "at": "2026-12-24T08:00:03.000Z",
+    "place": {
+     "east": 11.920982,
+     "north": -4.320363,
+     "height": 2.0,
+     "heading": 235.0
+    },
+    "charge": 79.7
+   }
+  ]
+ },
+ {
+  "says": "At the edge of the field it slides along",
+  "leg": {
+   "number": 2,
+   "doing": "STEERED",
+   "why": null,
+   "since": "2026-12-24T08:00:00.000Z",
+   "until": "2026-12-24T08:00:03.000Z",
+   "place": {
+    "east": 24.0,
+    "north": 0.0,
+    "height": 2.0,
+    "heading": 60.0
+   },
+   "motion": {
+    "forward": 5.0,
+    "sideways": 0.0,
+    "up": 0.0,
+    "turn": 0.0
+   },
+   "charge": 80.0,
+   "drain": 0.1
+  },
+  "moments": [
+   {
+    "at": "2026-12-24T08:00:00.100Z",
+    "place": {
+     "east": 24.433013,
+     "north": 0.25,
+     "height": 2.0,
+     "heading": 60.0
+    },
+    "charge": 79.99
+   },
+   {
+    "at": "2026-12-24T08:00:01.000Z",
+    "place": {
+     "east": 25,
+     "north": 2.5,
+     "height": 2.0,
+     "heading": 60.0
+    },
+    "charge": 79.9
+   },
+   {
+    "at": "2026-12-24T08:00:03.000Z",
+    "place": {
+     "east": 25,
+     "north": 7.5,
+     "height": 2.0,
+     "heading": 60.0
+    },
+    "charge": 79.7
+   }
+  ]
+ },
+ {
+  "says": "No higher than 12 metres",
+  "leg": {
+   "number": 2,
+   "doing": "STEERED",
+   "why": null,
+   "since": "2026-12-24T08:00:00.000Z",
+   "until": "2026-12-24T08:00:03.000Z",
+   "place": {
+    "east": 0.0,
+    "north": 0.0,
+    "height": 11.0,
+    "heading": 0.0
+   },
+   "motion": {
+    "forward": 0.0,
+    "sideways": 0.0,
+    "up": 1.5,
+    "turn": 0.0
+   },
+   "charge": 80.0,
+   "drain": 0.1
+  },
+  "moments": [
+   {
+    "at": "2026-12-24T08:00:00.500Z",
+    "place": {
+     "east": 0.0,
+     "north": 0.0,
+     "height": 11.75,
+     "heading": 0.0
+    },
+    "charge": 79.95
+   },
+   {
+    "at": "2026-12-24T08:00:01.000Z",
+    "place": {
+     "east": 0.0,
+     "north": 0.0,
+     "height": 12,
+     "heading": 0.0
+    },
+    "charge": 79.9
+   },
+   {
+    "at": "2026-12-24T08:00:03.000Z",
+    "place": {
+     "east": 0.0,
+     "north": 0.0,
+     "height": 12,
+     "heading": 0.0
+    },
+    "charge": 79.7
+   }
+  ]
+ },
+ {
+  "says": "It rises from the pad",
+  "leg": {
+   "number": 1,
+   "doing": "RISING",
+   "why": null,
+   "since": "2026-12-24T08:00:00.000Z",
+   "until": "2026-12-24T08:00:01.333Z",
+   "place": {
+    "east": 0.0,
+    "north": 0.0,
+    "height": 0.0,
+    "heading": 0.0
+   },
+   "motion": {
+    "forward": 0.0,
+    "sideways": 0.0,
+    "up": 1.5,
+    "turn": 0.0
+   },
+   "charge": 100.0,
+   "drain": 0.1
+  },
+  "moments": [
+   {
+    "at": "2026-12-24T08:00:00.600Z",
+    "place": {
+     "east": 0.0,
+     "north": 0.0,
+     "height": 0.9,
+     "heading": 0.0
+    },
+    "charge": 99.94
+   },
+   {
+    "at": "2026-12-24T08:00:01.333Z",
+    "place": {
+     "east": 0.0,
+     "north": 0.0,
+     "height": 1.9995,
+     "heading": 0.0
+    },
+    "charge": 99.8667
+   }
+  ]
+ },
+ {
+  "says": "It lands, and does not go below the ground",
+  "leg": {
+   "number": 2,
+   "doing": "LANDING",
+   "why": null,
+   "since": "2026-12-24T08:00:00.000Z",
+   "until": "2026-12-24T08:00:02.000Z",
+   "place": {
+    "east": 5.0,
+    "north": 5.0,
+    "height": 2.0,
+    "heading": 90.0
+   },
+   "motion": {
+    "forward": 0.0,
+    "sideways": 0.0,
+    "up": -1.0,
+    "turn": 0.0
+   },
+   "charge": 80.0,
+   "drain": 0.1
+  },
+  "moments": [
+   {
+    "at": "2026-12-24T08:00:01.000Z",
+    "place": {
+     "east": 5.0,
+     "north": 5.0,
+     "height": 1.0,
+     "heading": 90.0
+    },
+    "charge": 79.9
+   },
+   {
+    "at": "2026-12-24T08:00:02.000Z",
+    "place": {
+     "east": 5.0,
+     "north": 5.0,
+     "height": 0,
+     "heading": 90.0
+    },
+    "charge": 79.8
+   }
+  ]
+ },
+ {
+  "says": "After its end, a leg stays where it ended",
+  "leg": {
+   "number": 2,
+   "doing": "STEERED",
+   "why": null,
+   "since": "2026-12-24T08:00:00.000Z",
+   "until": "2026-12-24T08:00:03.000Z",
+   "place": {
+    "east": 0.0,
+    "north": 0.0,
+    "height": 2.0,
+    "heading": 0.0
+   },
+   "motion": {
+    "forward": 0.0,
+    "sideways": -5.0,
+    "up": 0.0,
+    "turn": 30.0
+   },
+   "charge": 80.0,
+   "drain": 0.1
+  },
+  "moments": [
+   {
+    "at": "2026-12-24T08:00:03.000Z",
+    "place": {
+     "east": -9.549297,
+     "north": 9.549297,
+     "height": 2.0,
+     "heading": 90.0
+    },
+    "charge": 79.7
+   },
+   {
+    "at": "2026-12-24T08:00:10.000Z",
+    "place": {
+     "east": -9.549297,
+     "north": 9.549297,
+     "height": 2.0,
+     "heading": 90.0
+    },
+    "charge": 79.7
+   }
+  ]
+ },
+ {
+  "says": "Before its beginning, it stands where it begins",
+  "leg": {
+   "number": 2,
+   "doing": "HOLDING",
+   "why": null,
+   "since": "2026-12-24T08:00:00.000Z",
+   "until": null,
+   "place": {
+    "east": 1.0,
+    "north": 1.0,
+    "height": 1.0,
+    "heading": 1.0
+   },
+   "motion": {
+    "forward": 0.0,
+    "sideways": 0.0,
+    "up": 0.0,
+    "turn": 0.0
+   },
+   "charge": 80.0,
+   "drain": 0.1
+  },
+  "moments": [
+   {
+    "at": "2026-12-24T07:59:55.000Z",
+    "place": {
+     "east": 1.0,
+     "north": 1.0,
+     "height": 1.0,
+     "heading": 1.0
+    },
+    "charge": 80.0
+   }
+  ]
+ }
+]

@@ -1,0 +1,7 @@
+# Generated or recorded files
+**/node_modules/
+**/.next/
+**/target/
+**/package-lock.json
+**/next-env.d.ts
+**/tests/fixtures/

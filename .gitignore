@@ -1,0 +1,21 @@
+# Build outputs and dependencies
+backend/target/
+website/node_modules/
+website/.next/
+website/tsconfig.tsbuildinfo
+website/test-results/
+website/playwright-report/
+__pycache__/
+*.pyc
+
+# Secrets and local configuration (never commit)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# What AERIS keeps on this computer: data, backups, logs, downloads, reports
+.aeris/

@@ -1,0 +1,225 @@
+/*
+ * The sign-in pages. Colours, letters and most parts come from the website: tokens.css, ui.css and screens.css
+ * are copied from website when the image is built. Only what Keycloak's forms need stands here.
+ */
+@font-face {
+  font-family: Archivo;
+  src: url("../fonts/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("../fonts/plex-arabic-400.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Sans Arabic";
+  src: url("../fonts/plex-arabic-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --font-archivo: Archivo;
+  --font-plex-arabic: "IBM Plex Sans Arabic";
+}
+.k-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+.k-top .a-logo {
+  margin: 0;
+}
+.s-sign-in main > header.k-top + div {
+  width: 100%;
+  max-width: 440px;
+}
+.k-title {
+  font-size: clamp(30px, 2.8vw, 40px);
+}
+.k-who {
+  overflow-wrap: anywhere;
+}
+#kc-form form,
+#kc-content form,
+form[id^="kc-"] {
+  margin-top: 30px;
+}
+.k-row {
+  margin-bottom: 20px;
+}
+.k-row:not(:has(input, button, label, a, span)) {
+  display: none;
+}
+.k-label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: var(--text-m);
+  line-height: 1.35;
+  font-weight: 600;
+}
+/* Every field is needed, so a star on each one says nothing. */
+.required {
+  display: none;
+}
+#kc-form-options a {
+  display: inline-block;
+  margin-bottom: 18px;
+}
+.k-input {
+  display: block;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid var(--edge);
+  border-radius: var(--round-control);
+  background: var(--paper);
+  font-size: var(--text-l);
+}
+.k-input[aria-invalid="true"] {
+  border: 2px solid var(--weak);
+}
+.k-password {
+  position: relative;
+}
+.k-password .k-input {
+  padding-inline-end: 54px;
+}
+.k-eye {
+  position: absolute;
+  inset-block: 3px;
+  inset-inline-end: 3px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+.k-eye i {
+  width: 24px;
+  height: 24px;
+  background: var(--ink-2);
+  mask: var(--eye) center / contain no-repeat;
+}
+.k-eye-open {
+  --eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z'/%3E%3Ccircle cx='12' cy='12' r='2.8'/%3E%3C/svg%3E");
+}
+.k-eye-shut {
+  --eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12zM4 20 20 4'/%3E%3C/svg%3E");
+}
+.k-error {
+  display: block;
+  margin-top: 6px;
+  color: var(--weak);
+  font-size: var(--text-s);
+  line-height: 1.45;
+  font-weight: 600;
+}
+.k-message {
+  margin-top: 22px;
+  padding: 14px 16px;
+  border-radius: var(--round-control);
+  background: var(--none-soft);
+  font-size: var(--text-m);
+  line-height: 1.45;
+}
+.k-error.k-message,
+.k-message.k-error {
+  background: var(--weak-soft);
+}
+.k-message.k-success {
+  background: var(--good-soft);
+}
+.k-message.k-warning {
+  background: var(--worn-soft);
+}
+.k-more {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-l);
+}
+input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  margin-inline-end: 10px;
+  accent-color: var(--ink);
+  vertical-align: -4px;
+}
+input.a-button {
+  appearance: none;
+}
+#kc-form-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.checkbox {
+  margin-bottom: 24px;
+}
+.k-steps {
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.k-steps li {
+  position: relative;
+  padding-inline-start: 46px;
+  padding-bottom: 22px;
+  line-height: 1.5;
+}
+.k-steps li::before {
+  counter-increment: step;
+  content: counter(step);
+  position: absolute;
+  inset-inline-start: 0;
+  top: -3px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--field);
+  color: var(--on-field);
+  font-size: var(--text-s);
+  font-weight: 700;
+}
+/* The picture stays black on white in the dark too, or no phone can read it. */
+.k-code {
+  display: block;
+  margin-block: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--round-control);
+  background: #fff;
+}
+.k-secret {
+  margin-block: 12px;
+  padding: 12px 14px;
+  border-radius: var(--round-control);
+  background: var(--page);
+  font-family: var(--font-code);
+  font-size: var(--text-l);
+  overflow-wrap: anywhere;
+}
+.k-number {
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+}
+#kc-totp-settings-form {
+  margin-top: 4px;
+}
+/* On a phone the whole form comes first. */
+@media (max-width: 899px) {
+  .s-sign-in > div {
+    height: 24vh;
+  }
+}
