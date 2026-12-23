@@ -11,6 +11,18 @@ const place = (page: Page) =>
         .join(" "),
     );
 
+/** How far from the drone its way ends on the plan, in metres. */
+const apart = (page: Page) =>
+  page.locator(".t-flight").evaluate((flight) => {
+    const [, x, y] = flight
+      .querySelector(".t-now")!
+      .getAttribute("d")!
+      .match(/(-?[\d.]+) (-?[\d.]+)$/)!;
+    const { style } = flight as HTMLElement;
+    const [east, south] = ["--east", "--south"].map((name) => Number(style.getPropertyValue(name)));
+    return Math.hypot(Number(x) - east, Number(y) - south);
+  });
+
 test("Sami flies a simulated drone, and Noor sees the same and can stop it, even without 3D", async ({
   as,
   complaints,
@@ -42,6 +54,7 @@ test("Sami flies a simulated drone, and Noor sees the same and can stop it, even
 
   await sami.keyboard.down("ArrowUp");
   await expect(noor.getByRole("status")).toContainText("Sami Haddad steers it");
+  expect(await apart(noor), "the way goes to the drone, and not to where it will be").toBeLessThan(0.1);
   await sami.waitForTimeout(1500);
   await sami.keyboard.up("ArrowUp");
   // On a slow computer, AERIS has not heard from the pilot for three seconds before, and says that nobody steers any more.
@@ -74,4 +87,46 @@ test("a drone in space shows what is in it, and its parts can be lifted out", as
   await expect(about).toContainText(/BAT-\d+/);
   await about.getByRole("link", { name: "Open" }).click();
   await expect(noor.getByRole("heading", { level: 1 })).toContainText("BAT-");
+});
+
+/** Which of these buttons somebody would have to scroll for. */
+const outside = (page: Page) =>
+  page.locator(".t-flight button").evaluateAll((buttons) =>
+    buttons
+      .filter((button) => {
+        const { left, top, right, bottom } = button.getBoundingClientRect();
+        return left < 0 || top < 0 || right > innerWidth || bottom > innerHeight;
+      })
+      .map((button) => button.textContent || button.getAttribute("aria-label")),
+  );
+
+test("whoever flies never scrolls for a button, on a small laptop, a tablet and a phone", async ({ as }) => {
+  test.setTimeout(180_000);
+  const sami = await as("sami");
+  await sami.goto(`${await openDrone(sami, "AX-06")}/flight`);
+  const windows = [
+    { width: 1366, height: 657 },
+    { width: 1024, height: 768 },
+    { width: 390, height: 664 },
+  ];
+  const look = async () => {
+    for (const size of windows) {
+      await sami.setViewportSize(size);
+      await expect(async () =>
+        expect(await outside(sami), `${size.width} x ${size.height}`).toEqual([]),
+      ).toPass({
+        timeout: 5_000,
+      });
+    }
+  };
+  const [land, takeOff] = ["Land", /Take off/].map((name) => sami.getByRole("button", { name }));
+  await expect(land.or(takeOff)).toBeVisible();
+  if (await land.isVisible()) await land.click();
+  await expect(takeOff).toBeVisible({ timeout: 40_000 });
+  await look();
+  await takeOff.click();
+  await expect(sami.getByRole("button", { name: "Stop" })).toBeVisible();
+  await expect(sami.getByRole("button", { name: "Turn left" })).toBeVisible();
+  await look();
+  await land.click();
 });

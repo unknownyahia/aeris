@@ -4,6 +4,45 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 68. The marks of the scale were smeared
+2026-12-24. Found by using it. Behind it: believed and not looked. Areas: website.
+
+**What happened.** Under the bar of a battery stands a scale with a fine mark for each ampere-hour. For some batteries the marks were sharp, and for others twenty pixels wide and pale. It showed in the film of AERIS, where two batteries follow each other.
+
+**Why.** The scale was drawn 41 units wide and then stretched to the width of the page. A browser smooths the edges of a line before it stretches it, whenever the line does not begin exactly on a pixel. Where it began depended on how many lines of text stood above.
+
+**What we changed.** The marks are drawn where they belong, in per cent of the width, and nothing is stretched any more.
+
+**What stops it.** [`no drawing is stretched, because a browser smears its thin lines`](../../website/tests/ui.test.mjs)
+
+**What we learned.** "It looks right" is only true for the page that somebody has looked at.
+
+## 67. The line on the plan ran ahead of the drone
+2026-12-24. Found by using it. Behind it: unclear words. Areas: website.
+
+**What happened.** The small plan of a flight shows the way of the drone as a line. When somebody steered towards the edge of the field, the line was at the edge already, seconds before the drone. It showed in the film of AERIS, picture by picture.
+
+**Why.** A leg says until when it goes on by itself. For a leg that is over, this is the moment when it ended. For the last one, it lies in the future. The plan read the same word for both. The drone in space draws its last leg anew for each picture and was right, and nobody had held the two against each other.
+
+**What we changed.** The plan draws the legs that are over, and the last one up to where the drone is now.
+
+**What stops it.** While somebody steers, a browser compares the end of the line with the drone: [`the way goes to the drone, and not to where it will be`](../../website/browser/flight.spec.ts).
+
+**What we learned.** Two pictures of the same thing have to be held against each other while it moves.
+
+## 66. On a laptop, "Stop" lay below the window
+2026-12-24. Found by using it. Behind it: only the good case. Areas: website. The same as 40.
+
+**What happened.** On the page of a flight, "Take off", "Stop" and "Land" lay about 800 pixels below the top. The window of many laptops ends at 657, below the bars of the browser. Whoever steered a drone had to scroll before stopping it. On a small phone, half of "Stop" lay behind the bar with the places. It showed when we made a film of AERIS in a window of an ordinary size.
+
+**Why.** The page was drawn in high windows, and its smallest height was a number that looked good there. Mistake 40 had taught us to look through the window of a person, and the check for it knew only what sticks to the bottom. That a page has to fit as a whole was a new question, because every other page may be longer than its window.
+
+**What we changed.** The instruments stand beside each other, the choice before the take-off is a low bar, and on a phone the orders lie between the two sticks, where the bar was. The camera keeps the drone in the part that the words leave free.
+
+**What stops it.** [`whoever flies never scrolls for a button, on a small laptop, a tablet and a phone`](../../website/browser/flight.spec.ts) tries three windows, on the pad and in the air. And the browser now looks at every page through windows as low as people have them ([`looks`](../../website/playwright.config.ts)).
+
+**What we learned.** Where somebody has to act at once, draw for the smallest window first.
+
 ## 65. A strange word in an address was "our mistake"
 2026-12-24. Found by a check. Behind it: only the good case. Areas: website.
 

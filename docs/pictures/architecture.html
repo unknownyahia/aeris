@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>How AERIS is built</title>
+<!-- The source of architecture-light.png and architecture-dark.png (draw.mjs). Colours, letters and icons are those of the website. -->
+<link rel="stylesheet" href="../../website/src/ui/tokens.css">
+<style>
+  @font-face { font-family: Archivo; src: url(../../website/src/ui/fonts/archivo.woff2); font-weight: 300 800; font-stretch: 100% 125%; }
+  @font-face { font-family: B612; src: url(../../website/src/ui/fonts/b612-mono-400.woff2); font-weight: 400; }
+  @font-face { font-family: B612; src: url(../../website/src/ui/fonts/b612-mono-700.woff2); font-weight: 700; }
+  :root { --font-archivo: Archivo; --font-archivo-more: Archivo; --font-b612: B612; }
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1760px; height: 1472px; position: relative; background: var(--page); color: var(--ink); font: 400 15px/1.38 var(--font); overflow: hidden; }
+  svg.lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; }
+  .box { position: absolute; z-index: 2; }
+  .paper { background: var(--paper); border: 1.5px solid var(--line); border-radius: 6px; }
+  h1 { font: 700 38px/1.05 var(--font); font-stretch: 125%; letter-spacing: -.01em; }
+  h2 { font: 700 17px/1.25 var(--font); font-stretch: 125%; }
+  h3 { font: 700 15.5px/1.25 var(--font); font-stretch: 108%; }
+  p { color: var(--ink-2); }
+  small, .small { font-size: 13.5px; line-height: 1.36; color: var(--ink-3); }
+  .icon { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .who { display: flex; gap: 14px; align-items: flex-start; }
+  .who h3 { margin-top: 5px; }
+  .who .ring { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); border: 1.5px solid var(--edge); flex: none; }
+  .who.device .ring { border: 3px solid var(--mark); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { border: 1.5px solid var(--line); border-radius: 4px; padding: 4px 11px; font-weight: 600; font-size: 14px; color: var(--ink); background: var(--page); white-space: nowrap; }
+  .chip.sim { background: var(--sim-soft); color: var(--sim); border-color: transparent; }
+  .chip code { font: 400 13px/1 var(--font-code); }
+  .field { background: var(--field); color: var(--on-field); border-radius: 6px; }
+  .field p, .field .small, .bar .small { color: var(--on-field-2); }
+  .bar { background: var(--field-raised); border: 1.5px solid var(--field-line); border-radius: 4px; display: flex; align-items: center; gap: 14px; padding: 0 16px; }
+  .card { background: var(--paper); border-radius: 4px; padding: 13px 16px; color: var(--ink); }
+  .field .card p { color: var(--ink-2); }
+  .card .top { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
+  .card.sim { box-shadow: inset 0 0 0 2.5px var(--sim); }
+  .card.sim .icon { color: var(--sim); }
+  .plate { background: var(--plate); color: var(--plate-ink); border-radius: 4px; border: 1.5px solid var(--plate-line); }
+  .plate p, .plate small { color: var(--plate-ink-2); }
+  .plate i { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #8fa3a8 60%, #5f7479); }
+  .n { font: 700 13px/22px var(--font); width: 22px; height: 22px; border-radius: 50%; background: var(--ink); color: var(--page); text-align: center; flex: none; }
+  .n.amber { background: var(--mark); color: var(--on-mark); }
+  .n.live { background: var(--good); color: var(--paper); }
+  .flow { position: absolute; z-index: 4; display: flex; gap: 9px; align-items: center; font-weight: 600; font-size: 14px; white-space: nowrap; }
+  .flow span + span { background: var(--page); }
+  .flow em { font-style: normal; font-weight: 400; color: var(--ink-2); }
+  .out { display: grid; gap: 15px; }
+  .out div { display: grid; grid-template-columns: 24px 1fr; gap: 12px; }
+  .docker { border: 2px dashed var(--edge); border-radius: 10px; z-index: 1; }
+  .docker b { position: absolute; top: -13px; inset-inline-start: 226px; background: var(--page); padding: 0 10px; font-size: 14.5px; }
+  .lane { position: absolute; z-index: 4; font-weight: 600; font-size: 14px; }
+</style>
+<body>
+<header class="box" style="left:40px; top:28px; width:1680px; display:flex; align-items:center; gap:30px">
+  <span style="display:flex; align-items:center; gap:12px; font:800 30px/1 var(--font); font-stretch:125%">
+    <svg width="42" height="42" viewBox="0 0 26 26" aria-hidden="true"><path d="M1 8h17v13H1z" fill="var(--ink)"/><path d="M15 3v20M21.5 3v20M13.5 3H23" stroke="var(--mark-on-field)" stroke-width="3" fill="none"/></svg>AERIS</span>
+  <div style="border-inline-start:1.5px solid var(--line); padding-inline-start:30px">
+    <h1>How it is built</h1>
+    <p style="font-size:17px; margin-top:7px">Follow the amber line. It is the way of a measured number, from the test device to a decision and into the passport.</p>
+  </div>
+</header>
+
+<section class="box who" style="left:40px; top:138px; width:310px"><span class="ring"><!--i:person--></span><div><h3>Fleet team</h3><small>plans, tests, decides, asks why</small></div></section>
+<section class="box who" style="left:372px; top:138px; width:310px"><span class="ring"><!--i:scan--></span><div><h3>Technician with a phone</h3><small>works on, also without a signal</small></div></section>
+<section class="box who" style="left:704px; top:138px; width:310px"><span class="ring"><!--i:share--></span><div><h3>Another organisation</h3><small>repairs or buys, and sees what is shared</small></div></section>
+<section class="box who" style="left:1036px; top:138px; width:310px"><span class="ring"><!--i:ask--></span><div><h3>A stranger with a label</h3><small>reads what the maker says, and no more</small></div></section>
+<section class="box who device" style="left:1396px; top:138px; width:324px"><span class="ring"><!--i:bench--></span><div><h3>Test device</h3><small>sends its results itself</small></div></section>
+
+<section class="box paper" style="left:40px; top:230px; width:1308px; height:92px; overflow:hidden">
+  <div style="height:26px; background:var(--page-2); display:flex; align-items:center; gap:7px; padding:0 14px"><u style="width:9px;height:9px;border-radius:50%;background:var(--none-fill)"></u><u style="width:9px;height:9px;border-radius:50%;background:var(--none-fill)"></u><u style="width:9px;height:9px;border-radius:50%;background:var(--none-fill)"></u><span class="small" style="margin-inline-start:8px">In the browser, in English or Arabic</span></div>
+  <div class="chips" style="padding:15px 16px"><span class="chip">Work queue</span><span class="chip">Fleet</span><span class="chip">Battery and its health</span><span class="chip">Decision</span><span class="chip">Passport</span><span class="chip">Drone in space, three.js</span><span class="chip sim">Flight</span><span class="chip">Camera that reads labels</span><span class="chip">Outbox for a lost signal</span><span class="chip">Reports</span></div>
+</section>
+
+<section class="box docker" style="left:22px; top:376px; width:1716px; height:828px"><b>Docker on one computer. One command builds and starts all of it: <span style="font:400 14px var(--font-code)">aeris start</span></b></section>
+
+<section class="box paper" style="left:40px; top:408px; width:880px; height:92px; padding:14px 18px; display:grid; grid-template-columns:auto 1fr 1fr 1fr; gap:22px; align-items:center">
+  <h2>Website<br><span class="small" style="font-stretch:100%; font-weight:400">Next.js</span></h2>
+  <p class="small"><b style="color:var(--ink)">Pages come ready</b> from the server, so they work on a slow phone</p>
+  <p class="small"><b style="color:var(--ink)">Tokens stay here,</b> encrypted. The browser holds a random word</p>
+  <p class="small"><b style="color:var(--ink)">Limits and strict headers,</b> on every single answer</p>
+</section>
+<section class="box paper" style="left:1092px; top:408px; width:256px; height:92px; padding:13px 16px; display:flex; gap:12px"><!--i:lock--><div><h3>Keycloak</h3><p class="small">Password and second step are typed only here</p></div></section>
+
+<section class="box field" style="left:40px; top:558px; width:1308px; height:432px"></section>
+<div class="box" style="left:64px; top:574px; width:1260px; display:flex; justify-content:space-between; align-items:baseline; color:var(--on-field)"><h2>Backend: one Spring Boot program with walls inside</h2><span class="small" style="color:var(--on-field-2)">Java 21. A test fails when a module climbs over a wall</span></div>
+<div class="box bar" style="left:64px; top:608px; width:1260px; height:46px; color:var(--on-field)"><!--i:lock--><b>Who is asking?</b><span style="color:var(--on-field-2)">Token, person, organisation, role: looked up for every request, also for a device. Strangers get “not found”.</span></div>
+
+<span class="box small" style="left:64px; top:674px; color:var(--on-field-2)">What it is worth</span>
+<section class="box card" style="left:64px; top:698px; width:288px; height:98px"><div class="top"><!--i:upload--><h3>Evidence</h3></div><p class="small">One door for every value: measured, stated or simulated. Wrong ones stay, crossed out</p></section>
+<section class="box card" style="left:388px; top:698px; width:288px; height:98px"><div class="top"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:2.4"><path d="M3 8h13v9H3z" fill="var(--ink)" stroke="none"/><path d="M13.5 4v16M20 4v16M12 4h9.5" stroke="var(--mark)"/></svg><h3>Assessment</h3></div><p class="small">What is left of a battery, how sure that is, and what speaks against it</p></section>
+<section class="box card" style="left:712px; top:698px; width:288px; height:98px"><div class="top"><!--i:check--><h3>Decisions</h3></div><p class="small">A person decides: why, why not something else, and how it turned out</p></section>
+<section class="box card" style="left:1036px; top:698px; width:288px; height:98px"><div class="top"><!--i:seal--><h3>Passport</h3></div><p class="small">What the EU asks about a battery, each fact with its source or “not known yet”</p></section>
+
+<span class="box small" style="left:64px; top:812px; color:var(--on-field-2)">What is there</span>
+<section class="box card" style="left:64px; top:836px; width:288px; height:80px"><div class="top"><!--i:person--><h3>Identity</h3></div><p class="small">Organisations, people, roles, fleets</p></section>
+<section class="box card" style="left:388px; top:836px; width:288px; height:80px"><div class="top"><!--i:battery--><h3>Parts</h3></div><p class="small">Numbers, labels, owners, sharing</p></section>
+<section class="box card" style="left:712px; top:836px; width:288px; height:80px"><div class="top"><!--i:drone--><h3>Drones</h3></div><p class="small">What goes in, what comes out, upkeep</p></section>
+<section class="box card sim" style="left:1036px; top:836px; width:288px; height:80px"><div class="top"><!--i:light--><h3>Flight</h3></div><p class="small">Simulated. An autopilot that decides</p></section>
+<div class="box bar" style="left:64px; top:932px; width:612px; height:42px; color:var(--on-field)"><!--i:search--><b>Views</b><span class="small">one question for a whole page, and the live line</span></div>
+<div class="box bar" style="left:712px; top:932px; width:612px; height:42px; color:var(--on-field)"><!--i:clock--><b>Operations</b><span class="small">nights, encrypted backups, alerts, numbers</span></div>
+
+<section class="box plate" style="left:40px; top:1046px; width:1010px; height:138px; padding:20px 30px; display:grid; grid-template-columns:200px 1fr 1fr 1fr; gap:26px">
+  <i style="left:9px;top:9px"></i><i style="right:9px;top:9px"></i><i style="left:9px;bottom:9px"></i><i style="right:9px;bottom:9px"></i>
+  <div><h2 style="font-size:20px">PostgreSQL 17</h2><small>The rules that must never break stand here, and not only in Java</small></div>
+  <div><h3>Each row knows its people</h3><p class="small">The database keeps organisations apart, whatever the program forgets</p></div>
+  <div><h3>A sealed history</h3><p class="small">Each record carries the fingerprint of the one before. Every night, one leaves the database</p></div>
+  <div><h3>Nothing is written over</h3><p class="small">For each value that may change, a check names who keeps the old one</p></div>
+</section>
+<section class="box paper" style="left:1090px; top:1046px; width:630px; height:138px; padding:20px 24px; display:grid; grid-template-columns:24px 1fr 24px 1fr; gap:14px">
+  <!--i:file--><div><h3>Photos and reports</h3><p class="small">Every photo is painted anew, without the place where it was taken</p></div>
+  <!--i:scan--><div><h3>Virus scanner</h3><p class="small">Looks at each file before anybody else can open it</p></div>
+</section>
+
+<section class="box paper" style="left:1396px; top:674px; width:324px; height:316px; padding:18px 20px">
+  <h2 style="margin-bottom:14px">What comes out</h2>
+  <div class="out">
+    <div><!--i:seal--><span><h3>Battery passport</h3><p class="small">In the official forms, for other programs</p><span class="chips" style="margin-top:6px"><span class="chip"><code>AAS</code></span><span class="chip"><code>JSON-LD</code></span></span></span></div>
+    <div><!--i:report--><span><h3>Tables for Excel</h3><p class="small">All tests and decisions of a year</p></span></div>
+    <div><!--i:print--><span><h3>Labels</h3><p class="small">The code on a battery opens its page</p></span></div>
+    <div><!--i:alert--><span><h3>Alerts</h3><p class="small">Once when it begins, once when it is over</p></span></div>
+  </div>
+</section>
+
+<section class="box paper" style="left:40px; top:1234px; width:1130px; height:194px; border-color:var(--sim)"></section>
+<h2 class="box" style="left:62px; top:1248px; color:var(--sim)">Who decides in the air? The backend</h2>
+<span class="lane" style="left:62px; top:1293px">Pilot’s browser</span>
+<span class="lane" style="left:62px; top:1338px">Backend</span>
+<span class="lane" style="left:62px; top:1383px">A colleague’s browser</span>
+
+<section class="box" style="left:1206px; top:1234px; width:514px">
+  <div style="display:grid; grid-template-columns:58px 1fr; gap:11px 16px; align-items:center; font-size:14.5px">
+    <svg width="58" height="12"><path d="M0 6H46" stroke="var(--mark)" stroke-width="4"/><path d="M45 0l12 6-12 6z" fill="var(--mark)"/></svg><span><b>A measured number.</b> Amber means nothing else in AERIS</span>
+    <svg width="58" height="12"><path d="M0 6H48" stroke="var(--ink)" stroke-width="2"/><path d="M47 1l10 5-10 5z" fill="var(--ink)"/></svg><span><b>A question and its answer</b></span>
+    <svg width="58" height="12"><path d="M0 6H48" stroke="var(--good-fill)" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M47 1l10 5-10 5z" fill="var(--good-fill)"/></svg><span><b>The live line.</b> Everybody who looks sees it at once</span>
+    <span style="display:block; width:46px; height:18px; border-radius:3px; background:var(--sim-soft); box-shadow:inset 0 0 0 2px var(--sim)"></span><span><b>Simulated,</b> and marked as such wherever it appears</span>
+  </div>
+  <p class="small" style="margin-top:16px; border-top:1.5px solid var(--line); padding-top:12px">No real drone was ever connected. No lawyer has looked at the passport, and no expert has signed the test method yet.</p>
+</section>
+
+<!-- Names of the ways -->
+<div class="flow" style="left:944px; top:396px"><span class="n">1</span><span>Sign in</span></div>
+<div class="flow" style="left:934px; top:474px; font-size:13px"><span></span><em>OpenID Connect, PKCE</em></div>
+<div class="flow" style="left:254px; top:337px"><span class="n">2</span><span>Pages and forms <em>with a random word as the only key</em></span></div>
+<div class="flow" style="left:254px; top:517px"><span class="n">3</span><span>REST <em>with token, organisation, version seen, and a key against doubles</em></span></div>
+<div class="flow" style="left:870px; top:517px"><span class="n live">4</span><span>What changed, at once <em>server-sent events</em></span></div>
+<div class="flow" style="left:1446px; top:560px; white-space:normal; width:274px; align-items:flex-start"><span class="n amber">5</span><span>Its result <em>with an account that can do this one thing and sees nothing</em></span></div>
+<div class="flow" style="left:200px; top:1007px"><span class="n">6</span><span>SQL <em>as one person of one organisation</em></span></div>
+<div class="flow" style="left:1204px; top:1007px"><span class="n">7</span><span>Files</span></div>
+
+<svg class="lines" viewBox="0 0 1760 1472" fill="none">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker>
+    <marker id="e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--edge)"/></marker>
+    <marker id="l" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--good-fill)"/></marker>
+    <marker id="m" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mark)"/></marker>
+    <marker id="s" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--sim)"/></marker>
+  </defs>
+  <g stroke="var(--edge)" stroke-width="1.6" marker-end="url(#e)">
+    <path d="M65 192V228"/><path d="M397 192V228"/><path d="M729 192V228"/><path d="M1061 192V228"/>
+  </g>
+  <g stroke="var(--ink)" stroke-width="2">
+    <path d="M230 323V406" marker-end="url(#a)" marker-start="url(#a)"/>
+    <path d="M230 501V556" marker-end="url(#a)" marker-start="url(#a)"/>
+    <path d="M922 438H1090" marker-end="url(#a)"/><path d="M1090 464H922" marker-end="url(#a)"/>
+    <path d="M176 991V1044" marker-end="url(#a)" marker-start="url(#a)"/>
+    <path d="M1180 991V1044" marker-end="url(#a)" marker-start="url(#a)"/>
+  </g>
+  <g stroke="var(--good-fill)" stroke-width="2.5" stroke-dasharray="7 5">
+    <path d="M846 556V503" marker-end="url(#l)"/><path d="M846 407V325" marker-end="url(#l)"/>
+  </g>
+  <!-- The way of a measured number -->
+  <g stroke="var(--mark)" stroke-width="5" stroke-linejoin="round">
+    <path d="M1421 190V618Q1421 631 1408 631H1326"/>
+    <path d="M1324 631H1300Q1288 631 1288 643V664Q1288 676 1276 676H220Q208 676 208 684V689" marker-end="url(#m)"/>
+    <path d="M352 747H379" marker-end="url(#m)"/><path d="M676 747H703" marker-end="url(#m)"/><path d="M690 747V804Q690 816 702 816H1002Q1014 816 1014 804V759Q1014 747 1021 747H1027" marker-end="url(#m)"/>
+    <path d="M1324 747H1387" marker-end="url(#m)"/>
+  </g>
+  <!-- One order, one leg, everybody sees it -->
+  <g transform="translate(0 32)">
+    <path d="M244 1270H1146M244 1360H1146" stroke="var(--line)" stroke-width="1.6"/>
+    <rect x="244" y="1302" width="136" height="26" rx="3" fill="var(--sim-soft)"/><rect x="384" y="1302" width="250" height="26" rx="3" fill="var(--sim)"/><rect x="638" y="1302" width="208" height="26" rx="3" fill="var(--weak-soft)"/><rect x="850" y="1302" width="150" height="26" rx="3" fill="var(--sim)"/><rect x="1004" y="1302" width="142" height="26" rx="3" fill="var(--sim-soft)"/>
+    <g stroke="var(--ink)" stroke-width="2"><path d="M372 1270V1300" marker-end="url(#a)"/><path d="M626 1360V1330" marker-end="url(#a)"/><path d="M838 1270V1300" marker-end="url(#a)"/></g>
+    <g stroke="var(--good-fill)" stroke-width="2.5" stroke-dasharray="6 4"><path d="M392 1300V1273" marker-end="url(#l)"/><path d="M392 1330V1357" marker-end="url(#l)"/><path d="M646 1300V1273" marker-end="url(#l)"/><path d="M646 1330V1357" marker-end="url(#l)"/><path d="M858 1300V1273" marker-end="url(#l)"/><path d="M858 1330V1357" marker-end="url(#l)"/><path d="M1012 1300V1273" marker-end="url(#l)"/><path d="M1012 1330V1357" marker-end="url(#l)"/></g>
+    <g font-family="Archivo" font-size="13.5" fill="var(--ink-2)">
+      <text x="366" y="1259" text-anchor="end">pushes the stick</text><text x="404" y="1259">one leg: from here, this fast. Both browsers draw it</text><text x="832" y="1259" text-anchor="end">goes on</text>
+      <text x="620" y="1381" text-anchor="end">presses Stop</text><text x="1020" y="1381">without a word for 3 s</text>
+    </g>
+    <g font-family="Archivo" font-size="13.5" font-weight="700">
+      <text x="312" y="1320" text-anchor="middle" fill="var(--sim)">keeps its place</text><text x="509" y="1320" text-anchor="middle" fill="var(--paper)">steered</text><text x="742" y="1320" text-anchor="middle" fill="var(--weak)">stopped</text><text x="925" y="1320" text-anchor="middle" fill="var(--paper)">steered</text><text x="1075" y="1320" text-anchor="middle" fill="var(--sim)">keeps its place</text>
+    </g>
+  </g>
+</svg>
+</body>
+</html>

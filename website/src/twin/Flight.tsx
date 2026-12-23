@@ -8,7 +8,7 @@ import { Button, ButtonLink } from "@/ui/controls";
 import { percent } from "@/ui/format";
 import { Link } from "@/ui/link";
 import { sessionLost } from "@/ui/still-there";
-import { Charge, Compass, Height, Plan } from "./Dials";
+import { Charge, Compass, Height, lineOf, Plan } from "./Dials";
 import type { Field } from "./field";
 import type { Shown } from "./inspect";
 import { chargeAt, chargeEmpty, chargeLimit, placeAt, pointsOf, ServerClock } from "./leg";
@@ -106,8 +106,17 @@ export function Flight({
   const { pushed, pull } = useSticks(steers, steer, flies && mayOrder ? stop : undefined);
 
   // The picture in space. Where a browser has no 3D, the plan and the numbers say the same.
+  const deck = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const field = useRef<Field | null>(null);
+  /** An empty place that says what the words leave free (twin.css). */
+  const land = useRef<HTMLDivElement>(null);
+  const leave = useCallback(() => {
+    // The page may be going away in this moment.
+    if (!deck.current || !land.current) return;
+    const [all, free] = [deck.current, land.current].map((one) => one.getBoundingClientRect());
+    field.current?.leave(free.top - all.top, free.bottom - all.top);
+  }, []);
   const [ready, setReady] = useState(false);
   const shape = [shown.motors.join(), shown.batteries.join()].join(" ");
   const packs = JSON.stringify(shown.packs);
@@ -117,6 +126,7 @@ export function Flight({
       .then(({ Field }) => {
         if (gone) return;
         field.current = new Field(canvas.current!, shown, clock.now);
+        leave();
         setReady(true);
       })
       .catch(() => {});
@@ -128,11 +138,15 @@ export function Flight({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shape, clock]);
+  useEffect(() => {
+    const free = new ResizeObserver(leave);
+    free.observe(land.current!);
+    return () => free.disconnect();
+  }, [leave]);
   useEffect(() => field.current?.show(flight.flightId, path), [flight.flightId, path, ready]);
   useEffect(() => field.current?.fill(JSON.parse(packs) as Shown["packs"]), [packs, ready]);
 
   // The instruments.
-  const deck = useRef<HTMLElement>(null);
   useEffect(() => {
     let frame = 0;
     let written = 0;
@@ -146,6 +160,7 @@ export function Flight({
       style.setProperty("--height", `${place.height}`);
       style.setProperty("--heading", `${place.heading}`);
       style.setProperty("--charge", `${full}`);
+      deck.current!.querySelector(".t-now")!.setAttribute("d", leg ? lineOf(pointsOf(leg, now)) : "");
       // Digits that change with every picture are only noise.
       if (time - written > 150 || !flies) {
         written = time;
@@ -172,17 +187,9 @@ export function Flight({
     frame = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(frame);
   }, [leg, flies, clock]);
+  // The legs that are over. The last one grows with the drone.
   const way = useMemo(
-    () =>
-      path
-        .flatMap((one, i) =>
-          pointsOf(
-            one,
-            i + 1 < path.length ? Date.parse(path[i + 1].since) : Date.parse(one.until ?? one.since),
-          ),
-        )
-        .map(({ east, north }, i) => `${i ? "L" : "M"}${east.toFixed(2)} ${(-north).toFixed(2)}`)
-        .join(""),
+    () => lineOf(path.slice(0, -1).flatMap((one, i) => pointsOf(one, Date.parse(path[i + 1].since)))),
     [path],
   );
 
@@ -217,15 +224,18 @@ export function Flight({
       </div>
       <div className="t-map">
         <Plan way={way} />
-        <dl className="t-numbers">
-          {(["height", "speed", "far"] as const).map((name) => (
-            <div key={name}>
-              <dt>{t.numbers[name]}</dt>
-              <dd data-number={name} />
-            </div>
-          ))}
-        </dl>
+        {flies && (
+          <dl className="t-numbers">
+            {(["height", "speed", "far"] as const).map((name) => (
+              <div key={name}>
+                <dt>{t.numbers[name]}</dt>
+                <dd data-number={name} />
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
+      <div ref={land} className="t-land" />
       {flies && <Compass />}
       {flies && <Height />}
 
@@ -256,7 +266,7 @@ export function Flight({
               )}
             </div>
           )
-        ) : (
+        ) : known || grounded || mayOrder ? (
           <div className="t-card t-start">
             {known && (
               <p>
@@ -303,7 +313,7 @@ export function Flight({
               )
             )}
           </div>
-        )}
+        ) : null}
       </div>
       {flies && mine && mayOrder && (
         <div className={steers ? "t-sticks" : "t-sticks t-resting"} inert={!steers}>

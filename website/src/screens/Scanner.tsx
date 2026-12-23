@@ -85,7 +85,8 @@ export function Scanner({ purpose, find }: ScannerData) {
       if (!next) return part ? show("loose", seen) : show("unknown", seen, token);
       setCode(part.code);
       setState("found");
-      navigator.vibrate?.(40);
+      // A browser refuses it, with a complaint, as long as nobody has touched the page.
+      if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(40);
       router.push(next);
       return true;
     };

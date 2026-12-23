@@ -112,16 +112,15 @@ export function Caliper({ health, small }: { health: Health | null; small?: bool
         <span className="a-caliper-tag">{exact}</span>
       </div>
       <div className="a-caliper-ruler">
-        <svg viewBox={`0 0 ${rated} 12`} preserveAspectRatio="none" stroke="var(--number)">
+        <svg stroke="var(--number)" shapeRendering="crispEdges">
           {marks.map((m) => (
             <line
               key={m.at}
-              x1={m.at}
-              x2={m.at}
+              x1={share(m.at, rated)}
+              x2={share(m.at, rated)}
               y1="0"
               y2={m.long ? 12 : 6}
               stroke={m.long ? undefined : "var(--fine)"}
-              vectorEffect="non-scaling-stroke"
             />
           ))}
         </svg>

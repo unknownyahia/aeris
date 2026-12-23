@@ -65,53 +65,55 @@ export function Frame({ active, who, children }: { active: Place; who: Who; chil
         {text.frame.skip}
       </a>
       <header className="a-rail">
-        <Link href="/" className="a-logo" aria-label={text.frame.toQueue}>
-          <Sign />
-          <span lang="en">{text.product}</span>
-        </Link>
-        <Link href="/settings/organisation" className="a-org">
-          <span>
-            <strong>{who.organisation}</strong>
-            {who.sample && <small>{text.frame.sample}</small>}
-          </span>
-          <Icon name="down" size={18} />
-          <span className="a-only-read">{text.frame.change}</span>
-        </Link>
-        {/* screens/Search.tsx listens. It looks in the organisation of this page: there may be two windows. */}
-        <button type="button" className="a-find" data-search={who.organisationId} aria-keyshortcuts="/">
-          <Icon name="search" size={20} />
-          <span>{text.search.open}</span>
-          <kbd aria-hidden="true">/</kbd>
-        </button>
-        <nav aria-label={text.frame.places}>
-          <ul className="a-places">{places.filter((p) => p.id !== "settings").map(link)}</ul>
-        </nav>
-        <div className="a-rail-end">
-          <ul className="a-places">{places.filter((p) => p.id === "settings").map(link)}</ul>
-          <OtherLanguage className="a-language" />
-          <div className="a-me">
-            <Link href="/settings/account">
-              <span className="a-face" aria-hidden="true">
-                {initials(who.person)}
-              </span>
-              <span>
-                <strong>
-                  <bdi>
-                    {who.person.split(" ").map((word, i) => (
-                      // "Al-Marri" stays together
-                      <span key={i}>{word} </span>
-                    ))}
-                  </bdi>
-                </strong>
-                <small>{who.role}</small>
-              </span>
-              <span className="a-only-read">{text.people.tabs.account}</span>
-            </Link>
-            <SignOut>
-              <button type="submit" aria-label={text.session.leave} title={text.session.leave}>
-                <Icon name="leave" size={21} />
-              </button>
-            </SignOut>
+        <div>
+          <Link href="/" className="a-logo" aria-label={text.frame.toQueue}>
+            <Sign />
+            <span lang="en">{text.product}</span>
+          </Link>
+          <Link href="/settings/organisation" className="a-org">
+            <span>
+              <strong>{who.organisation}</strong>
+              {who.sample && <small>{text.frame.sample}</small>}
+            </span>
+            <Icon name="down" size={18} />
+            <span className="a-only-read">{text.frame.change}</span>
+          </Link>
+          {/* screens/Search.tsx listens. It looks in the organisation of this page: there may be two windows. */}
+          <button type="button" className="a-find" data-search={who.organisationId} aria-keyshortcuts="/">
+            <Icon name="search" size={20} />
+            <span>{text.search.open}</span>
+            <kbd aria-hidden="true">/</kbd>
+          </button>
+          <nav aria-label={text.frame.places}>
+            <ul className="a-places">{places.filter((p) => p.id !== "settings").map(link)}</ul>
+          </nav>
+          <div className="a-rail-end">
+            <ul className="a-places">{places.filter((p) => p.id === "settings").map(link)}</ul>
+            <OtherLanguage className="a-language" />
+            <div className="a-me">
+              <Link href="/settings/account">
+                <span className="a-face" aria-hidden="true">
+                  {initials(who.person)}
+                </span>
+                <span>
+                  <strong>
+                    <bdi>
+                      {who.person.split(" ").map((word, i) => (
+                        // "Al-Marri" stays together
+                        <span key={i}>{word} </span>
+                      ))}
+                    </bdi>
+                  </strong>
+                  <small>{who.role}</small>
+                </span>
+                <span className="a-only-read">{text.people.tabs.account}</span>
+              </Link>
+              <SignOut>
+                <button type="submit" aria-label={text.session.leave} title={text.session.leave}>
+                  <Icon name="leave" size={21} />
+                </button>
+              </SignOut>
+            </div>
           </div>
         </div>
       </header>

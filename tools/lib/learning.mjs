@@ -68,16 +68,20 @@ export function readDecisions(root) {
     });
 }
 
-/** The links of a text whose target has to exist. Words in `quotes` have to stand in the file, for example the name of a test. */
+/**
+ * The links and pictures of a text whose target has to exist. Words in `quotes` have to stand in the file, for example the
+ * name of a test.
+ */
 function brokenLinks(root, from, text) {
   const problems = [];
   let links = 0;
-  for (const [, words, target] of text.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)) {
+  const pictures = [...text.matchAll(/ (?:src|srcset)="([^"\s]+)"/g)].map(([, target]) => [, "", target]);
+  for (const [, words, target] of [...text.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g), ...pictures]) {
     if (/^https?:/.test(target)) continue;
     links++;
     const file = path.join(root, path.dirname(from), decodeURI(target.split("#")[0]));
     if (!fs.existsSync(file)) problems.push(`names ${target}, which does not exist`);
-    else for (const [, name] of words.matchAll(/`([^`]+)`/g)) if (!fs.readFileSync(file, "utf8").includes(name)) problems.push(`names "${name}", and ${path.basename(file)} has no such thing any more`);
+    else if (!fs.statSync(file).isDirectory()) for (const [, name] of words.matchAll(/`([^`]+)`/g)) if (!fs.readFileSync(file, "utf8").includes(name)) problems.push(`names "${name}", and ${path.basename(file)} has no such thing any more`);
   }
   return { links, problems };
 }

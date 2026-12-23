@@ -178,20 +178,22 @@
   display: none;
 }
 
-/* A drone that flies. The land fills the whole place, and everything else stands on it. */
+/*
+ * A drone that flies. The land fills the window and everything else stands on it. All of it fits, also on a small laptop and
+ * on a phone: whoever steers has no hand free to look for "Stop" below the edge.
+ */
 .t-flight {
+  --stick: clamp(108px, 32vw, 132px);
   position: relative;
   isolation: isolate;
   display: grid;
-  /* The frame of a phone takes the place above and below. */
   grid-template:
     "says map" auto
     "numbers numbers" auto
-    "land land" minmax(150px, 1fr)
-    "orders orders" auto
-    "sticks sticks" auto / minmax(0, 1fr) auto;
+    "land land" minmax(40px, 1fr)
+    "orders orders" auto / minmax(0, 1fr) auto;
   gap: 10px 20px;
-  min-height: max(560px, calc(100dvh - 194px));
+  min-height: max(480px, calc(100dvh - 123px));
   padding: 20px var(--side) 18px;
   overflow: hidden;
 }
@@ -203,15 +205,37 @@
   z-index: -1;
   cursor: grab;
 }
+/* What the words leave free. The drone is in the middle of it. */
+.t-land {
+  grid-area: land;
+  pointer-events: none;
+}
+/* The thumbs need the place where a phone has its bar. */
+@media (max-width: 880px) {
+  .a-app:has(.t-flight) {
+    --bar: 0px;
+  }
+  .a-app:has(.t-flight) > .a-bar {
+    display: none;
+  }
+}
+@media (min-width: 881px) {
+  .t-flight {
+    min-height: max(560px, calc(100dvh - 56px));
+  }
+}
 @media (min-width: 1100px) {
   .t-flight {
     grid-template:
       "says compass map" auto
-      ". . height" minmax(150px, 1fr)
-      "sticks orders height" auto / minmax(250px, 1fr) minmax(0, 420px) minmax(250px, 1fr);
+      ". . ." minmax(60px, 1fr)
+      "orders orders orders" auto / minmax(250px, 1fr) minmax(0, 420px) minmax(250px, 1fr);
     gap: 18px 24px;
-    min-height: max(660px, calc(100dvh - 56px));
     padding: 34px var(--side) 30px;
+  }
+  .t-land {
+    grid-area: 1 / 2 / 3;
+    margin-top: 50px;
   }
 }
 /* The words stand on the land, so it steps back a little behind them. */
@@ -331,19 +355,23 @@
   justify-content: space-between;
   gap: 4px 12px;
 }
-@media (min-width: 1100px) {
+/* One plate where there is room, so the numbers can be read over a white pad, too. */
+@media (min-width: 720px) {
   .t-map {
-    display: grid;
+    display: block;
     grid-area: map;
+    align-self: start;
     justify-self: end;
-    align-content: start;
-    gap: 10px;
     width: 204px;
+    border-radius: var(--round-plate);
+    background: var(--field);
   }
-  .t-plan,
-  .t-numbers {
-    grid-area: auto;
+  .t-plan {
     width: 100%;
+  }
+  .t-numbers {
+    column-gap: 8px;
+    padding: 4px 7px 10px;
   }
 }
 .t-numbers dt {
@@ -381,12 +409,13 @@
   stroke: var(--on-field);
   stroke-width: 4;
 }
+/* Next to the plan: below it is the place of the right stick. */
 .t-height {
-  grid-area: height;
-  align-self: end;
+  grid-area: map;
+  align-self: start;
   justify-self: end;
   width: 74px;
-  margin-bottom: 176px;
+  margin-inline-end: 222px;
 }
 .t-height text {
   fill: var(--on-field);
@@ -427,6 +456,21 @@
 }
 .t-start .a-soft {
   color: var(--ink-2);
+}
+/* A low bar where there is room for one, so the drone stands above it and not behind it. */
+@media (min-width: 720px) {
+  .t-start {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    max-width: 720px;
+  }
+  .t-start:has(fieldset) > p {
+    grid-column: 1 / -1;
+  }
+  .t-start > .a-button {
+    min-height: 64px;
+    padding-inline: 34px;
+  }
 }
 .t-choice {
   display: grid;
@@ -471,20 +515,27 @@
   outline-offset: 2px;
 }
 
-.t-sticks {
-  grid-area: sticks;
+/* Left and right in the corners, and the orders between them. */
+.t-flight > .t-sticks {
+  position: absolute;
+  inset-inline: var(--side);
+  bottom: 18px;
   display: flex;
   justify-content: space-between;
+  /* The left hand has the left stick, in every language. */
+  direction: ltr;
+  pointer-events: none;
   transition: opacity 0.2s;
 }
-/* Beside the orders there is room for them, and the orders lie in the middle between them. */
 @media (min-width: 1100px) {
   .t-flight > .t-sticks {
-    position: absolute;
-    grid-area: auto;
-    inset-inline: var(--side);
     bottom: 30px;
-    pointer-events: none;
+  }
+}
+@media (max-width: 479px) {
+  .t-flight:has(.t-sticks) .t-orders .a-actions {
+    flex-direction: column;
+    gap: 8px;
   }
 }
 .t-resting {
@@ -494,7 +545,7 @@
   display: grid;
   justify-items: center;
   gap: 8px;
-  min-width: 132px;
+  min-width: var(--stick);
 }
 .t-stick p {
   display: grid;
@@ -506,8 +557,8 @@
 }
 .t-plate {
   position: relative;
-  width: 132px;
-  height: 132px;
+  width: var(--stick);
+  height: var(--stick);
   border: 1.5px solid var(--field-line);
   border-radius: 50%;
   background: color-mix(in srgb, var(--field) 72%, transparent);
@@ -563,9 +614,5 @@
   .t-stick p,
   .t-hands {
     display: none;
-  }
-  .t-plate {
-    width: 124px;
-    height: 124px;
   }
 }

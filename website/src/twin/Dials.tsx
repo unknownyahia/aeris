@@ -1,4 +1,4 @@
-import { chargeLimit, edge, top } from "./leg";
+import { chargeLimit, edge, top, type Place } from "./leg";
 
 // The instruments of a flight. `Flight` writes where the drone is into CSS variables, for every picture, and the styles
 // move the marks (twin.css). What they show also stands there in words and numbers.
@@ -53,7 +53,11 @@ export function Height() {
   );
 }
 
-/** The field from above, with the way of the drone. North is at the top. */
+/** Places as a line on the plan. North is at the top. */
+export const lineOf = (places: Place[]) =>
+  places.map(({ east, north }, i) => `${i ? "L" : "M"}${east.toFixed(2)} ${(-north).toFixed(2)}`).join("");
+
+/** The field from above, with the way of the drone. `Flight` draws the end of the way, up to where the drone is now. */
 export function Plan({ way }: { way: string }) {
   return (
     <svg
@@ -67,6 +71,7 @@ export function Plan({ way }: { way: string }) {
       ))}
       <path className="t-pad" d="M0 0V-1.8A1.8 1.8 0 0 1 1.8 0H-1.8A1.8 1.8 0 0 0 0 1.8Z" />
       <path className="t-way" d={way} />
+      <path className="t-way t-now" />
       <path className="t-craft" d="M0 -2.2L1.7 1.7L0 .8L-1.7 1.7Z" />
     </svg>
   );

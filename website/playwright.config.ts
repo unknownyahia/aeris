@@ -1,10 +1,10 @@
 import { defineConfig, type PlaywrightTestOptions } from "@playwright/test";
 
-/** Every pair of language, light and size is there once. */
+/** Every pair of language, light and size is there once. The windows are as low as people have them, below the bars of the browser. */
 const looks: [name: string, use: Partial<PlaywrightTestOptions>][] = [
   [
     "English, a computer, by day",
-    { locale: "en-GB", colorScheme: "light", viewport: { width: 1360, height: 900 } },
+    { locale: "en-GB", colorScheme: "light", viewport: { width: 1366, height: 657 } },
   ],
   [
     "Arabic, a computer, by night",
@@ -12,7 +12,7 @@ const looks: [name: string, use: Partial<PlaywrightTestOptions>][] = [
   ],
   [
     "Arabic, a phone, by day",
-    { locale: "ar-QA", colorScheme: "light", viewport: { width: 390, height: 844 } },
+    { locale: "ar-QA", colorScheme: "light", viewport: { width: 390, height: 664 } },
   ],
   [
     "English, a small phone, by night",

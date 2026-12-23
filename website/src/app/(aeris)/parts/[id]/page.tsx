@@ -1,18 +1,18 @@
 import { BatteryScreen } from "@/screens/BatteryScreen";
 import { PartScreen } from "@/screens/PartScreen";
-import { here, need } from "@/server/here";
-import { titled } from "@/server/tongue";
-import { text } from "@/text";
+import { here, need, partAt } from "@/server/here";
 
-export const generateMetadata = titled(() => text.places.parts);
+type At = { params: Promise<{ id: string }> };
+/** Who has five batteries open sees on each tab which one it is. */
+export const generateMetadata = async ({ params }: At) => ({ title: (await partAt((await params).id)).code });
 /** Flights have their own place on the page. There can be hundreds of them. */
 const kind = ["CAPACITY_TEST", "RESISTANCE_TEST", "INSPECTION", "MAKER_DATA"] as const;
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default async function Page({ params }: At) {
   const { id } = await params;
   const { api, who, may, now } = await here();
   const path = { partId: id };
-  const part = await need(api.GET("/parts/{partId}", { params: { path } }));
+  const part = await partAt(id);
   if (part.type.category !== "BATTERY") {
     const [history, integrity] = await Promise.all([
       need(api.GET("/parts/{partId}/history", { params: { path, query: { limit: 10 } } })),
