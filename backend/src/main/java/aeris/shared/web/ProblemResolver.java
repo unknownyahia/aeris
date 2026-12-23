@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.apache.catalina.connector.ClientAbortException;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.MessageSourceResolvable;
@@ -87,6 +88,9 @@ class ProblemResolver implements HandlerExceptionResolver, Ordered {
             case MissingServletRequestParameterException missing ->
                     Refusal.of(
                             ErrorCode.BAD_REQUEST, missing.getParameterName(), "This is missing.");
+            case InvalidParameterException broken ->
+                    Refusal.of(
+                            ErrorCode.BAD_REQUEST, "The address has signs that nobody can read.");
             case MethodArgumentTypeMismatchException wrong ->
                     Refusal.of(ErrorCode.BAD_REQUEST, wrong.getName(), "This does not look right.");
             case MaxUploadSizeExceededException large ->

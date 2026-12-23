@@ -37,6 +37,13 @@ class HistoryController {
         return histories.ofDrone(id, limit, cursor);
     }
 
+    @GetMapping("/organisation/history")
+    Page<Entry> ofOrganisation(
+            @RequestParam(defaultValue = "50") @Min(1) @Max(200) int limit,
+            @RequestParam(required = false) @Size(max = 500) String cursor) {
+        return histories.ofOrganisation(limit, cursor);
+    }
+
     @GetMapping("/parts/{id}/integrity")
     Integrity integrityOfPart(@PathVariable UUID id) {
         return histories.integrityOfPart(id);

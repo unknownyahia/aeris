@@ -921,6 +921,7 @@ const item = (n: number, kind: WorkItem["kind"], number: string, more: Partial<W
   lesson: null,
   dueOn: null,
   assignedTo: null,
+  given: null,
   mine: true,
   status: "OPEN",
   dismissReason: null,
@@ -941,7 +942,11 @@ export const work: WorkQueueData["work"] = {
       health: health(29.3, "2026-09-18"),
       decision: { id: id(912), route: "REPAIR", decidedAt: day("2026-09-18") },
     }),
-    item(7, "TEST_DUE", "0111", { mine: false, assignedTo: people.sami }),
+    item(7, "TEST_DUE", "0111", {
+      mine: false,
+      assignedTo: people.sami,
+      given: { by: people.noor, at: day("2026-12-11") },
+    }),
     item(8, "SAME_SLIP", "0111", {
       mine: false,
       part: null,
@@ -1178,6 +1183,24 @@ export const history = [
   event(3, "2026-10-19", "Motor 3 replaced: noisy bearing", people.sami),
   event(4, "2026-06-02", "Propellers checked: no cracks", people.layla),
 ];
+export const changes: HistoryEntry[] = [
+  event(11, "2026-12-14", "Sami Haddad sees only North farm now. Before: all fleets", people.khalid),
+  event(
+    12,
+    "2026-12-02",
+    "Bench 1: calibrated until 31 December 2026. Before: until 4 January 2026",
+    people.layla,
+  ),
+  event(13, "2026-12-02", "Bench 1: certificate CAL-0098. Before: CAL-0031", people.layla),
+  event(14, "2026-10-19", "Omar Farouk is auditor now. Before: technician", people.khalid),
+  event(15, "2026-06-02", "The fleet is called North farm now. Before: North field", people.noor),
+  event(
+    16,
+    "2026-02-11",
+    "Tests with the method CAP-DEMO 1.0 count. Dr. Amina Rahman has checked it",
+    people.layla,
+  ),
+].map((entry) => ({ ...entry, type: "SETTING", drone: null, sealPosition: null }));
 /** A motor has no health yet, but a history. */
 export const motorPart: Part = {
   ...part,

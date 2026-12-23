@@ -75,6 +75,26 @@ export interface paths {
         patch: operations["changeOrganisation"];
         trace?: never;
     };
+    "/organisation/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What changed in the organisation, newest first.
+         * @description Its people, their roles and fleets, names, test devices, protocols and models. What happens to a battery or a drone stands in its own history. Permission: `READ`.
+         */
+        get: operations["getOrganisationHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/members": {
         parameters: {
             query?: never;
@@ -114,7 +134,7 @@ export interface paths {
         head?: never;
         /**
          * Change the role or the fleets of a person.
-         * @description Permission: `PEOPLE`.
+         * @description The old state ends and stays readable, and the new one gets a new id. Permission: `PEOPLE`.
          */
         patch: operations["changeMember"];
         trace?: never;
@@ -2737,6 +2757,11 @@ export interface components {
             /** Format: date */
             dueOn: string | null;
             assignedTo: components["schemas"]["PersonShort"] | null;
+            /** @description Who gave it to `assignedTo`, and when. */
+            given: {
+                by: components["schemas"]["PersonShort"] | null;
+                at: components["schemas"]["Time"];
+            } | null;
             /** @description You may solve it, and it does not belong to a colleague. */
             mine: boolean;
             /** @enum {string} */
@@ -3136,6 +3161,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["SignInRequired"];
             403: components["responses"]["PermissionMissing"];
+            404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
         };
     };
@@ -3172,6 +3198,7 @@ export interface operations {
             400: components["responses"]["BadRequest"];
             401: components["responses"]["SignInRequired"];
             403: components["responses"]["PermissionMissing"];
+            404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
             413: components["responses"]["TooLarge"];
             422: components["responses"]["NotAccepted"];
@@ -3244,6 +3271,41 @@ export interface operations {
             404: components["responses"]["NotFound"];
             413: components["responses"]["TooLarge"];
             422: components["responses"]["NotAccepted"];
+            429: components["responses"]["TooManyRequests"];
+        };
+    };
+    getOrganisationHistory: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                cursor?: components["parameters"]["Cursor"];
+            };
+            header?: {
+                /** @description The organisation this call is for. May be left out by people with exactly one. */
+                "X-Organisation"?: components["parameters"]["OrganisationHeader"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Fine. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["HistoryEntry"][];
+                        /** @description Send it back as cursor. Empty at the end. */
+                        next: string | null;
+                    };
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["SignInRequired"];
+            403: components["responses"]["PermissionMissing"];
+            404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
         };
     };
@@ -6872,6 +6934,7 @@ export interface operations {
                     "application/json": components["schemas"]["PublicPassport"];
                 };
             };
+            400: components["responses"]["BadRequest"];
             404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
         };
@@ -6897,6 +6960,7 @@ export interface operations {
                     "application/pdf": string;
                 };
             };
+            400: components["responses"]["BadRequest"];
             404: components["responses"]["NotFound"];
             429: components["responses"]["TooManyRequests"];
         };

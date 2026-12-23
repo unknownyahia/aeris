@@ -137,6 +137,7 @@ final class EnglishHistory implements HistorySentence {
                                     : "Put into the fleet " + f.text("after");
             case "DRONE_OUT_OF_USE" -> "Taken out of use" + reason(f);
             case "DRONE_BACK_IN_USE" -> "In use again" + reason(f);
+            case "SETTING" -> setting(f);
             default -> "Changed";
         };
     }
@@ -155,6 +156,75 @@ final class EnglishHistory implements HistorySentence {
             case "BACK_IN_USE" -> "In use again";
             default -> "Maintenance";
         };
+    }
+
+    /** What is different in an organisation: `field` says what, and `name` where. */
+    private static String setting(HistoryFacts f) {
+        String name = f.text("name");
+        String after = f.text("after");
+        String before = f.text("before");
+        return switch (f.text("field")) {
+            case "ROLE" ->
+                    !f.has("before")
+                            ? name + " belongs to the organisation now, as " + role(after)
+                            : !f.has("after")
+                                    ? name + " has no access any more. Before: " + role(before)
+                                    : name + " is " + role(after) + " now. Before: " + role(before);
+            case "FLEETS" ->
+                    name + " sees " + fleets(f, "after") + " now. Before: " + fleets(f, "before");
+            case "NAME", "TYPE_CODE" ->
+                    "The " + thing(f) + " is called " + after + " now. Before: " + before;
+            case "MAKER", "MANUFACTURER" ->
+                    name + ": the maker is " + after + ". Before: " + before;
+            case "MANUFACTURER_PART_NUMBER" ->
+                    name + ": number of the maker " + after + ". Before: " + before;
+            case "PLACES" ->
+                    name + (f.has("after") ? ": new places, " + after : ": places gone, " + before);
+            case "PARTNER_CODE" -> "New partner code. The old one leads nowhere any more";
+            case "NEW" -> "New " + thing(f) + ": " + name;
+            case "CALIBRATION_REFERENCE" ->
+                    name
+                            + ": certificate "
+                            + after
+                            + (before.isEmpty() ? "" : ". Before: " + before);
+            case "CALIBRATED_UNTIL" ->
+                    name
+                            + ": calibrated until "
+                            + DAY.format(LocalDate.parse(after))
+                            + (before.isEmpty()
+                                    ? ""
+                                    : ". Before: until " + DAY.format(LocalDate.parse(before)));
+            case "ACTIVE" ->
+                    name + ("true".equals(after) ? " is in use again" : " is switched off");
+            case "CHECKED_BY" ->
+                    "Tests with the method " + name + " count. " + after + " has checked it";
+            default -> "New values for the battery model " + name;
+        };
+    }
+
+    private static String thing(HistoryFacts f) {
+        return switch (f.text("about")) {
+            case "ORGANISATION" -> "organisation";
+            case "FLEET" -> "fleet";
+            case "DEVICE" -> "test device";
+            case "DRONE_MODEL" -> "drone model";
+            case "PART_TYPE" -> "part type";
+            default -> "battery model";
+        };
+    }
+
+    private static String role(String role) {
+        return switch (role) {
+            case "OWNER" -> "owner";
+            case "FLEET_MANAGER" -> "fleet manager";
+            case "TECHNICIAN" -> "technician";
+            case "ASSESSOR" -> "assessor";
+            default -> "auditor";
+        };
+    }
+
+    private static String fleets(HistoryFacts f, String which) {
+        return f.has(which) ? "only " + f.text(which) : "all fleets";
     }
 
     private static String test(HistoryFacts f, String what) {

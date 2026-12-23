@@ -55,9 +55,8 @@ SELECT t.refused($q$SELECT accept_invitation(repeat('c', 64))$q$, 'not valid', '
 SELECT t.ok(accept_invitation(repeat('a', 64)) = '0b000000-0000-7000-8000-000000000002', 'the right invitation opens the organisation');
 SELECT t.refused($q$SELECT accept_invitation(repeat('a', 64))$q$, 'not valid', 'and works only once');
 SELECT t.act('0b000000-0000-7000-8000-000000000002', '0b000000-0000-7000-8000-000000000003');
-UPDATE membership SET role = 'OWNER';
-SELECT t.ok(my_role() = 'TECHNICIAN', 'a technician cannot make itself an owner');
-SELECT t.refused($q$INSERT INTO membership (id, organisation_id, person_id, role) VALUES (gen_random_uuid(), '0b000000-0000-7000-8000-000000000002', 'a0000000-0000-7000-8000-0000000000aa', 'OWNER')$q$, 'row-level security', 'a technician cannot add people');
+SELECT t.refused($q$UPDATE membership SET role = 'OWNER'$q$, 'permission denied', 'nobody writes over a role');
+SELECT t.refused($q$INSERT INTO membership (id, organisation_id, person_id, role) VALUES (gen_random_uuid(), '0b000000-0000-7000-8000-000000000002', 'a0000000-0000-7000-8000-0000000000aa', 'OWNER')$q$, 'permission denied', 'a technician cannot add people');
 SELECT t.refused($q$INSERT INTO fleet (id, organisation_id, code, name) VALUES (gen_random_uuid(), '0b000000-0000-7000-8000-000000000002', 'X', 'X')$q$, 'row-level security', 'a technician cannot add a fleet');
 COMMIT;
 UPDATE person SET status = 'DISABLED' WHERE subject = 'tess';
@@ -73,13 +72,13 @@ SELECT t.refused($q$SELECT * FROM who_is_asking(gen_random_uuid(), 'test', 'tess
 COMMIT;
 UPDATE person SET status = 'ACTIVE' WHERE subject = 'tess';
 BEGIN; SET LOCAL ROLE aeris_app; SELECT t.act('0b000000-0000-7000-8000-000000000002', '0b000000-0000-7000-8000-000000000003');
-SELECT t.refused(format('SELECT change_role(%L, gen_random_uuid(), ''OWNER'')', (SELECT id FROM membership WHERE person_id = '0b000000-0000-7000-8000-000000000003')), 'Only an owner', 'a technician cannot change a role');
+SELECT t.refused(format('SELECT change_member(%L, gen_random_uuid(), ''OWNER'', ''{}'')', (SELECT id FROM membership WHERE person_id = '0b000000-0000-7000-8000-000000000003')), 'Only an owner', 'a technician cannot change a role');
 SELECT t.refused($q$UPDATE organisation SET demo = true$q$, 'permission denied', 'the backend cannot make a demo organisation');
 COMMIT;
 BEGIN; SET LOCAL ROLE aeris_app; SELECT t.act('0b000000-0000-7000-8000-000000000002', '0b000000-0000-7000-8000-000000000001');
-SELECT change_role((SELECT id FROM membership WHERE person_id = '0b000000-0000-7000-8000-000000000003'), '0b000000-0000-7000-8000-00000000000c', 'AUDITOR');
+SELECT change_member((SELECT id FROM membership WHERE person_id = '0b000000-0000-7000-8000-000000000003'), '0b000000-0000-7000-8000-00000000000c', 'AUDITOR', '{}');
 SELECT t.ok((SELECT count(*) FROM membership WHERE person_id = '0b000000-0000-7000-8000-000000000003') = 2 AND (SELECT role FROM membership WHERE id = '0b000000-0000-7000-8000-00000000000c') = 'AUDITOR', 'a new role is a new row, and the old one stays readable');
-SELECT t.refused(format('SELECT change_role(%L, gen_random_uuid(), ''OWNER'')', (SELECT id FROM membership WHERE organisation_id = :'A')), 'No such member', 'nobody changes roles in another organisation');
+SELECT t.refused(format('SELECT change_member(%L, gen_random_uuid(), ''OWNER'', ''{}'')', (SELECT id FROM membership WHERE organisation_id = :'A')), 'No such member', 'nobody changes roles in another organisation');
 INSERT INTO answered_request (person_id, key, operation, request_sha256) VALUES ('0b000000-0000-7000-8000-000000000001', 'key-of-dan', 'test', repeat('0', 64));
 SELECT t.refused($q$INSERT INTO answered_request (person_id, key, operation, request_sha256) VALUES ('0b000000-0000-7000-8000-000000000003', 'key-of-tess', 'test', repeat('0', 64))$q$, 'row-level security', 'nobody writes answers for somebody else');
 COMMIT;
@@ -135,14 +134,16 @@ INSERT INTO fleet (id, organisation_id, code, name) VALUES ('ffff0000-0000-7000-
 INSERT INTO drone (id, product_model_id, public_code, serial_number, status, lifecycle_version, created_at, fleet_id) VALUES ('d0000000-0000-7000-8000-000000000002', '0199b3d1-0000-7000-8000-000000000001', 'A-2', 'A-SN-2', 'ACTIVE', 1, now() - interval '100 days', 'ffff0000-0000-7000-8000-000000000002');
 UPDATE drone SET fleet_id = 'ffff0000-0000-7000-8000-000000000001' WHERE id = :'drone';
 SELECT t.ok((SELECT string_agg(f.code, ',' ORDER BY d.public_code) FROM drone d JOIN fleet f ON f.id = d.fleet_id) = 'NORTH,SOUTH', 'a drone can move to a fleet');
+COMMIT;
 INSERT INTO membership (id, organisation_id, person_id, role, granted_by) VALUES ('eeee0000-0000-7000-8000-000000000001', :'A', :'eve', 'TECHNICIAN', :'ann');
 INSERT INTO membership_fleet VALUES ('eeee0000-0000-7000-8000-000000000001', 'ffff0000-0000-7000-8000-000000000001');
-COMMIT;
 BEGIN; SET LOCAL ROLE aeris_app; SELECT t.act(:'A', :'eve');
 SELECT t.ok((SELECT string_agg(public_code, ',') FROM drone) = 'A-1' AND (SELECT count(*) FROM component_instance) = 2, 'a technician of fleet North sees the drones of North and all loose parts');
 COMMIT;
 BEGIN; SET LOCAL ROLE aeris_app; SELECT t.act(:'C', :'cat');
 INSERT INTO fleet (id, organisation_id, code, name) VALUES ('ffff0000-0000-7000-8000-000000000003', :'C', 'NORTH', 'North of C');
+SELECT t.ok((SELECT string_agg(about || ' ' || field, ',') FROM setting_change) = 'FLEET NEW', 'an organisation sees its own changes, and not those of others');
+SELECT t.refused(format('INSERT INTO setting_change (organisation_id, about, about_id, field) VALUES (%L, ''FLEET'', gen_random_uuid(), ''NEW'')', :'C'), 'permission denied', 'nobody writes the past by hand');
 COMMIT;
 BEGIN; SET LOCAL ROLE aeris_app; SELECT t.act(:'A', :'ann');
 SELECT t.refused($q$UPDATE drone SET fleet_id = 'ffff0000-0000-7000-8000-000000000003'$q$, 'another organisation', 'a drone cannot join a fleet of another organisation');
@@ -383,7 +384,7 @@ COMMIT;
 
 -- 7a. Which battery is this? (V14)
 BEGIN; SET LOCAL ROLE aeris_app; SELECT t.act(:'B', :'bob');
-SELECT t.refused($q$UPDATE part_identifier SET value = 'SN-78' WHERE status = 'ACTIVE'$q$, 'never changed', 'a recorded number is never overwritten');
+SELECT t.refused($q$UPDATE part_identifier SET value = 'SN-78' WHERE status = 'ACTIVE'$q$, 'permission denied', 'a recorded number is never overwritten');
 SELECT t.refused($q$UPDATE part_identifier SET note = 'x' WHERE status = 'WRONG'$q$, 'has ended', 'and a number that has ended stays as it is');
 SELECT t.refused($q$DELETE FROM part_identifier$q$, 'permission denied', 'nobody removes a number');
 SELECT t.ok((SELECT was = 'ACTIVE' AND status = 'WRONG' AND note = 'Typing mistake' AND changed_by = :'bob' FROM part_identifier_change), 'every change of a number says who, when and why');
@@ -668,7 +669,7 @@ INSERT INTO model_document (component_type_id, file_id, kind, access_level, adde
 BEGIN; SET LOCAL ROLE aeris_app; SELECT t.act(:'A', :'ann');
 INSERT INTO part_label (token, component_instance_id, created_by) VALUES (:'old', :'ibat', :'ann');
 SELECT t.refused(format('INSERT INTO part_label (token, component_instance_id, created_by) VALUES (%L, %L, %L)', :'new', :'ibat', :'ann'), 'one_label_works', 'a battery has one label that works');
-SELECT t.refused($q$UPDATE part_label SET token = 'CCCCCCCCCCCCCCCCCCCCCCCCCC' WHERE token = 'AAAAAAAAAAAAAAAAAAAAAAAAAA'$q$, 'ends once', 'nobody gives a label another code');
+SELECT t.refused($q$UPDATE part_label SET token = 'CCCCCCCCCCCCCCCCCCCCCCCCCC' WHERE token = 'AAAAAAAAAAAAAAAAAAAAAAAAAA'$q$, 'permission denied', 'nobody gives a label another code');
 SELECT t.refused($q$UPDATE part_label SET voided_at = now() WHERE token = 'AAAAAAAAAAAAAAAAAAAAAAAAAA'$q$, 'check constraint', 'a label does not end without a person and a reason');
 SELECT t.refused($q$DELETE FROM part_label$q$, 'permission denied', 'nobody removes one');
 INSERT INTO access_grant (id, component_instance_id, grantor_organisation_id, grantee_organisation_id, purpose, can_add_evidence, valid_from, valid_to, granted_by)
@@ -855,6 +856,43 @@ SELECT t.ok((SELECT count(*) FROM part_standing WHERE test_id IS NOT NULL AND as
 SELECT t.ok((SELECT string_agg(tablename, ' ' ORDER BY tablename) FROM pg_tables WHERE schemaname = 'public' AND NOT rowsecurity) =
     'background_job evidence_property history_alarm history_checkpoint system_alert test_protocol uptime_day',
     'only shared lists and system logs have no row rules (a new table must be added here on purpose)');
+-- What the program may change or remove, value by value, and who keeps what was there before. A new right fails here until
+-- somebody has thought about it.
+CREATE TABLE t.kept (what text, how text);
+INSERT INTO t.kept VALUES
+    ('access_grant: revoked_at revoked_by', 'a permission ends once, and another one is another row'),
+    ('answered_request: answer', 'the first answer to a request that comes twice; it goes after two days'),
+    ('battery_model: all', 'battery_model_history'),
+    ('battery_model_source: remove', 'battery_model_history'),
+    ('battery_unit: all', 'battery_unit_history'),
+    ('component_installation: removed_lifecycle_version valid_to', 'what goes in comes out once'),
+    ('component_instance: public_code version', 'the old code becomes a part_identifier'),
+    ('component_type: manufacturer manufacturer_part_number name type_code version', 'battery_model_history, or setting_change'),
+    ('drone: fleet_id lifecycle_version public_code serial_number status', 'drone_change'),
+    ('evidence_source: active calibrated_until calibration_reference', 'setting_change'),
+    ('fleet: name', 'setting_change'),
+    ('import_batch: finished_at finished_by rows_added rows_already_known rows_read rows_refused status taken_back_at taken_back_by taken_back_reason', 'a file goes one way'),
+    ('invitation: expires_at', 'an invitation ends once'),
+    ('lesson: answered_at answered_by cause change', 'a lesson is answered once'),
+    ('membership: ended_at ended_by', 'a membership ends once, and another role is another row'),
+    ('model_document: access_level added_at added_by kind removed_at removed_by', 'the file itself says when it came, and it stays'),
+    ('organisation: name partner_code', 'setting_change'),
+    ('part_identifier: note status', 'part_identifier_change'),
+    ('part_label: void_reason voided_at voided_by', 'a label ends once'),
+    ('product_model: maker name version', 'setting_change'),
+    ('product_slot_definition: display_name position, remove', 'setting_change'),
+    ('simulated_flight: landed_at', 'a flight ends once'),
+    ('work_item: about assigned_to closed_at closed_by closed_note due_on status', 'setting_change says who had it, it ends once, and the rest follows from the battery');
+CREATE VIEW t.rights AS SELECT x.name || ': ' || concat_ws(', ', x.change, x.remove) AS what FROM (
+    SELECT c.relname AS name, CASE WHEN has_table_privilege('aeris_app', c.oid, 'DELETE') THEN 'remove' END AS remove, CASE WHEN has_table_privilege('aeris_app', c.oid, 'UPDATE') THEN 'all'
+           ELSE (SELECT string_agg(a.attname, ' ' ORDER BY a.attname) FROM pg_attribute a WHERE a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped AND has_column_privilege('aeris_app', c.oid, a.attnum, 'UPDATE')) END AS change
+      FROM pg_class c WHERE c.relkind = 'r' AND c.relnamespace = 'public'::regnamespace) x WHERE coalesce(x.change, x.remove) IS NOT NULL;
+SELECT t.ok(d.found IS NULL, 'nothing that the program may change forgets what was there before' || coalesce('. Look at ' || d.found, ''))
+  FROM (SELECT string_agg(coalesce(r.what, 'gone: ' || k.what), '; ') AS found FROM t.rights r FULL JOIN t.kept k ON k.what = r.what WHERE r.what IS NULL OR k.what IS NULL) d;
+SELECT t.refused($q$UPDATE part_identifier SET value = 'SN-78'$q$, 'never changed', 'not even the owner of the database writes over a number');
+SELECT t.refused($q$UPDATE part_label SET token = 'CCCCCCCCCCCCCCCCCCCCCCCCCC'$q$, 'ends once', 'or over a label');
+SELECT t.refused($q$UPDATE setting_change SET after = 'x'$q$, 'history', 'or over the past of an organisation');
+
 SELECT t.ok(NOT EXISTS (SELECT 1 FROM (SELECT string_agg(proname, ' = ' ORDER BY proname) AS same FROM pg_proc WHERE pronamespace = 'public'::regnamespace AND prolang IN (SELECT oid FROM pg_language WHERE lanname IN ('sql', 'plpgsql'))
     GROUP BY regexp_replace(lower(prosrc), '\s+', '', 'g'), proargtypes HAVING count(*) > 1) x), 'no question to the database is written twice');
 SELECT 'ALL ' || last_value || ' CHECKS PASSED' FROM t.n;

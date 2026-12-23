@@ -25,7 +25,8 @@ The parts, the words, the pages, and what happens behind them. Why it is like th
 | --- | --- | --- | --- |
 | Organisation | `organisation` | `organisation` | A company or group that uses AERIS |
 | Person | `person` | `person` | An account at the sign-in service |
-| Member | `membership` | `membership` | A person inside an organisation, with one role |
+| Member | `membership` | `membership` | A person inside an organisation, with one role. Another role or other fleets are a new row that follows the old one |
+| Change | `SETTING` | `setting_change` | A name, a certificate or a place that is different now, with what was there before |
 | Fleet | `fleet` | `fleet` | A group of drones |
 | Drone | `drone` | `drone`, `drone_change` | One aircraft |
 | Drone model | `droneModel` | `product_model`, `product_slot_definition` | A kind of drone, with its places for batteries and motors |
@@ -111,6 +112,7 @@ Every page is a screen in `website/src/screens` that gets everything as properti
 | `/find` | No page: what the search of every page asks while somebody types | `Search` |
 | `/settings/account` | The own name, password, second step, and where one is signed in | `AccountScreen` |
 | `/settings/people` and its neighbours | The organisation, people, fleets, sharing, test devices, protocols | `OrganisationScreen`, `PeopleScreen`, `PersonScreen`, `FleetsScreen`, `SharedScreen`, `DevicesScreen`, `ProtocolsScreen` |
+| `/settings/changes` | What changed around the batteries and drones: who came or left, roles, fleets, names, certificates of test devices, models. Each with who, when, and what was there before | `HistoryScreen` |
 | `/join`, `/join/<secret>` | Create an organisation, or accept an invitation | `JoinScreen`, `InvitationScreen` |
 | `/scan` | Phone: the camera reads a label. `?in=<battery>` looks for the one that comes out, `?drone=<drone>&slot=<place>` for the one that goes in | `ScanScreen` |
 | `/scan/type` | The same without a camera: the first 16 letters of the code, or the number on the plate | `TypeCodeScreen` |
@@ -224,7 +226,7 @@ The nine principles of [how AERIS learns](learning/README.md) hold for the produ
 | --- | --- |
 | Never the same mistake twice | A to-do shows a problem, the tests show its cause, a person decides, and later AERIS asks how it turned out. When the same slip is corrected three times, with one device or by one person, AERIS asks for its cause and for what changes, and says so when it comes back |
 | Everything can change | A method and a protocol have versions. A new one gives new results, and the old results stay with the version that made them |
-| The whole history | Nothing is overwritten or deleted, and a seal proves it |
+| The whole history | Nothing is overwritten or deleted. For batteries and drones, a seal proves it. For people, names, devices and models, one page shows who changed what ([decision 73](decisions/0073-the-organisation-keeps-its-past-too.md)) |
 | Why, and why not | A decision keeps the reason, what else was possible, why not that, and what was known on that day |
 | An open mind | Next to a result stands what speaks against it: a test that says something else, a remark, a value that is missing. A colleague can write another opinion next to a decision |
 | Nothing is hidden | Every number leads to its test, its method, its device and its person. The mistakes, the decisions and the measurements of AERIS itself stand in its repository |
@@ -334,6 +336,7 @@ The name that a customer sees stands in one place, `src/text/product.ts` and `ae
 | --- | --- |
 | Part history, tests, decisions, seals | as long as the part exists, and 10 years after it is retired |
 | Photos and reports | same as the test they belong to |
+| Who belonged to an organisation, with which role and fleets, and what changed in its settings | as long as the organisation exists |
 | Files that belong to nothing | 7 days |
 | A file with tests that nobody added | 7 days |
 | The way of a simulated flight | 30 days. Its summary stays in the history of the battery |

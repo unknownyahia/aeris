@@ -76,11 +76,30 @@ public final class Contract {
 
     /** The smallest body that the contract accepts, or nothing when an address takes no JSON. */
     public static Optional<Object> smallestBody(String address) {
+        return body(address, false);
+    }
+
+    /** The same with everything that may be left out. */
+    public static Optional<Object> wholeBody(String address) {
+        return body(address, true);
+    }
+
+    private static Optional<Object> body(String address, boolean whole) {
         if (!(at(address).get("requestBody") instanceof Map<?, ?> body)) return Optional.empty();
         Map<String, Object> content = map(resolve(map(body)), "content");
         return content.containsKey("application/json")
-                ? Optional.of(smallest(map(map(content.get("application/json")).get("schema"))))
+                ? Optional.of(made(map(map(content.get("application/json")).get("schema")), whole))
                 : Optional.empty();
+    }
+
+    /** The names that may stand behind the question mark. */
+    public static List<String> questions(String address) {
+        if (!(at(address).get("parameters") instanceof List<?> all)) return List.of();
+        return all.stream()
+                .map(p -> resolve(map(p)))
+                .filter(p -> "query".equals(p.get("in")))
+                .map(p -> String.valueOf(p.get("name")))
+                .toList();
     }
 
     /** What has to stand behind the question mark, for example `?form=AAS`. Mostly nothing. */
@@ -91,40 +110,41 @@ public final class Contract {
                         .map(p -> resolve(map(p)))
                         .filter(p -> "query".equals(p.get("in")))
                         .filter(p -> Boolean.TRUE.equals(p.get("required")))
-                        .map(p -> p.get("name") + "=" + smallest(map(p.get("schema"))))
+                        .map(p -> p.get("name") + "=" + made(map(p.get("schema")), false))
                         .collect(Collectors.joining("&"));
         return asked.isEmpty() ? "" : "?" + asked;
     }
 
-    private static Object smallest(Map<String, Object> schema) {
+    /** A value that fits: only what has to be there, or everything (`whole`). */
+    private static Object made(Map<String, Object> schema, boolean whole) {
         Map<String, Object> rule = resolve(schema);
         for (String several : List.of("oneOf", "anyOf"))
-            if (rule.get(several) instanceof List<?> choices) return smallest(map(choices.get(0)));
+            if (rule.get(several) instanceof List<?> choices)
+                return made(map(choices.get(0)), whole);
         if (rule.get("allOf") instanceof List<?> all) {
             Map<String, Object> together = new LinkedHashMap<>();
-            for (Object one : all) together.putAll(map(smallest(map(one))));
+            for (Object one : all) together.putAll(map(made(map(one), whole)));
             return together;
         }
         if (rule.get("enum") instanceof List<?> allowed) return allowed.get(0);
         Object type = rule.get("type") instanceof List<?> list ? list.get(0) : rule.get("type");
-        int least = rule.get("minItems") instanceof Integer n ? n : 0;
+        int least = rule.get("minItems") instanceof Integer n ? n : whole ? 1 : 0;
         return switch (String.valueOf(type)) {
             case "string" -> word(rule);
             case "boolean" -> true;
             case "integer", "number" -> rule.getOrDefault("minimum", 1);
             case "array" ->
                     IntStream.range(0, least)
-                            .mapToObj(i -> smallest(map(rule.get("items"))))
+                            .mapToObj(i -> made(map(rule.get("items")), whole))
                             .toList();
             default -> {
                 Map<String, Object> known = map(rule.getOrDefault("properties", Map.of()));
-                Map<String, Object> made = new LinkedHashMap<>();
-                if (rule.get("required") instanceof List<?> needed)
-                    for (Object name : needed)
-                        made.put(
-                                String.valueOf(name),
-                                smallest(map(known.get(String.valueOf(name)))));
-                yield made;
+                Map<String, Object> filled = new LinkedHashMap<>();
+                List<?> needed = rule.get("required") instanceof List<?> all ? all : List.of();
+                known.forEach((name, one) -> {
+                    if (whole || needed.contains(name)) filled.put(name, made(map(one), whole));
+                });
+                yield filled;
             }
         };
     }
@@ -142,7 +162,8 @@ public final class Contract {
         if (made != null) return made;
         int least = rule.get("minLength") instanceof Integer n ? n : 1;
         if (!(rule.get("pattern") instanceof String pattern)) return "w".repeat(Math.max(3, least));
-        for (String word : List.of("QA", "QAR", "A1", "2026-01", "0".repeat(26), "0".repeat(64)))
+        for (String word :
+                List.of("QA", "QAR", "A1", "2026-01", "7440-48-4", "0".repeat(26), "0".repeat(64)))
             if (word.matches(pattern)) return word;
         throw new IllegalStateException("Add a word for the pattern " + pattern);
     }

@@ -4,6 +4,32 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 63. Inputs that nobody types made AERIS stumble
+2026-12-24. Found by a check. Behind it: only the good case. Areas: backend.
+
+**What happened.** A text with the sign U+0000 in it, one half of a sign that needs two, the year 999,999,999, or a broken letter behind the question mark: AERIS answered "Something went wrong" instead of naming the place that is wrong. Nothing was saved and nobody saw anything, but each of these would have called somebody for an alert.
+
+**Why.** Every address had tests for the wrong inputs that we could think of. These came out when a program tried 8,300 strange ones, at every address and in every place.
+
+**What we changed.** One place looks at each text and each time that comes in, and refuses what no database can keep. An address that nobody can read is refused in the same words as every other mistake.
+
+**What stops it.** [`everyAddress`](../../backend/src/test/java/aeris/shared/StrangeInputTest.java) takes the addresses and their shapes from the API file, so a new one is tried without telling anybody.
+
+**What we learned.** Nobody can think of all wrong inputs. A program does not have to think of them, it can try them.
+
+## 62. AERIS promised to forget nothing, and forgot five things
+2026-12-24. Found in a review. Behind it: believed and not looked. Areas: database, backend.
+
+**What happened.** "Nothing is ever written over" was true for batteries and drones. A look at all tables together found five places where it was not: the name of an organisation, the name of a fleet, the fleets that a person sees, the certificate of a test device, and the places in a drone model.
+
+**Why.** Each table was looked at alone, on the day it was made. Nobody had asked the question about all of them at once. And the program had the right to change every column of fifteen tables, although it changes a few, so nothing stood in its way.
+
+**What we changed.** These five keep their past now, and one page shows it. The rights of the program name every single value that it may change.
+
+**What stops it.** [`nothing that the program may change forgets what was there before`](../../backend/src/test/db/rules.sql) holds a list: each right, and who keeps the past. A new right fails until it has a line there.
+
+**What we learned.** A promise about everything needs a test that looks at everything.
+
 ## 61. A check that somebody stopped left a second AERIS behind
 2026-12-24. Found while building. Behind it: only the good case. Areas: tools.
 

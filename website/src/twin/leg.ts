@@ -39,7 +39,6 @@ export function placeAt(leg: Leg, at: number): Place {
   };
 }
 export const chargeAt = (leg: Leg, at: number) => Math.max(0, leg.charge - leg.drain * passed(leg, at));
-export const isOver = ({ until }: Leg, at: number) => until !== null && Date.parse(until) <= at;
 
 /** The way of a leg as points, close enough together for a smooth line. */
 export function pointsOf(leg: Leg, end: number): Place[] {

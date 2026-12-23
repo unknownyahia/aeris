@@ -235,6 +235,10 @@ class WorkApiTest extends ApiTest {
         String id = as(sami).get("/me").expect(200).text("id");
         Answer given = as(owner).patch("/work-items/" + test, Map.of("assignedTo", id)).expect(200);
         assertEquals("Sami in the workshop", given.text("assignedTo.name"));
+        assertEquals(
+                as(owner).get("/me").expect(200).text("id"),
+                as(sami).get("/work-items/" + test).expect(200).text("given.by.id"),
+                "Sami sees who gave it to him");
         assertFalse(given.at("mine").asBoolean());
         assertEquals(1, as(owner).get("/me").expect(200).at("openWork").asInt());
         assertEquals(1, as(sami).get("/me").expect(200).at("openWork").asInt());

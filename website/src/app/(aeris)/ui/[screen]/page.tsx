@@ -131,6 +131,9 @@ const screens: Record<string, () => ReactNode> = {
   "to-do-read": () => (
     <ToDoScreen {...{ who, now }} item={sample.work.items[7]} {...toDo} mayChange={false} />
   ),
+  "to-do-given": () => (
+    <ToDoScreen {...{ who, now }} item={sample.work.items[6]} {...toDo} mayChange={false} />
+  ),
   "to-do-done": () => (
     <ToDoScreen
       {...{ who, now }}
@@ -439,6 +442,15 @@ const screens: Record<string, () => ReactNode> = {
       next={null}
       older={false}
       integrity={sample.integrity}
+    />
+  ),
+  changes: () => (
+    <HistoryScreen
+      {...{ who, now }}
+      of={{ kind: "organisation" }}
+      entries={sample.changes}
+      next="more"
+      older={false}
     />
   ),
   parts: () => <PartsScreen {...{ who, now }} batteries={sample.batteries} changed={sample.changed} />,

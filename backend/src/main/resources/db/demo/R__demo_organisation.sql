@@ -14,8 +14,8 @@ INSERT INTO person (id, issuer, subject, display_name, email) VALUES
     ('0a000000-0000-7000-8000-0000000000a5', '${demo_issuer}', '0a000000-0000-4000-8000-0000000000a5', 'Omar Farouk', 'omar@demo.invalid'),
     ('0a000000-0000-7000-8000-0000000000a6', '${demo_issuer}', '0a000000-0000-4000-8000-0000000000a6', 'Hana Saleh', 'hana@demo.invalid')
 ON CONFLICT DO NOTHING;
-INSERT INTO membership (id, organisation_id, person_id, role, granted_at)
-SELECT m.id::uuid, o.id, m.person::uuid, m.role, o.created_at FROM (VALUES
+INSERT INTO membership (id, organisation_id, person_id, role, granted_at, granted_by)
+SELECT m.id::uuid, o.id, m.person::uuid, m.role, o.created_at, CASE WHEN m.role <> 'OWNER' THEN '0a000000-0000-7000-8000-0000000000a1'::uuid END FROM (VALUES
     ('0a000000-0000-7000-8000-0000000001a1', '0a000000-0000-7000-8000-000000000001', '0a000000-0000-7000-8000-0000000000a1', 'OWNER'),
     ('0a000000-0000-7000-8000-0000000001a2', '0a000000-0000-7000-8000-000000000001', '0a000000-0000-7000-8000-0000000000a2', 'FLEET_MANAGER'),
     ('0a000000-0000-7000-8000-0000000001a3', '0a000000-0000-7000-8000-000000000001', '0a000000-0000-7000-8000-0000000000a3', 'TECHNICIAN'),

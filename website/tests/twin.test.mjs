@@ -7,7 +7,7 @@ import { frontend, load, show } from "./load.mjs";
 
 const read = (file) => fs.readFileSync(path.join(frontend, "..", file), "utf8");
 const legOf = load("twin/leg.ts");
-const { placeAt, chargeAt, isOver, pointsOf, ServerClock } = legOf;
+const { placeAt, chargeAt, pointsOf, ServerClock } = legOf;
 const sample = load("screens/samples.ts");
 const { who, may, now, drone, flights } = sample;
 const near = (is, should, why) => assert.ok(Math.abs(is - should) < 1e-5, `${why}: ${is}, not ${should}`);
@@ -50,7 +50,6 @@ test("a straight way needs two points, and a curve one for every five degrees", 
   assert.equal(pointsOf(leg({ turn: 60 }, 3), end).length, 2, "it turns on the spot");
   const [first, last] = pointsOf(leg({ forward: 5 }, 3), end);
   assert.deepEqual([first.north, last.north], [0, 15], "it ends where the leg ends");
-  assert.ok(isOver(leg({}, 3), end) && !isOver({ ...leg({}, 3), until: null }, end));
 });
 test("the clock follows the message that took the shortest way", () => {
   let own = 1_000_000;
