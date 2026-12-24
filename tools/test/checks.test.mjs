@@ -28,6 +28,13 @@ test("on every computer, the tests get a database of their own that asks for a p
   assert.deepEqual([...code.matchAll(/process\.env\.(AERIS_\w+)/g)].map(([, name]) => name), ["AERIS_POSTGRES_BIN"]);
 });
 
+test("the database of the tests has its users before any part of the checks needs them", () => {
+  const code = fs.readFileSync(path.join(root, "tools/lib/database.mjs"), "utf8");
+  const [, start, rest] = code.split(/^export async function (?=startDatabase|fillDatabase)/m);
+  assert.match(start, /sql\("postgres", fs\.readFileSync\(path\.join\(root, "backend\/db\/roles\.sql"\)/);
+  assert.doesNotMatch(rest.split(/^export /m)[0], /roles\.sql/, "no single part brings them along, because then the others would lean on it");
+});
+
 test("a check that failed shows the test that failed, wherever it stands in the log", () => {
   const one = (n, name) => `ok ${n} - ${name}\n  ---\n  duration_ms: 1\n  ...`;
   const log = [one(1, "good"), `not ${one(2, "the wheel is round")}`, ...Array.from({ length: 90 }, (_, i) => one(i + 3, "good"))].join("\n");
