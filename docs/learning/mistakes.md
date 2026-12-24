@@ -4,6 +4,19 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 78. Eighty tests that had passed hid the one that had failed
+2026-12-24. Found by a check. Behind it: only the good case. Areas: tools.
+
+**What happened.** A check failed on GitHub, and AERIS showed what it always shows then: the useful part of the log. There stood 80 tests that had passed, and not the one that had failed.
+
+**Why.** Node 22 writes the results of its tests in one form and Node 24 in another. AERIS looks for the failed ones in the first form. This computer has Node 22, and GitHub has Node 24.
+
+**What we changed.** AERIS asks Node for the one form, whatever its version.
+
+**What stops it.** [`a check that failed shows the test that failed, whatever the version of Node`](../../tools/test/checks.test.mjs)
+
+**What we learned.** What a program says when nobody has asked for a form can change with every version.
+
 ## 77. A check failed now and then, because two clocks were not of one opinion
 2026-12-24. Found by a check. Behind it: only the good case. Areas: backend.
 

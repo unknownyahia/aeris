@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { countJavaTests, groupsFor } from "../lib/checks.mjs";
+import { countJavaTests, groupsFor, oneForm } from "../lib/checks.mjs";
 import { findSecrets } from "../lib/secrets.mjs";
 import { run, why } from "../lib/shell.mjs";
 
@@ -49,7 +49,9 @@ test("whoever has just cloned AERIS can type ./aeris start, and GitHub starts it
   const { out } = run("git", ["ls-files", "--stage", "aeris", "backend/mvnw"], { cwd: root });
   assert.deepEqual(out.trim().split("\n").map((line) => `${line.slice(0, 6)} ${line.split("\t")[1]}`), ["100755 aeris", "100755 backend/mvnw"], "Linux and Mac run a file only when Git says that it is a program");
   const workflow = fs.readFileSync(path.join(root, ".github/workflows/checks.yml"), "utf8");
-  assert.equal(workflow.match(/run: \.\/aeris /g).length, 4);
+  const jobs = workflow.split("\njobs:\n")[1].split(/^  (?=\w+:$)/m).slice(1);
+  assert.ok(jobs.length > 3);
+  for (const job of jobs) assert.match(job, /run: \.\/aeris /, job.slice(0, 20));
   assert.doesNotMatch(workflow, /node tools/, "no way that no person takes");
 });
 
@@ -58,6 +60,21 @@ test("a check that failed shows the test that failed, wherever it stands in the 
   const log = [one(1, "good"), `not ${one(2, "the wheel is round")}`, ...Array.from({ length: 90 }, (_, i) => one(i + 3, "good"))].join("\n");
   assert.equal(why(log), `not ${one(2, "the wheel is round")}`);
   assert.equal(why("first\nlast\n", 1), "last");
+});
+
+test("a check that failed shows the test that failed, whatever the version of Node", () => {
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "aeris-why-"));
+  try {
+    const good = Array.from({ length: 90 }, (_, i) => `test("good ${i}", () => {});`).join("\n");
+    fs.writeFileSync(path.join(folder, "wheel.test.mjs"), `import { test } from "node:test";\n${good}\ntest("the wheel is round", () => { throw new Error("It is square"); });\n`);
+    // Node does not run tests inside of tests, unless it does not know about it.
+    const { code, out } = run(process.execPath, ["--test", "wheel.test.mjs"], { cwd: folder, env: { ...oneForm, NODE_TEST_CONTEXT: undefined } });
+    assert.equal(code, 1);
+    assert.match(why(out), /^ *not ok 91 - the wheel is round\n[\s\S]*It is square/m);
+    assert.doesNotMatch(why(out), /good/);
+  } finally {
+    fs.rmSync(folder, { recursive: true, force: true });
+  }
 });
 
 test("the scanner finds keys and ignores placeholders", () => {

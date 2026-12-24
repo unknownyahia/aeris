@@ -22,6 +22,9 @@ export function groupsFor(files) {
 }
 export const allGroups = ["safety", "tools", "website", "backend"];
 
+/** The tests speak in one form, whatever the version of Node. `why` looks in it for the one that failed. */
+export const oneForm = { NODE_OPTIONS: "--test-reporter=tap" };
+
 /**
  * Runs the checks and prints one line for each. Returns what failed, with the useful end of its log.
  * A step returns {code, text, note}. `soft` steps only warn, for example when a server cannot be reached.
@@ -60,6 +63,7 @@ async function allChecks(root, shared, { groups = allGroups, say = console.log, 
   const cache = path.join(root, ".aeris");
   fs.mkdirSync(path.join(cache, "logs"), { recursive: true });
   const env = {
+    ...oneForm,
     npm_config_cache: path.join(cache, "npm"),
     npm_config_fund: "false",
     npm_config_update_notifier: "false",
