@@ -3,7 +3,6 @@ package aeris.views.application;
 import aeris.drones.api.PlacesChanged;
 import aeris.evidence.api.TestsStored;
 import aeris.evidence.api.TestsTakenBack;
-import aeris.flight.api.FlightNow;
 import aeris.flight.api.Flights;
 import aeris.flight.api.LegBegan;
 import aeris.flight.api.LegNews;
@@ -42,7 +41,10 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  */
 @Component
 public class LiveDrone {
-    /** Something is sent at least so often, because programs in between close a line on which nothing happens. */
+    /**
+     * Something is sent at least so often. Programs in between close a line on which nothing happens, and a page that
+     * hears nothing for longer knows that its line is broken (website/src/twin/live.ts).
+     */
     private static final Duration SIGN_OF_LIFE = Duration.ofSeconds(15);
 
     private static final int MOST = 200;
@@ -55,6 +57,9 @@ public class LiveDrone {
 
     /** What is in the drone, or what is known about it, is different now. The page reads it again. */
     public record Changed(Instant now) {}
+
+    /** Nothing new. */
+    public record Here(Instant now) {}
 
     private record News(String name, Object data) {}
 
@@ -88,7 +93,7 @@ public class LiveDrone {
     }
 
     /** @param person who listens. Only for counting */
-    public SseEmitter listen(UUID drone, String person) {
+    public SseEmitter listen(UUID drone, String person) throws IOException {
         boolean ours = flights.look(drone).ours();
         long mine = listeners.stream().filter(l -> l.person().equals(person)).count();
         if (listeners.size() >= MOST || mine >= OF_ONE)
@@ -97,13 +102,12 @@ public class LiveDrone {
         SseEmitter line = new SseEmitter(longest.plusSeconds(30).toMillis());
         BlockingQueue<News> news = new LinkedBlockingQueue<>(ROOM);
         Listener[] me = new Listener[1];
-        FlightNow[] first = new FlightNow[1];
         Thread thread =
                 Thread.ofVirtual()
                         .name("live")
                         .unstarted(() -> {
                             try {
-                                talk(line, first[0], news);
+                                talk(line, news);
                             } finally {
                                 listeners.remove(me[0]);
                             }
@@ -113,8 +117,15 @@ public class LiveDrone {
         // twice does no harm, because it has a number.
         listeners.add(me[0]);
         try {
-            first[0] = flights.look(drone);
-        } catch (RuntimeException problem) {
+            // The thread of the request says the first word, together with the head of the answer.
+            // If the other thread did, both would write the head at once, and some answers would
+            // lose a part of it or never leave.
+            line.send(
+                    SseEmitter.event()
+                            .name("flight")
+                            .reconnectTime(1000)
+                            .data(flights.look(drone)));
+        } catch (IOException | RuntimeException problem) {
             listeners.remove(me[0]);
             throw problem;
         }
@@ -125,18 +136,15 @@ public class LiveDrone {
         return line;
     }
 
-    private void talk(SseEmitter line, FlightNow first, BlockingQueue<News> news) {
+    private void talk(SseEmitter line, BlockingQueue<News> news) {
         Instant end = clock.instant().plus(longest);
         try {
-            line.send(SseEmitter.event().name("flight").reconnectTime(1000).data(first));
             while (clock.instant().isBefore(end)) {
                 long left = Duration.between(clock.instant(), end).toMillis();
                 News next =
                         news.poll(Math.min(left, SIGN_OF_LIFE.toMillis()), TimeUnit.MILLISECONDS);
-                line.send(
-                        next == null
-                                ? SseEmitter.event().comment("still here")
-                                : SseEmitter.event().name(next.name()).data(next.data()));
+                if (next == null) next = new News("here", new Here(now()));
+                line.send(SseEmitter.event().name(next.name()).data(next.data()));
             }
             line.complete();
         } catch (InterruptedException over) {
