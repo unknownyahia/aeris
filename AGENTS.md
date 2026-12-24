@@ -21,6 +21,6 @@ People may read it, too. AERIS is a personal project, and most of it was written
 
 ## Before you say that something is done
 
-- `./aeris check` runs everything: about five minutes. `website`, `backend` or `tools` behind it runs one part.
+- `./aeris check` runs everything: about ten minutes. `website`, `backend` or `tools` behind it runs one part.
 - `./aeris start --check` starts a second AERIS in Docker, uses it like people do, and removes it again. With `--browser` behind it, a real browser does that, on every page.
 - `./aeris measure` says how fast it is with a thousand drones.
