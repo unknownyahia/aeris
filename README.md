@@ -1,10 +1,12 @@
 # AERIS
 
+[![The checks of the newest version](https://github.com/unknownyahia/aeris/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/unknownyahia/aeris/actions/workflows/checks.yml)
+
 **How much life is left in a drone battery, how sure is that, and what should happen to it next?**
 
 The battery of a large farm drone can weigh more than ten kilograms, and it gets weaker with every flight. At some point somebody has to decide: keep flying it, give it an easier job on the ground, repair it, or recycle it. AERIS is a web app for that person. It turns a test on the bench into one number, says how sure this number is and what speaks against it, and keeps the decision together with its reasons. Three months later it asks how it turned out.
 
-![Two minutes through AERIS. The work queue with the weakest battery on top. That battery: 56% left, what supports the number, what speaks against it, and the whole calculation. A decision with its reasons, and how earlier decisions turned out. The fleet, and a drone in 3D whose battery is lifted out. A phone that scans a label and swaps the battery, while the page of the drone changes from red to green. A test that waits on the phone until there is a signal. A file with twelve tests, looked at row by row. The history of a battery. A simulated flight over a farm that a colleague stops. A battery shared with a repair shop. What a stranger sees behind the label, in English and Arabic. The battery passport. All batteries by night, and the same page in Arabic](docs/pictures/aeris.gif)
+![Two minutes through AERIS. The work queue with the weakest battery on top. That battery: 56% left, what supports the number, what speaks against it, and the whole calculation. A decision with its reasons, and how earlier decisions turned out. The fleet, and a drone in 3D whose battery is lifted out. The phone of the technician, where this decision stands as work to do: he scans a label and swaps the battery, and the page of the drone changes from red to green. A test that waits on the phone until there is a signal. A file with twelve tests, looked at row by row. The history of a battery. A simulated flight over a farm that a colleague stops. A battery shared with a repair shop. What a stranger sees behind the label, in English and Arabic. The battery passport. All batteries by night, and the same page in Arabic](docs/pictures/aeris.gif)
 
 *Two minutes, from the first page to the passport. Every person, drone and battery in it is made up, and the flight is simulated.*
 
@@ -24,7 +26,7 @@ The first start builds everything and takes about ten minutes. After that it tak
 | Sign in as | and try this |
 | --- | --- |
 | **noor**, who runs the fleet | Press "Decide now" on the first page. Then open drone AX-07 and lift out its battery |
-| **sami**, a technician | Open AX-07 and fly it with the arrow keys and W, A, S, D. Open a second browser as noor, watch him, and stop him |
+| **sami**, a technician | See what noor's decision put into his queue. Then open AX-07 and fly it with the arrow keys and W, A, S, D. Open a second browser as noor, watch him, and stop him |
 | **hana**, from a repair shop | See that she finds exactly one battery: the one that was shared with her |
 
 `./aeris stop` ends it and keeps the data.
@@ -32,7 +34,7 @@ The first start builds everything and takes about ten minutes. After that it tak
 ## What it does
 
 - **One number that somebody can check.** Measured capacity divided by capacity when new, with its plus and minus. There is no number without a real test, a calibrated device and a protocol that somebody has read. Next to it stands what supports it, and what could speak against it.
-- **A person decides.** AERIS suggests nothing. It asks why, what else was possible and why not that, and after 90 days it asks how it went.
+- **A person decides.** AERIS suggests nothing. It asks why, what else was possible and why not that. What has to leave a drone becomes work for the technician, and after 90 days AERIS asks how it went.
 - **A history that nobody can change quietly.** Every record carries the fingerprint of the one before. A wrong test is crossed out and stays, with the right one next to it.
 - **A phone at the bench.** The camera reads the label. A swap takes three taps. Without a signal, everything waits on the phone and goes out once.
 - **A drone in 3D, and in the air.** Every battery and motor can be lifted out. A simulated drone flies over a farm with two sticks, everybody sees it live, and a colleague can stop it. It is marked as simulated wherever it appears.
