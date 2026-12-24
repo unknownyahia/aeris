@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # At the moment when the repository becomes public, and whenever somebody presses "Run workflow".
+  public:
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
