@@ -1,4 +1,5 @@
 [
   {"on":"2026-12-23","version":"1.0.0-draft","computer":"2 x Intel(R) Xeon(R) Processor @ 2.10GHz, 8 GB, Linux","numbers":{"start":64,"signIn":149,"list":306,"battery":360,"rush":12,"test":137,"weight":225,"history":10,"memory":2309,"restore":14,"home":8477}},
-  {"on":"2026-12-24","version":"1.0.0-draft","computer":"2 x Intel(R) Xeon(R) Processor @ 2.10GHz, 8 GB, Linux","numbers":{"start":61,"signIn":186,"list":237,"fleet":203,"battery":194,"home":203,"rush":20,"test":129,"weight":270,"stranger":53,"history":11,"memory":2323,"restore":12}}
+  {"on":"2026-12-24","version":"1.0.0-draft","computer":"2 x Intel(R) Xeon(R) Processor @ 2.10GHz, 8 GB, Linux","numbers":{"start":61,"signIn":186,"list":237,"fleet":203,"battery":194,"home":203,"rush":20,"test":129,"weight":270,"stranger":53,"history":11,"memory":2323,"restore":12}},
+  {"on":"2026-12-24","version":"1.0.0-draft","computer":"2 x Intel(R) Xeon(R) Processor @ 2.10GHz, 8 GB, Linux","numbers":{"start":54,"signIn":156,"list":195,"fleet":222,"battery":173,"home":196,"rush":19,"test":117,"weight":270,"stranger":53,"history":10,"memory":2269,"restore":12}}
 ]
