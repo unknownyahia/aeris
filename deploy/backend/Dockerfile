@@ -1,5 +1,5 @@
 # The backend. Built inside Docker, so the computer needs no Java for "aeris start".
-FROM maven:3.9.16-eclipse-temurin-21-alpine@sha256:308cba8b638ed7e4658cea3f8399066219466211c805f6d5728c3c9c7614661b AS build
+FROM maven:3.10.3-eclipse-temurin-21-alpine@sha256:b89cbcae2f19f63762f2d10964c2e3d87000ad8532ff04c4cebc19ef0d115f2e AS build
 ARG HTTPS_PROXY="" NO_PROXY=""
 WORKDIR /build
 COPY pom.xml ./

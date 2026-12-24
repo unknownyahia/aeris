@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
-import org.springframework.core.io.PathResource;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -123,7 +123,7 @@ class FileController {
                 .contentType(MediaType.parseMediaType(opened.mediaType()))
                 .header(HttpHeaders.CONTENT_DISPOSITION, how.toString())
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")
-                .body(new PathResource(opened.path()));
+                .body(new FileSystemResource(opened.path()));
     }
 
     record Documents(List<ModelDocument> items) {}

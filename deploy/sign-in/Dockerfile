@@ -1,5 +1,5 @@
 # The sign-in service: Keycloak, prepared once so it starts quickly and never changes itself.
-FROM quay.io/keycloak/keycloak:26.8.4@sha256:2fb894a2f22d48cecaf538fa7c552e6cbd8958dbd4f39f5c2718fbdf37778b17 AS build
+FROM quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165 AS build
 ENV KC_DB=postgres KC_HEALTH_ENABLED=true
 # What AERIS does not use is not there at all. "account" would be a second website for people; ours has /settings/account.
 # Some things stay although nobody uses them (organization, web-authn, passkeys, recovery-codes, kerberos): the steps of
@@ -15,7 +15,7 @@ FROM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809
 COPY passwords/ /passwords/
 RUN node /passwords/make-list.mjs /passwords/known.txt
 
-FROM quay.io/keycloak/keycloak:26.8.4@sha256:2fb894a2f22d48cecaf538fa7c552e6cbd8958dbd4f39f5c2718fbdf37778b17
+FROM quay.io/keycloak/keycloak:26.8.4@sha256:d6fa62cdbf02f731d58ecc23d26dc90d3696a7bd839d6452189ad19b454bb165
 COPY --from=passwords /passwords/known.txt /aeris/passwords/
 COPY --from=build /opt/keycloak/ /opt/keycloak/
 COPY start.sh healthy.sh /aeris/

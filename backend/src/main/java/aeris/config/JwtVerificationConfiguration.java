@@ -74,7 +74,11 @@ public class JwtVerificationConfiguration {
         return decoder;
     }
 
-    /** Reads the public keys. Short waits, so a sign-in service that hangs cannot stop the backend. */
+    /**
+     * Reads the public keys. Short waits, so a sign-in service that hangs cannot stop the backend. Spring wants to give
+     * up RestTemplate one day, but its own reader of the keys takes nothing else yet.
+     */
+    @SuppressWarnings("removal")
     static RestTemplate keyClient(String caFile) {
         HttpClient.Builder client =
                 HttpClient.newBuilder()

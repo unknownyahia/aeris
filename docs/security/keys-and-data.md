@@ -75,7 +75,7 @@ How long each thing is kept stands in `docs/how-it-works.md`, "What is kept, and
 
 ## Weak spots in libraries
 
-`aeris check` compares every library with the lists of known weak spots (npm and OSV), and package updates come in every week (`.github/dependabot.yml`).
+`aeris check` compares every library with the lists of known weak spots (npm and OSV), and updates of packages and images are proposed every week (`.github/dependabot.yml`).
 
 | How bad | At the latest |
 | --- | --- |

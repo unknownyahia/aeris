@@ -7,7 +7,7 @@ import aeris.passport.application.PublicPassports.Passport;
 import aeris.shared.web.ApiV3;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
-import org.springframework.core.io.PathResource;
+import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
@@ -44,6 +44,6 @@ class PublicPassportController {
                                 .build()
                                 .toString())
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")
-                .body(new PathResource(document.content()));
+                .body(new FileSystemResource(document.content()));
     }
 }
