@@ -136,6 +136,14 @@ test("Every program in compose.yaml is careful", () => {
     for (const [line] of read(file).matchAll(/^FROM .*$/gm)) assert.match(line, /@sha256:[0-9a-f]{64}/, `${file}: ${line}`);
 });
 
+test("the backend is built with the same Maven and the same Java, in Docker and outside of it", () => {
+  const [, inside, java] = read("deploy/backend/Dockerfile").match(/^FROM maven:([\d.]+)-eclipse-temurin-(\d+)-/m);
+  const [, outside] = read("backend/.mvn/wrapper/maven-wrapper.properties").match(/apache-maven-([\d.]+)-bin/);
+  assert.equal(inside, outside);
+  assert.equal(java, read("backend/pom.xml").match(/<java\.version>(\d+)</)[1]);
+  assert.match(read("deploy/backend/Dockerfile"), new RegExp(`^FROM eclipse-temurin:${java}-`, "m"));
+});
+
 test("Every program gets its own passwords and no others", () => {
   const text = read("deploy/compose.yaml");
   const services = text.slice(text.indexOf("\nservices:"), text.indexOf("\nnetworks:")).split(/\n(?=  [a-z-]+:\n)/).slice(1);
