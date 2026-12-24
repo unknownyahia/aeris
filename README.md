@@ -105,6 +105,10 @@ It is a personal project and not a product. Nobody has certified anything about 
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how the code is written, and [CHANGELOG.md](CHANGELOG.md) what is new.
 
+## Who made it
+
+The idea and the direction are mine. Claude Code was my development tool, and it wrote most of the code and the tests.
+
 ## Licence
 
-[MIT](LICENSE). Made by [unknownyahia](https://github.com/unknownyahia) together with Claude, an AI by Anthropic. The letters are Archivo, B612 Mono and IBM Plex Sans Arabic, under the SIL Open Font License. The official passport forms come from the [IDTA](https://industrialdigitaltwin.org).
+[MIT](LICENSE). The letters are Archivo, B612 Mono and IBM Plex Sans Arabic, under the SIL Open Font License. The official passport forms come from the [IDTA](https://industrialdigitaltwin.org).
