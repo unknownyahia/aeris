@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fillDatabase, hasMigrations, startDatabase, updateDatabase } from "./database.mjs";
 import { findSecrets, savedFiles } from "./secrets.mjs";
-import { clock, run, runLogged, tail, windows } from "./shell.mjs";
+import { clock, run, runLogged, why, windows } from "./shell.mjs";
 import { leavesBehind, migrationProblems, releases } from "./versions.mjs";
 
 const website = "website";
@@ -88,7 +88,7 @@ async function allChecks(root, shared, { groups = allGroups, say = console.log, 
     const failed = result.code !== 0;
     const state = !failed ? "ok    " : soft ? "note  " : "FAILED";
     say(`  ${state} ${title}${result.note ? ` (${result.note})` : ""}, ${clock(Date.now() - started)}`);
-    results.push({ group, title, failed: failed && !soft, warned: failed && soft, text: tail(result.text ?? "", 80), note: result.note });
+    results.push({ group, title, failed: failed && !soft, warned: failed && soft, text: why(result.text ?? ""), note: result.note });
     return !failed;
   };
 

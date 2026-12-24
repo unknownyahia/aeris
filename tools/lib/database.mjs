@@ -17,9 +17,7 @@ export async function startDatabase(root, { onWait = () => {} } = {}) {
   const password = randomBytes(18).toString("hex");
   const folder = path.join(root, ".aeris", "database");
   fs.mkdirSync(folder, { recursive: true });
-  const started = process.env.AERIS_TEST_DATABASE
-    ? existing(process.env.AERIS_TEST_DATABASE)
-    : ((await inDocker(root, name, password, onWait)) ?? (await fromInstallation(folder, name, password)));
+  const started = (await inDocker(root, name, password, onWait)) ?? (await fromInstallation(folder, name, password));
   if (!started || started.problem) {
     return {
       problem:
@@ -49,7 +47,7 @@ export async function startDatabase(root, { onWait = () => {} } = {}) {
     environment(database) {
       return {
         SPRING_DATASOURCE_URL: `jdbc:postgresql://${name}:${started.port}/${database}`,
-        SPRING_DATASOURCE_USERNAME: started.user ?? user,
+        SPRING_DATASOURCE_USERNAME: user,
         SPRING_DATASOURCE_PASSWORD: password,
       };
     },
@@ -59,7 +57,7 @@ export async function startDatabase(root, { onWait = () => {} } = {}) {
         DATABASE_HOST: "127.0.0.1",
         DATABASE_PORT: String(started.port),
         DATABASE_NAME: database,
-        DATABASE_USER: started.user ?? user,
+        DATABASE_USER: user,
         DATABASE_PASSWORD: password,
         PGOPTIONS: "-c role=aeris_web",
       };
@@ -205,18 +203,6 @@ export async function updateDatabase(root, db, name, release, { more = "" } = {}
   const broken = looked.out.split(/\r?\n/).filter((line) => line.startsWith("broken "));
   if (looked.code || broken.length) return { problem: broken.join("\n") || looked.err };
   return { records: Number(looked.out.match(/records (\d+)/)?.[1] ?? 0) };
-}
-
-/** For servers that already run a private test cluster: AERIS_TEST_DATABASE=user@127.0.0.1:port, without a password. */
-function existing(text) {
-  const [, who, port] = text.match(/^(\w+)@127\.0\.0\.1:(\d+)$/) ?? [];
-  if (!port) return { problem: "AERIS_TEST_DATABASE must look like user@127.0.0.1:port" };
-  return {
-    user: who,
-    port,
-    sql: (database, input) => run("psql", ["-h", "127.0.0.1", "-p", port, "-U", who, "-d", database, ...psqlOptions], { input }),
-    stop: () => {},
-  };
 }
 
 async function waitFor(test, seconds = 60) {

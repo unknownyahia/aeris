@@ -393,7 +393,7 @@ const commands = {
     line(java.home, "Java 21", java.version, "winget install EclipseAdoptium.Temurin.21.JDK");
     const docker = run("docker", ["info", "--format", "{{.OSType}}"], { timeout: 20_000 });
     line(
-      !docker.code || process.env.AERIS_TEST_DATABASE || process.env.AERIS_POSTGRES_BIN,
+      !docker.code || process.env.AERIS_POSTGRES_BIN,
       "Docker, for the throwaway test database",
       docker.code ? "not running" : "running",
       docker.missing ? "winget install Docker.DockerDesktop" : 'start "Docker Desktop" and wait until it says it is running',

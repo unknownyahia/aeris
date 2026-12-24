@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { countJavaTests, groupsFor } from "../lib/checks.mjs";
 import { findSecrets } from "../lib/secrets.mjs";
-import { run } from "../lib/shell.mjs";
+import { run, why } from "../lib/shell.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -18,6 +18,21 @@ test("no page and no tool clears the containers or the data of other programs on
   const clears = /docker\W+(?:system|container|volume|network)\W+prune/;
   for (const way of ["docker system prune", 'docker(["volume", "prune"])', 'run("docker", ["container", "prune", "-f"])']) assert.match(way, clears);
   assert.deepEqual(files.filter((file) => clears.test(fs.readFileSync(path.join(root, file), "utf8"))).filter((file) => file !== "tools/test/checks.test.mjs"), []);
+});
+
+test("on every computer, the tests get a database of their own that asks for a password", () => {
+  const code = fs.readFileSync(path.join(root, "tools/lib/database.mjs"), "utf8");
+  assert.match(code, /POSTGRES_PASSWORD=\$\{password\}/, "in Docker");
+  assert.match(code, /"-A", "scram-sha-256"/, "with an installed PostgreSQL");
+  // Only where the programs are may come from outside, never a server that is running already.
+  assert.deepEqual([...code.matchAll(/process\.env\.(AERIS_\w+)/g)].map(([, name]) => name), ["AERIS_POSTGRES_BIN"]);
+});
+
+test("a check that failed shows the test that failed, wherever it stands in the log", () => {
+  const one = (n, name) => `ok ${n} - ${name}\n  ---\n  duration_ms: 1\n  ...`;
+  const log = [one(1, "good"), `not ${one(2, "the wheel is round")}`, ...Array.from({ length: 90 }, (_, i) => one(i + 3, "good"))].join("\n");
+  assert.equal(why(log), `not ${one(2, "the wheel is round")}`);
+  assert.equal(why("first\nlast\n", 1), "last");
 });
 
 test("the scanner finds keys and ignores placeholders", () => {
