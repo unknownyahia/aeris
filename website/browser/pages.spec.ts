@@ -2,6 +2,13 @@
 import { expect, expectGood, pages, test } from "./aeris";
 
 test.describe.configure({ mode: "parallel" });
+// AERIS answers one person 300 questions in a minute, and to look at one page takes about four. So on a fast computer, too,
+// each of the two workers looks at no more than 24 pages in a minute.
+let last = 0;
+test.beforeEach(async () => {
+  await new Promise((next) => setTimeout(next, last + 2500 - Date.now()));
+  last = Date.now();
+});
 for (const page of pages)
   test(`${page} is good for everybody`, async ({ as, addresses, locale }) => {
     const khalid = await as("khalid");

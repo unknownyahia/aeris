@@ -48,12 +48,18 @@ export default defineConfig({
     launchOptions: { args: ["--enable-unsafe-swiftshader"] },
   },
   projects: [
-    { name: "People", testIgnore: "pages.spec.ts" },
+    { name: "People", testIgnore: ["pages.spec.ts", "too-much.spec.ts"] },
     // The first picture of a drone in space is the last one of its drawing, and nothing moves while somebody measures.
     ...looks.map(([name, use]) => ({
       name,
       testMatch: "pages.spec.ts",
       use: { ...use, contextOptions: { reducedMotion: "reduce" as const } },
     })),
+    // Here people ask more than AERIS answers in a minute. So these tests come last, when nobody else needs an answer.
+    {
+      name: "Too much",
+      testMatch: "too-much.spec.ts",
+      dependencies: ["People", ...looks.map(([name]) => name)],
+    },
   ],
 });
