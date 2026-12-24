@@ -4,6 +4,19 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 80. The front page said that the checks had failed, and none had
+2026-12-24. Found by a check. Behind it: believed and not looked. Areas: tools.
+
+**What happened.** The checks had begun to run on a Mac, too, for every change. The third time, GitHub had no Mac free. After a quarter of an hour it gave up, and the sign on the front page turned red, although every check that ran had passed.
+
+**Why.** We believed that GitHub always has a computer. It has plenty with Linux and Windows, and few Macs.
+
+**What we changed.** The Mac has a workflow of its own. It runs once a week, and the sign on the front page does not wait for it.
+
+**What stops it.** [`the sign on the front page turns red only when AERIS fails, and not when GitHub has no computer free`](../../tools/test/checks.test.mjs)
+
+**What we learned.** A warning that comes without a reason teaches people to look away. Before you add something to a warning, ask what else can set it off.
+
 ## 79. The last step of version 1.0.0 stumbled over the folder of an earlier try
 2026-12-24. Found after the release. Behind it: only the good case. Areas: tools.
 

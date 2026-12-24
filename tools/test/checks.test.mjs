@@ -48,11 +48,21 @@ test("on GitHub, each build in Docker finds the jars of the last run in the plac
 test("whoever has just cloned AERIS can type ./aeris start, and GitHub starts it in the same way", () => {
   const { out } = run("git", ["ls-files", "--stage", "aeris", "backend/mvnw"], { cwd: root });
   assert.deepEqual(out.trim().split("\n").map((line) => `${line.slice(0, 6)} ${line.split("\t")[1]}`), ["100755 aeris", "100755 backend/mvnw"], "Linux and Mac run a file only when Git says that it is a program");
-  const workflow = fs.readFileSync(path.join(root, ".github/workflows/checks.yml"), "utf8");
-  const jobs = workflow.split("\njobs:\n")[1].split(/^  (?=\w+:$)/m).slice(1);
-  assert.ok(jobs.length > 3);
-  for (const job of jobs) assert.match(job, /run: \.\/aeris /, job.slice(0, 20));
-  assert.doesNotMatch(workflow, /node tools/, "no way that no person takes");
+  const folder = path.join(root, ".github/workflows");
+  const jobs = fs.readdirSync(folder).flatMap((file) => fs.readFileSync(path.join(folder, file), "utf8").split("\njobs:\n")[1].split(/^  (?=\w+:$)/m).slice(1));
+  assert.ok(jobs.length > 5);
+  for (const job of jobs) {
+    assert.match(job, /run: \.\/aeris /, job.slice(0, 20));
+    assert.doesNotMatch(job, /node tools/, "no way that no person takes");
+  }
+});
+
+test("the sign on the front page turns red only when AERIS fails, and not when GitHub has no computer free", () => {
+  const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+  const [, workflow] = read("README.md").match(/actions\/workflows\/([\w.]+)\/badge\.svg/);
+  const computers = [...read(`.github/workflows/${workflow}`).matchAll(/runs-on: (\S+)/g)].map(([, name]) => name);
+  assert.ok(computers.length > 3);
+  for (const name of computers) assert.match(name, /^(?:ubuntu|windows)-[\d.]+$/, "Macs are scarce at GitHub (mac.yml)");
 });
 
 test("a check that failed shows the test that failed, wherever it stands in the log", () => {

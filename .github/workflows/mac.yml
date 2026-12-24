@@ -1,0 +1,43 @@
+# The same checks on a Mac, once a week and whenever somebody presses "Run workflow". GitHub has few Macs. When none is free for
+# a quarter of an hour, it gives up. In checks.yml that would look on the front page as if AERIS had failed.
+name: On a Mac
+on:
+  schedule:
+    - cron: "17 3 * * 0"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      # The jars that checks.yml leaves behind.
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .aeris/m2
+            ~/.m2/wrapper
+          key: jars-${{ hashFiles('backend/pom.xml', 'backend/.mvn/**') }}
+          restore-keys: jars-
+      # Docker does not run there, so the checks use a PostgreSQL that is installed.
+      - run: brew install postgresql@17
+      - run: ./aeris check
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: logs
+          path: .aeris/logs/
+          include-hidden-files: true
+          retention-days: 14

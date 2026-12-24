@@ -114,13 +114,9 @@ jobs:
       - *jars-again
       - *jars-for-docker
       - run: ./aeris rollback --drill
-  # The same checks on Windows and on a Mac. Docker has no Linux there, so they use a PostgreSQL that is installed.
-  elsewhere:
-    strategy:
-      fail-fast: false
-      matrix:
-        computer: [windows-2025, macos-15]
-    runs-on: ${{ matrix.computer }}
+  # The same checks on Windows. Docker has no Linux there, so they use the PostgreSQL that is installed.
+  windows:
+    runs-on: windows-2025
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -136,13 +132,11 @@ jobs:
           java-version: 21
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: *jars
-      - if: runner.os == 'macOS'
-        run: brew install postgresql@17
       - run: ./aeris check
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: logs-${{ matrix.computer }}
+          name: logs-windows
           path: .aeris/logs/
           include-hidden-files: true
           retention-days: 14
