@@ -68,6 +68,7 @@ class LiveApiTest extends ApiTest {
                             "/parts/" + shop.part(organisation, model) + "/evidence",
                             Workshop.capacityTest(source, Instant.now().minusSeconds(60), 34))
                     .expect(201);
+            assertEquals("here", line.next().name(), "nothing new, and the line says so");
             assertNull(line.next(), "after a while the line ends, and the browser asks again");
         }
     }

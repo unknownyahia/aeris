@@ -141,27 +141,39 @@ test("the line begins again by itself, rests while nobody looks, and says when i
     lines[0].onerror();
     t.mock.timers.tick(1000);
     lines[0].say("flight", { code: "AX" });
-    t.mock.timers.tick(60_000);
+    for (let i = 0; i < 6; i++) {
+      t.mock.timers.tick(15_000);
+      lines[0].say("here", {});
+    }
     assert.deepEqual(heard.splice(0), ["fine", "AX", "changed"], "something may have happened in between");
+    // A line that says nothing is broken, also when the browser has not noticed.
+    t.mock.timers.tick(25_000);
+    assert.deepEqual(heard.splice(0), ["lost"]);
+    assert.deepEqual([lines.length, lines[0].readyState], [2, 2]);
+    lines[1].say("flight", { code: "AX" });
+    assert.deepEqual(heard.splice(0), ["fine", "AX", "changed"]);
     // Without a signal the page says so. After an answer that is no line, it asks again itself.
-    lines[0].readyState = 2;
-    lines[0].onerror();
+    lines[1].readyState = 2;
+    lines[1].onerror();
     t.mock.timers.tick(4000);
     assert.deepEqual(heard.splice(0), ["lost"]);
     t.mock.timers.tick(1000);
-    assert.equal(lines.length, 2);
+    assert.equal(lines.length, 3);
     page.visibilityState = "hidden";
     page.dispatchEvent(new Event("visibilitychange"));
-    assert.equal(lines[1].readyState, 2);
+    assert.equal(lines[2].readyState, 2);
+    t.mock.timers.tick(60_000);
     page.visibilityState = "visible";
     page.dispatchEvent(new Event("visibilitychange"));
-    assert.equal(lines.length, 3);
+    assert.equal(lines.length, 4, "one new line, and none while nobody looked");
   } finally {
     stop();
     delete globalThis.EventSource;
     delete globalThis.document;
   }
-  assert.equal(lines[2].readyState, 2);
+  assert.equal(lines[3].readyState, 2);
+  t.mock.timers.tick(60_000);
+  assert.equal(lines.length, 4, "and none after the page has gone");
 });
 
 // What the pilot orders

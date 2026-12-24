@@ -2,6 +2,7 @@ package aeris.views.web;
 
 import aeris.shared.web.ApiV3;
 import aeris.views.application.LiveDrone;
+import java.io.IOException;
 import java.security.Principal;
 import java.util.UUID;
 import org.springframework.http.CacheControl;
@@ -21,7 +22,7 @@ class LiveController {
     }
 
     @GetMapping(path = "/drones/{id}/live", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    ResponseEntity<SseEmitter> drone(@PathVariable UUID id, Principal who) {
+    ResponseEntity<SseEmitter> drone(@PathVariable UUID id, Principal who) throws IOException {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(live.listen(id, who.getName()));

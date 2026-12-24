@@ -4,6 +4,19 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 70. Two threads wrote the head of one answer
+2026-12-24. Found by a check. Behind it: believed and not looked. Areas: backend, website.
+
+**What happened.** The complete check ran once more, the way it will run at GitHub: for another user, in a fresh copy. One test failed. A line on which AERIS tells what happens to a drone had opened and then said nothing for 32 seconds. So we opened 3,000 such lines. All of them spoke, but two had lost two or three of the eleven headers, among them some that tell the browser what it may do.
+
+**Why.** Two threads work on such an answer. The one of the request leaves through all the filters, and one of these filters writes its headers on the way out. The other thread said the first word, and with the first word the head of the answer goes out. Sometimes both did it at the same moment. We believed that the framework keeps the two apart. And nobody would have noticed: the page waited for a line that was open and silent.
+
+**What we changed.** The thread of the request says the first word, so the head is out before the other thread begins. Of the next 15,000 lines, none lost anything. And when nothing happens, a line says so every 15 seconds. A page that hears nothing for 25 seconds says that it has no connection, and asks again.
+
+**What stops it.** [`theFirstWordIsSaidBeforeTheRequestIsThrough`](../../backend/src/test/java/aeris/views/application/LiveDroneTest.java), and [`the line begins again by itself, rests while nobody looks, and says when it is broken`](../../website/tests/twin.test.mjs)
+
+**What we learned.** A test that fails only sometimes has seen something. Look at it before you run it again.
+
 ## 69. A test passed only on the computer where it was written
 2026-12-24. Found by a check. Behind it: the test took another way. Areas: website, tools.
 

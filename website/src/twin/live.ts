@@ -10,6 +10,9 @@ type Heard = {
   lost?: (lost: boolean) => void;
 };
 
+/** The backend says something at least every 15 seconds. After this time a silent line counts as broken. */
+const SILENCE = 25_000;
+
 /**
  * Listens to a drone, until the function that comes back is called. The line ends every two minutes and when the signal
  * is weak, and then a new one begins. A page that nobody sees does not listen, because a browser has only six lines to
@@ -19,17 +22,29 @@ export function listen(drone: string, organisation: string, heard: Heard): () =>
   let line: EventSource | undefined;
   let again: ReturnType<typeof setTimeout> | undefined;
   let trouble: ReturnType<typeof setTimeout> | undefined;
+  let silent: ReturnType<typeof setTimeout> | undefined;
   let first = true;
 
   const close = () => {
     line?.close();
     clearTimeout(again);
     clearTimeout(trouble);
+    clearTimeout(silent);
     trouble = undefined;
   };
   const open = () => {
     close();
     const own = (line = new EventSource(`/drones/${drone}/live?organisation=${organisation}`));
+    // A browser does not notice that nothing comes through any more.
+    const alive = () => {
+      clearTimeout(silent);
+      silent = setTimeout(() => {
+        heard.lost?.(true);
+        open();
+      }, SILENCE);
+    };
+    alive();
+    for (const word of ["flight", "leg", "changed", "here"]) own.addEventListener(word, alive);
     own.addEventListener("flight", (event) => {
       clearTimeout(trouble);
       trouble = undefined;

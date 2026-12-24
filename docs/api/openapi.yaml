@@ -1762,8 +1762,9 @@ paths:
               schema:
                 type: string
                 description: 'First an event `flight` with a FlightNow. Then an event `changed` when a part goes in or out, or when a test of one of its
-                  parts comes in: read the drone again. And an event `leg` with a LegNews for each new leg of a simulated flight. The line ends after two
-                  minutes, and browsers ask again by themselves.'
+                  parts comes in: read the drone again. And an event `leg` with a LegNews for each new leg of a simulated flight. When nothing happens
+                  for 15 seconds, an event `here` says so: whoever hears nothing for longer has lost the line. It ends after two minutes, and browsers
+                  ask again by themselves.'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
