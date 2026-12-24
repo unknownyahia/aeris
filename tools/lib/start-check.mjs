@@ -100,7 +100,7 @@ export async function startCheck(root, { say = console.log, more = [] } = {}) {
       const wrong = await browser.press(page, "add", randomBytes(16).toString("hex"), "check", "Small letters");
       return wrong.ok || wrong.field !== "code" ? `A wrong code should name its field: ${JSON.stringify(wrong)}` : undefined;
     });
-    await step("The first page says what is to do, and a decision closes it", async () => {
+    await step("The first page says what is to do, a decision makes work for the next one, and both go by themselves", async () => {
       const noor = aeris.own.people().find((p) => p.username === "noor");
       const browser = visitor();
       const toDos = async () => Number((await browser.go(`${aeris.website}/`)).text.match(/class="a-badge">(\d+)/)?.[1] ?? 0);
@@ -108,13 +108,18 @@ export async function startCheck(root, { say = console.log, more = [] } = {}) {
       const before = await toDos();
       const api = await apiAs(aeris, noor);
       const weak = (await api("GET", "/work-items?kind=DECISION_NEEDED")).items[0];
-      if (!before || !weak) return `The work queue of the demo is empty (${before})`;
+      const drone = weak?.where?.drone;
+      if (!before || !drone) return `The work queue of the demo does not begin with a battery in a drone (${before})`;
       const decision = { route: "RECYCLE", reason: "A decision of the check", assessmentId: weak.health.assessmentId, others: [{ route: "REUSE", whyNot: "It is only a check" }] };
       const page = `${aeris.website}/parts/${weak.part.id}/decide`;
       const saved = await browser.press(page, "save", randomBytes(16).toString("hex"), decision);
       if (!saved.ok) return `The decision was refused: ${saved.code}`;
+      const next = (await api("GET", "/work-items?kind=TAKE_OUT")).items.map((item) => item.part.id);
+      if (!next.includes(weak.part.id)) return `Nobody is told to take the battery out of ${drone.code}`;
+      const { version } = await api("GET", `/drones/${drone.id}`);
+      await api("PUT", `/drones/${drone.id}/slots/${drone.slot}`, { partId: null }, { "if-match": `"${version}"` });
       const after = await toDos();
-      if (after !== before - 1) return `There were ${before} to-dos, and after a decision ${after}`;
+      if (after !== before - 1) return `There were ${before} to-dos, and after a decision and the swap ${after}`;
       const read = await browser.go(`${aeris.website}/decisions/${saved.value.id}`);
       if (!read.text.includes("A decision of the check") || !read.text.includes("It is only a check")) return "The page of the decision does not say why";
       const table = await browser.go(`${aeris.website}/reports/decisions.csv?year=${new Date().getFullYear()}`);
