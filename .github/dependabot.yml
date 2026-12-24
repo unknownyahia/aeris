@@ -17,6 +17,21 @@ updates:
     schedule: { interval: weekly, day: sunday }
     groups:
       small: { update-types: [minor, patch] }
+  # The images below AERIS, with their fixes for the operating system. Another main version is a step of its own (docs/releasing.md).
+  - package-ecosystem: docker
+    directories: [/deploy/backend, /deploy/website, /deploy/sign-in]
+    schedule: { interval: weekly, day: sunday }
+    groups:
+      images: { patterns: ["*"] }
+    ignore:
+      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
+  - package-ecosystem: docker-compose
+    directory: /deploy
+    schedule: { interval: weekly, day: sunday }
+    groups:
+      images: { patterns: ["*"] }
+    ignore:
+      - { dependency-name: "*", update-types: ["version-update:semver-major"] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
