@@ -37,6 +37,7 @@ public final class Needs {
      * @param mine it belongs to this organisation and is in use
      * @param here nobody else has it in hand
      * @param used it was in a drone or in the air at least once
+     * @param inSince when it went into the drone that it is in. Empty when it is in none
      * @param test the newest capacity test
      * @param assessedAt when its result was calculated
      * @param good the result has a number, and it says "Good". Empty without a number
@@ -48,6 +49,7 @@ public final class Needs {
             boolean here,
             boolean used,
             LocalDate usedSince,
+            Instant inSince,
             UUID test,
             Instant assessedAt,
             Boolean good,
@@ -65,6 +67,8 @@ public final class Needs {
                 needs.add(new Need(WorkKind.DECISION_NEEDED, d.test(), null));
             else if (Boolean.FALSE.equals(b.good()) && !isDecided(b, d))
                 needs.add(new Need(WorkKind.DECISION_NEEDED, b.test(), null));
+            else if (b.here() && hasToComeOut(b, d))
+                needs.add(new Need(WorkKind.TAKE_OUT, d.id(), Days.of(d.at())));
             if (b.here()) test(b, d, today, needs);
         }
         if (d != null && d.route() != Route.TEST_AGAIN && !d.hasOutcome()) {
@@ -79,6 +83,14 @@ public final class Needs {
     /** Somebody has decided with this test, or later than its result. */
     private static boolean isDecided(Battery b, Decided d) {
         return d != null && (b.test().equals(d.test()) || !d.at().isBefore(b.assessedAt()));
+    }
+
+    /** It has been in this drone since before the decision. What went in later was somebody's own will. */
+    private static boolean hasToComeOut(Battery b, Decided d) {
+        return d != null
+                && d.route().outside()
+                && b.inSince() != null
+                && !b.inSince().isAfter(d.at());
     }
 
     private static void test(Battery b, Decided d, LocalDate today, List<Need> needs) {

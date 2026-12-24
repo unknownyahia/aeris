@@ -35,6 +35,7 @@ class NeedsTest {
                 true,
                 true,
                 LocalDate.parse("2026-01-10"),
+                null,
                 test,
                 test == null ? null : ASSESSED,
                 good,
@@ -100,10 +101,12 @@ class NeedsTest {
                 "nobody tests what leaves");
         assertEquals(List.of("TEST_DUE part"), needs(battery(null, null, null, null)));
         Battery fresh =
-                new Battery(PART, true, true, false, null, null, null, null, null, null, null);
+                new Battery(
+                        PART, true, true, false, null, null, null, null, null, null, null, null);
         assertEquals(List.of(), needs(fresh), "a battery that nobody has used can wait");
         Battery away =
-                new Battery(PART, true, false, true, null, null, null, null, null, null, null);
+                new Battery(
+                        PART, true, false, true, null, null, null, null, null, null, null, null);
         assertEquals(List.of(), needs(away), "somebody else has it in hand");
     }
 
@@ -142,6 +145,7 @@ class NeedsTest {
                         false,
                         true,
                         null,
+                        null,
                         TEST,
                         ASSESSED,
                         false,
@@ -154,11 +158,63 @@ class NeedsTest {
                 "it belongs to somebody else now, but the decision is ours");
     }
 
+    /** Weak, and in a drone since this day. */
+    private static Battery flying(String since, boolean here, Decided decided) {
+        return new Battery(
+                PART,
+                true,
+                here,
+                true,
+                LocalDate.parse("2026-01-10"),
+                Instant.parse(since + "T08:00:00Z"),
+                TEST,
+                ASSESSED,
+                false,
+                LATER,
+                decided,
+                null);
+    }
+
+    @Test
+    void whatSomebodyDecidedToMoveHasToComeOutOfItsDrone() {
+        String before = "2026-03-04";
+        for (Route route :
+                List.of(Route.REUSE, Route.REPAIR, Route.REFURBISH, Route.HARVEST, Route.RECYCLE)) {
+            Decided today = decided(route, "2026-12-12", TEST, true);
+            assertEquals(List.of("TAKE_OUT decision"), needs(flying(before, true, today)));
+            assertEquals(List.of(), needs(weak(today)), "it lies on the shelf");
+            assertEquals(
+                    List.of(),
+                    needs(flying("2026-12-20", true, today)),
+                    "somebody put it in after the decision, for example after the repair");
+            assertEquals(
+                    List.of(),
+                    needs(flying(before, false, today)),
+                    "it is with somebody else, and so is the drone");
+        }
+        assertEquals(
+                List.of(),
+                needs(flying(before, true, decided(Route.KEEP, "2026-12-12", TEST, true))));
+        assertEquals(
+                List.of("TEST_DUE decision"),
+                needs(flying(before, true, decided(Route.TEST_AGAIN, "2026-12-11", TEST, true))),
+                "a test is possible where it is");
+        // First somebody looks again whether the decision is still right.
+        assertEquals(
+                List.of("DECISION_NEEDED old test"),
+                needs(flying(before, true, decided(Route.RECYCLE, "2026-12-01", OLD_TEST, false))));
+        assertEquals(
+                List.of("DECISION_NEEDED test"),
+                needs(flying(before, true, decided(Route.RECYCLE, "2026-12-01", OLD_TEST, true))));
+    }
+
     @Test
     void aBlockedFileWaitsForAGoodOne() {
         UUID file = UUID.randomUUID();
         Battery battery =
-                new Battery(PART, true, true, true, null, TEST, ASSESSED, true, LATER, null, file);
+                new Battery(
+                        PART, true, true, true, null, null, TEST, ASSESSED, true, LATER, null,
+                        file);
         assertEquals(
                 List.of(new Needs.Need(WorkKind.FILE_BLOCKED, file, null)),
                 Needs.of(battery, TODAY));

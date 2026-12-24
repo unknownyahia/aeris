@@ -28,6 +28,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -144,8 +145,12 @@ public class WorkViews {
                    CASE WHEN l.person_id IS NOT NULL THEN (SELECT p.display_name FROM person p WHERE p.id = l.person_id) END AS person
               FROM work_item w LEFT JOIN lesson l ON l.id = w.lesson_id
               LEFT JOIN LATERAL (SELECT c.changed_at, c.changed_by FROM setting_change c WHERE c.about_id = w.id ORDER BY c.changed_at DESC LIMIT 1) g ON w.assigned_to IS NOT NULL
-             WHERE (l.id IS NULL OR :corrects OR l.person_id = app_person())
+             WHERE (l.id IS NULL OR :corrects OR l.person_id = app_person()) AND w.kind = ANY (:known)
             """;
+
+    /** After going back, a newer AERIS may have left kinds behind that this one has never heard of. */
+    private static final String[] KNOWN =
+            Arrays.stream(WorkKind.values()).map(Enum::name).toArray(String[]::new);
 
     private Row row(ResultSet r, int n) throws SQLException {
         UUID lesson = r.getObject("lesson", UUID.class);
@@ -182,7 +187,8 @@ public class WorkViews {
     private JdbcClient.StatementSpec ask(String condition) {
         return jdbc.sql(ROWS + condition)
                 .param("mine", desk.mine().stream().map(Enum::name).toArray(String[]::new))
-                .param("corrects", access.has(Permission.EVIDENCE_CORRECT));
+                .param("corrects", access.has(Permission.EVIDENCE_CORRECT))
+                .param("known", KNOWN);
     }
 
     @Transactional(readOnly = true)
@@ -244,7 +250,7 @@ public class WorkViews {
                                         || (n.alsoOn() != null && !n.alsoOn().isEmpty()))
                         .findFirst()
                         .ifPresent(n -> twice.put(r.part(), n));
-            if (r.kind() == WorkKind.OUTCOME_MISSING) decided.add(r.about());
+            if (aboutDecision(r)) decided.add(r.about());
         }
         twice.values()
                 .forEach(n -> {
@@ -260,13 +266,17 @@ public class WorkViews {
         return rows.stream().map(r -> item(r, lines, about, twice)).toList();
     }
 
+    private static boolean aboutDecision(Row r) {
+        return r.kind() == WorkKind.OUTCOME_MISSING || r.kind() == WorkKind.TAKE_OUT;
+    }
+
     private static Item item(
             Row r,
             Map<UUID, Summary> lines,
             Map<UUID, Decision> about,
             Map<UUID, Identifier> twice) {
         Summary line = r.part() == null ? null : lines.get(r.part());
-        Decision decision = about.get(r.kind() == WorkKind.OUTCOME_MISSING ? r.about() : r.id());
+        Decision decision = about.get(aboutDecision(r) ? r.about() : r.id());
         Identifier number = r.kind() == WorkKind.IDENTITY_DISPUTED ? twice.get(r.part()) : null;
         Summary other =
                 number == null || number.alsoOn() == null || number.alsoOn().isEmpty()

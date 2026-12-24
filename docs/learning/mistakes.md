@@ -4,6 +4,19 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 74. A drone was "ready to work" with a battery that had to leave it
+2026-12-24. Found by using it. Behind it: only the good case. Areas: backend, website, plan.
+
+**What happened.** While we filmed AERIS, somebody decided to reuse a weak battery elsewhere. The work queue was content, because the decision was there. But the battery was still in its drone, with 56%, and the page of that drone said "Ready to work: nothing is open". Nobody was told to take it out.
+
+**Why.** For us, a decision was the end of the story. We had thought of the battery on the shelf, which nobody may put into a drone any more ([decision 51](../decisions/0051-a-decision-keeps-a-battery-on-the-ground.md)), and not of the one that flies on that day.
+
+**What we changed.** As long as such a battery is in its drone, it is a to-do for whoever swaps batteries ([decision 75](../decisions/0075-what-has-to-leave-a-drone.md)). It goes by itself when the battery is out.
+
+**What stops it.** [`whatHasToLeaveADroneIsWorkUntilItIsOut`](../../backend/src/test/java/aeris/decisions/WorkApiTest.java), and for each kind of decision [`whatSomebodyDecidedToMoveHasToComeOutOfItsDrone`](../../backend/src/test/java/aeris/decisions/NeedsTest.java)
+
+**What we learned.** A decision changes nothing by itself. Ask of each one: who has to do something now, and where does this person read it?
+
 ## 73. The page offered a key that it did not hear yet
 2026-12-24. Found by a check. Behind it: only the good case. Areas: website.
 

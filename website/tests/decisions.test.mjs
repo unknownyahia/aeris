@@ -85,6 +85,34 @@ test("when a test is wrong, the queue asks whether the decision is still right",
   });
   assert.match(sentence({ ...item, health: null }, now).why, /Its test does not count any more/);
 });
+test("what has to come out of a drone says why, and leads to the swap in that place", () => {
+  const { sentence, solveAt } = load("screens/WorkQueueScreen.tsx");
+  const item = sample.work.items.find(({ kind }) => kind === "TAKE_OUT");
+  assert.deepEqual(sentence(item, now), {
+    title: "It has to come out of AX-04",
+    why: "Decision of 14 December: reuse elsewhere. Until it is out, the drone still flies with it.",
+  });
+  assert.equal(solveAt(item), `/drones/${item.where.drone.id}/swap?slot=BATTERY_PRIMARY`);
+  // It stands in the fleet too, and whoever may not swap gets to the battery and not to a closed door.
+  const { items, ...list } = sample.fleet.list;
+  const drone = {
+    ...items[3],
+    openWork: 1,
+    nextWork: { id: item.id, kind: "TAKE_OUT", partId: item.part.id },
+  };
+  const fleet = (may) =>
+    show(screen("FleetScreen"), {
+      ...sample.fleet,
+      who,
+      now,
+      may,
+      filter: {},
+      list: { ...list, items: [drone] },
+    });
+  assert.ok(fleet(["READ", "PART_CHANGE"]).html.includes(`/drones/${drone.id}/swap`));
+  const reader = fleet(["READ"]);
+  assert.ok(reader.text.includes("Has to come out") && !reader.html.includes("/swap"));
+});
 test("a new customer reads what to do, and not only that nothing is due", () => {
   const empty = { ...sample.work, items: [], later: [] };
   const nobody = { ...who, toDos: 0, preview: false };

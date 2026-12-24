@@ -181,6 +181,7 @@ const outcomes: Record<Outcome["outcome"], string> = {
 const work: Record<WorkItem["kind"], { short: string; action: string }> = {
   TEST_DUE: { short: "Test due", action: "Add a test" },
   DECISION_NEEDED: { short: "Decision needed", action: "Decide" },
+  TAKE_OUT: { short: "Has to come out", action: "Swap it" },
   IDENTITY_DISPUTED: { short: "Number used twice", action: "Compare them" },
   OUTCOME_MISSING: { short: "Look back", action: "Answer" },
   FILE_BLOCKED: { short: "File blocked", action: "Look at it" },
@@ -455,6 +456,7 @@ export const en = {
     solves: {
       TEST_DUE: "Somebody who tests does this.",
       DECISION_NEEDED: "Somebody who may decide does this.",
+      TAKE_OUT: "Somebody who swaps parts does this.",
       IDENTITY_DISPUTED: "Somebody who registers batteries does this.",
       OUTCOME_MISSING: "Somebody who may decide does this.",
       FILE_BLOCKED: "Somebody who tests does this.",
@@ -477,6 +479,9 @@ export const en = {
       cycles == null ? `Tested on ${day}.` : `Tested on ${day}, after ${some(cycles, "cycle", "cycles")}.`,
     leftFlies: (percent: string, drone: string) => `${percent} is left, and it still flies in ${drone}`,
     leftUndecided: (percent: string) => `${percent} is left, and nobody has decided`,
+    comesOut: (drone: string) => `It has to come out of ${drone}`,
+    comesOutWhy: (route: string, day: string) =>
+      `Decision of ${day}: ${route.toLowerCase()}. Until it is out, the drone still flies with it.`,
     shelfSince: (day: string) => `It lies on the shelf since ${day}.`,
     flies: (drone: string) => `It flies in ${drone}.`,
     tooOld: (days: number) => `The last test is ${some(days, "day", "days")} old`,

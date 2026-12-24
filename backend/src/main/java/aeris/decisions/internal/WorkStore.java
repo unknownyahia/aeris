@@ -32,6 +32,7 @@ public class WorkStore {
     private static final String[] LOOKED_AT =
             List.of(
                             WorkKind.DECISION_NEEDED,
+                            WorkKind.TAKE_OUT,
                             WorkKind.TEST_DUE,
                             WorkKind.OUTCOME_MISSING,
                             WorkKind.FILE_BLOCKED)
@@ -79,6 +80,7 @@ public class WorkStore {
                                least((SELECT min(i.valid_from) FROM component_installation i WHERE i.component_instance_id = x.id),
                                      (SELECT min(e.observed_at) FROM current_evidence e WHERE e.component_instance_id = x.id AND e.kind = 'FLIGHT_SUMMARY'),
                                      (SELECT u.first_used_on::timestamptz FROM battery_unit u WHERE u.component_instance_id = x.id)) AS used_since,
+                               (SELECT i.valid_from FROM component_installation i WHERE i.component_instance_id = x.id AND i.valid_to IS NULL) AS in_since,
                                d.id AS decision, d.route, d.decided_at, d.test, d.test IS NOT NULL AND EXISTS (SELECT 1 FROM current_evidence e WHERE e.id = d.test) AS test_counts,
                                EXISTS (SELECT 1 FROM decision_outcome o WHERE o.decision_id = d.id) AS has_outcome,
                                (SELECT f.id FROM current_evidence e JOIN evidence_file y ON y.evidence_id = e.id JOIN stored_file f ON f.id = y.file_id
@@ -95,6 +97,7 @@ public class WorkStore {
                     Standing standing = found.getOrDefault(part, Standing.UNTESTED);
                     Health health = standing.health();
                     Timestamp since = r.getTimestamp("used_since");
+                    Timestamp in = r.getTimestamp("in_since");
                     UUID decision = r.getObject("decision", UUID.class);
                     return new Battery(
                             part,
@@ -102,6 +105,7 @@ public class WorkStore {
                             r.getBoolean("here"),
                             since != null,
                             since == null ? null : Days.of(since.toInstant()),
+                            in == null ? null : in.toInstant(),
                             standing.testId(),
                             health == null ? null : health.assessedAt(),
                             health == null || health.word() == null

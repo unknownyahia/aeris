@@ -5,6 +5,7 @@ import aeris.identity.api.Permission;
 /** What can need a person. The order is the order of the work queue. */
 public enum WorkKind {
     DECISION_NEEDED(Permission.DECIDE),
+    TAKE_OUT(Permission.PART_CHANGE),
     IDENTITY_DISPUTED(Permission.ASSET_ADD),
     FILE_BLOCKED(Permission.EVIDENCE_ADD),
     SAME_SLIP(Permission.EVIDENCE_CORRECT),

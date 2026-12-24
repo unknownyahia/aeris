@@ -4755,8 +4755,8 @@ paths:
       tags:
       - Work
       operationId: listWork
-      summary: 'What needs a person, the most urgent first: a weak battery that still flies, then other decisions, disputed numbers, blocked files, tests,
-        outcomes.'
+      summary: 'What needs a person, the most urgent first: a weak battery that still flies, then other decisions, batteries that have to come out of
+        their drone, disputed numbers, blocked files, tests, outcomes.'
       description: 'Permission: `READ`.'
       parameters:
       - $ref: '#/components/parameters/OrganisationHeader'
@@ -4781,6 +4781,7 @@ paths:
           enum:
           - TEST_DUE
           - DECISION_NEEDED
+          - TAKE_OUT
           - IDENTITY_DISPUTED
           - OUTCOME_MISSING
           - FILE_BLOCKED
@@ -4824,6 +4825,7 @@ paths:
                           enum:
                           - TEST_DUE
                           - DECISION_NEEDED
+                          - TAKE_OUT
                           - IDENTITY_DISPUTED
                           - OUTCOME_MISSING
                           - FILE_BLOCKED
@@ -5987,6 +5989,7 @@ components:
               enum:
               - TEST_DUE
               - DECISION_NEEDED
+              - TAKE_OUT
               - IDENTITY_DISPUTED
               - OUTCOME_MISSING
               - FILE_BLOCKED
@@ -8250,6 +8253,7 @@ components:
           enum:
           - TEST_DUE
           - DECISION_NEEDED
+          - TAKE_OUT
           - IDENTITY_DISPUTED
           - OUTCOME_MISSING
           - FILE_BLOCKED
@@ -8292,7 +8296,7 @@ components:
             decidedAt:
               $ref: '#/components/schemas/Time'
           additionalProperties: false
-          description: The one to look back at (OUTCOME_MISSING), or an earlier one about the same battery (DECISION_NEEDED).
+          description: The one to look back at (OUTCOME_MISSING) or to carry out (TAKE_OUT), or an earlier one about the same battery (DECISION_NEEDED).
         lesson:
           type:
           - object

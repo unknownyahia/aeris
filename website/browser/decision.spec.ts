@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "./aeris";
 
-test("a person decides, says why and what else was possible, and everybody finds it later", async ({
+test("a person decides, says why and what else was possible, everybody finds it later, and somebody carries it out", async ({
   as,
 }) => {
   const noor = await as("noor");
@@ -42,4 +42,24 @@ test("a person decides, says why and what else was possible, and everybody finds
     noor.getByRole("link", { name: "Decisions and outcomes" }).click(),
   ]);
   expect(await readFile(await file.path(), "utf8")).toContain(why);
+
+  // It still sits in its drone. So that one is not ready, and whoever swaps batteries has a to-do until it is out.
+  await sami.goto("/");
+  const toDo = sami.getByRole("link", { name: "Swap it" });
+  await expect(sami.locator(".s-todo, .s-lead").filter({ hasText: code })).toContainText(
+    "It has to come out of",
+  );
+  await toDo.click();
+  await sami.waitForURL("**/swap?slot=*");
+  const drone = new URL(sami.url()).pathname.replace(/\/swap$/, "");
+  await noor.goto(drone);
+  await expect(main).toContainText("One thing is open");
+  await sami.getByRole("link", { name: "Nothing goes in" }).click();
+  await sami.locator(".a-phone-end button").click();
+  await expect(sami.getByRole("status")).toContainText(code);
+  await noor.reload();
+  await expect(main).not.toContainText("One thing is open");
+  await sami.goto("/");
+  await expect(sami.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(toDo).toHaveCount(0);
 });

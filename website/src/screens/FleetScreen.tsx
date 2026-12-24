@@ -62,8 +62,11 @@ const todo = (drone: DroneSummary, may: Permission[]) => {
   const weak = next.kind === "DECISION_NEEDED";
   if (weak && next.partId && may.includes("DECIDE"))
     return { tone: "weak" as const, label: text.actions.decide, href: `${part}/decide` };
+  const out = next.kind === "TAKE_OUT";
+  if (out && may.includes("PART_CHANGE"))
+    return { tone: "weak" as const, label: text.work.TAKE_OUT.action, href: `/drones/${drone.id}/swap` };
   return {
-    tone: weak ? ("weak" as const) : ("worn" as const),
+    tone: weak || out ? ("weak" as const) : ("worn" as const),
     label: text.work[next.kind].short,
     href: part,
   };

@@ -196,6 +196,7 @@ const outcomes: Record<Outcome["outcome"], string> = {
 const work: Record<WorkItem["kind"], { short: string; action: string }> = {
   TEST_DUE: { short: "موعد اختبار", action: "أضف اختبارًا" },
   DECISION_NEEDED: { short: "تحتاج إلى قرار", action: "قرّر" },
+  TAKE_OUT: { short: "يجب إخراجها", action: "بدّلها" },
   IDENTITY_DISPUTED: { short: "رقم مكرّر", action: "قارن بينهما" },
   OUTCOME_MISSING: { short: "مراجعة قرار", action: "أجب" },
   FILE_BLOCKED: { short: "ملف موقوف", action: "انظر إليه" },
@@ -462,6 +463,7 @@ export const ar: Text = {
     solves: {
       TEST_DUE: "يتولّاها من يختبر.",
       DECISION_NEEDED: "يتولّاها من يحقّ له اتخاذ القرار.",
+      TAKE_OUT: "يتولّاها من يبدّل القطع.",
       IDENTITY_DISPUTED: "يتولّاها من يسجّل البطاريات.",
       OUTCOME_MISSING: "يتولّاها من يحقّ له اتخاذ القرار.",
       FILE_BLOCKED: "يتولّاها من يختبر.",
@@ -484,6 +486,8 @@ export const ar: Text = {
       cycles == null ? s`اختُبرت في ${when}.` : s`اختُبرت في ${when}، بعد ${ofSome(cycles, cycle)}.`,
     leftFlies: (percent, where) => s`تبقّى ${percent}، وما زالت تطير في ${where}`,
     leftUndecided: (percent) => s`تبقّى ${percent}، ولم يقرّر أحد`,
+    comesOut: (where) => s`يجب إخراجها من ${where}`,
+    comesOutWhy: (route, when) => s`قرار ${when}: ${route}. وإلى أن تخرج، تظل الطائرة تطير بها.`,
     shelfSince: (when) => s`على الرف منذ ${when}.`,
     flies: (where) => s`تطير في ${where}.`,
     tooOld: (days) => s`مضى على الاختبار الأخير ${some(days, day)}`,

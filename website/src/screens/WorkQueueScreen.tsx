@@ -43,6 +43,8 @@ export function solveAt(item: WorkItem) {
       return `${part}/test`;
     case "DECISION_NEEDED":
       return `${part}/decide`;
+    case "TAKE_OUT":
+      return `/drones/${item.where?.drone?.id}/swap?slot=${item.where?.drone?.slot}`;
     case "IDENTITY_DISPUTED":
       return `${part}/number`;
     case "OUTCOME_MISSING":
@@ -72,6 +74,11 @@ export function sentence(item: WorkItem, now: string): { title: string; why: str
       return drone
         ? { title: t.leftFlies(percent(left ?? 0), drone), why: tested }
         : { title: t.leftUndecided(percent(left ?? 0)), why: place || tested };
+    case "TAKE_OUT":
+      return {
+        title: t.comesOut(drone ?? ""),
+        why: t.comesOutWhy(text.routes[decision!.route].name, longDay(decision!.decidedAt, now)),
+      };
     case "TEST_DUE":
       if (item.health?.measuredAt)
         return {
@@ -100,6 +107,7 @@ export function sentence(item: WorkItem, now: string): { title: string; why: str
 const icons: Record<WorkItem["kind"], IconName> = {
   TEST_DUE: "bench",
   DECISION_NEEDED: "check",
+  TAKE_OUT: "swap",
   IDENTITY_DISPUTED: "search",
   OUTCOME_MISSING: "edit",
   FILE_BLOCKED: "file",
@@ -173,7 +181,7 @@ export function WorkQueueScreen({ who, now, work, first: steps, invites, later }
   /** What is left says something about these. A number on two batteries has nothing to do with it. */
   const measured =
     lead?.health?.capacityAh != null &&
-    ["DECISION_NEEDED", "TEST_DUE", "OUTCOME_MISSING"].includes(lead.kind);
+    ["DECISION_NEEDED", "TAKE_OUT", "TEST_DUE", "OUTCOME_MISSING"].includes(lead.kind);
   return (
     <Frame active="work" who={who}>
       <section className="a-field" aria-labelledby="queue">

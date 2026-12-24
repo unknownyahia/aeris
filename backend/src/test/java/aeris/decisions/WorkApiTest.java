@@ -167,6 +167,64 @@ class WorkApiTest extends ApiTest {
     }
 
     @Test
+    void whatHasToLeaveADroneIsWorkUntilItIsOut() {
+        UUID battery = battery();
+        UUID drone = workshop.drone(organisation);
+        workshop.install(battery, drone, daysAgo(30));
+        Person sami = member(as(owner), "Sami with the tools", "TECHNICIAN");
+        test(battery, 1, 22.8);
+        decide(battery, "REUSE");
+        assertEquals(List.of("TAKE_OUT " + battery), kinds());
+        JsonNode item = queue(sami).get(0);
+        assertTrue(item.path("mine").asBoolean(), "whoever swaps batteries finds it");
+        assertEquals("REUSE", item.path("decision").path("route").asString());
+        assertEquals("BATTERY_PRIMARY", item.path("where").path("drone").path("slot").asString());
+        Answer page = as(sami).get("/drones/" + drone).expect(200);
+        assertEquals(1, page.at("openWork").asInt(), "this drone is not ready");
+        assertEquals(
+                "TAKE_OUT",
+                as(sami).get("/drones")
+                        .expect(200)
+                        .at("items")
+                        .get(0)
+                        .path("nextWork")
+                        .path("kind")
+                        .asString());
+
+        Map<String, Object> nothing = new HashMap<>();
+        nothing.put("partId", null);
+        as(sami).seen(page.version())
+                .put("/drones/" + drone + "/slots/BATTERY_PRIMARY", nothing)
+                .expect(200);
+        assertEquals(List.of(), kinds(), "nobody ticks it off");
+        rounds.run();
+        assertEquals(List.of(), kinds());
+    }
+
+    @Test
+    void aKindOfANewerAerisIsLeftOutAndBreaksNothing() {
+        UUID battery = battery();
+        test(battery, 1, 22.8);
+        String rule =
+                admin.sql(
+                                "SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'work_item_kind_check'")
+                        .query(String.class)
+                        .single();
+        admin.sql("ALTER TABLE work_item DROP CONSTRAINT work_item_kind_check").update();
+        try {
+            admin.sql(
+                            "INSERT INTO work_item (id, organisation_id, component_instance_id, kind) VALUES (gen_random_uuid(), ?, ?, 'FROM_TOMORROW')")
+                    .params(organisation, battery)
+                    .update();
+            assertEquals(List.of("DECISION_NEEDED " + battery), kinds());
+            as(owner).get("/drones").expect(200);
+        } finally {
+            admin.sql("DELETE FROM work_item WHERE kind = 'FROM_TOMORROW'").update();
+            admin.sql("ALTER TABLE work_item ADD CONSTRAINT work_item_kind_check " + rule).update();
+        }
+    }
+
+    @Test
     void afterNinetyDaysAerisAsksHowItWent() {
         UUID battery = battery();
         UUID decision = UUID.randomUUID();

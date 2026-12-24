@@ -201,11 +201,12 @@ A file can be opened by whoever may see the test or the model it belongs to, and
 
 ## What stands in the work queue
 
-To-dos come and go by themselves (`Needs.java`). Nobody writes one, and nobody ticks one off: when its reason is gone, it is done. AERIS looks right after every test, decision and correction, in the same transaction, and once an hour at everything. That finds what comes with time, and what another organisation did.
+To-dos come and go by themselves (`Needs.java`). Nobody writes one, and nobody ticks one off: when its reason is gone, it is done. AERIS looks right after every test, decision, correction and swap, in the same transaction, and once an hour at everything. That finds what comes with time, and what another organisation did.
 
 | To-do | It is there while | Who solves it |
 | --- | --- | --- |
 | Decision needed | The battery is ours, less than 80% is left, and nobody has decided since this test. Also when the test of the last decision was corrected or taken back | `DECIDE` |
+| Has to come out | Somebody decided that it goes elsewhere, to a repair, to spares or to recycling, and it is still in the drone that it was in on that day ([decision 75](decisions/0075-what-has-to-leave-a-drone.md)) | `PART_CHANGE` |
 | Number on two batteries | Two batteries carry the same number, and nobody has said which one is right | `ASSET_ADD` |
 | File blocked | The virus check stopped a file of a test | `EVIDENCE_ADD` |
 | Same slip again | See below | `EVIDENCE_CORRECT`, or the person whose tests they are |

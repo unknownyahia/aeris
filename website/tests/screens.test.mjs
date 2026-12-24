@@ -332,6 +332,7 @@ test("the work queue puts every kind of to-do into two plain sentences", () => {
       "Did the repair work?",
       "Never tested",
       "Tests are wrong again and again: “Decimal point was wrong”",
+      "It has to come out of AX-04",
     ],
   );
   assert.ok(says.every((s) => /[.?]$/.test(s.why.trim())));

@@ -1607,7 +1607,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * What needs a person, the most urgent first: a weak battery that still flies, then other decisions, disputed numbers, blocked files, tests, outcomes.
+         * What needs a person, the most urgent first: a weak battery that still flies, then other decisions, batteries that have to come out of their drone, disputed numbers, blocked files, tests, outcomes.
          * @description Permission: `READ`.
          */
         get: operations["listWork"];
@@ -1971,7 +1971,7 @@ export interface components {
             nextWork: {
                 id: components["schemas"]["Id"];
                 /** @enum {string} */
-                kind: "TEST_DUE" | "DECISION_NEEDED" | "IDENTITY_DISPUTED" | "OUTCOME_MISSING" | "FILE_BLOCKED";
+                kind: "TEST_DUE" | "DECISION_NEEDED" | "TAKE_OUT" | "IDENTITY_DISPUTED" | "OUTCOME_MISSING" | "FILE_BLOCKED";
                 partId: components["schemas"]["Id"] | null;
             } | null;
             lastChange: {
@@ -2730,7 +2730,7 @@ export interface components {
         WorkItem: {
             id: components["schemas"]["Id"];
             /** @enum {string} */
-            kind: "TEST_DUE" | "DECISION_NEEDED" | "IDENTITY_DISPUTED" | "OUTCOME_MISSING" | "FILE_BLOCKED" | "SAME_SLIP";
+            kind: "TEST_DUE" | "DECISION_NEEDED" | "TAKE_OUT" | "IDENTITY_DISPUTED" | "OUTCOME_MISSING" | "FILE_BLOCKED" | "SAME_SLIP";
             /** @description Empty for SAME_SLIP. */
             part: components["schemas"]["PartShort"] | null;
             where: components["schemas"]["PartWhere"] | null;
@@ -2738,7 +2738,7 @@ export interface components {
             /** @description The number that two parts carry (IDENTITY_DISPUTED). */
             number: string | null;
             otherPart: components["schemas"]["PartShort"] | null;
-            /** @description The one to look back at (OUTCOME_MISSING), or an earlier one about the same battery (DECISION_NEEDED). */
+            /** @description The one to look back at (OUTCOME_MISSING) or to carry out (TAKE_OUT), or an earlier one about the same battery (DECISION_NEEDED). */
             decision: {
                 id: components["schemas"]["Id"];
                 route: components["schemas"]["Route"];
@@ -6728,7 +6728,7 @@ export interface operations {
                 /** @description Default OPEN. */
                 status?: "OPEN" | "DONE" | "DISMISSED";
                 /** @description Only this kind. */
-                kind?: "TEST_DUE" | "DECISION_NEEDED" | "IDENTITY_DISPUTED" | "OUTCOME_MISSING" | "FILE_BLOCKED" | "SAME_SLIP";
+                kind?: "TEST_DUE" | "DECISION_NEEDED" | "TAKE_OUT" | "IDENTITY_DISPUTED" | "OUTCOME_MISSING" | "FILE_BLOCKED" | "SAME_SLIP";
             };
             header?: {
                 /** @description The organisation this call is for. May be left out by people with exactly one. */
@@ -6754,7 +6754,7 @@ export interface operations {
                             /** Format: date */
                             on: string;
                             /** @enum {string} */
-                            kind: "TEST_DUE" | "DECISION_NEEDED" | "IDENTITY_DISPUTED" | "OUTCOME_MISSING" | "FILE_BLOCKED" | "SAME_SLIP";
+                            kind: "TEST_DUE" | "DECISION_NEEDED" | "TAKE_OUT" | "IDENTITY_DISPUTED" | "OUTCOME_MISSING" | "FILE_BLOCKED" | "SAME_SLIP";
                             part: components["schemas"]["PartShort"];
                         }[];
                         thisWeek: {

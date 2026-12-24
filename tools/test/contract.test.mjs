@@ -16,7 +16,7 @@ const sql = files.map((name) => fs.readFileSync(path.join(folder, name), "utf8")
 function inDatabase(table, column) {
   const check = `CHECK \\(${column} IN \\(([^)]*)\\)`;
   const body = sql.match(new RegExp(`CREATE TABLE ${table} \\(([\\s\\S]*?)\\n\\);`))?.[1] ?? "";
-  const later = [...sql.matchAll(new RegExp(`ADD CONSTRAINT ${table}_${column}_check ${check}`, "g"))].at(-1);
+  const later = [...sql.matchAll(new RegExp(`ADD CONSTRAINT ${table}_${column}_check\\s+${check}`, "g"))].at(-1);
   const list = (later ?? body.match(new RegExp(check)))?.[1];
   assert.ok(list, `${table}.${column} has no list of values`);
   return [...list.matchAll(/'([^']*)'/g)].map((m) => m[1]).sort();

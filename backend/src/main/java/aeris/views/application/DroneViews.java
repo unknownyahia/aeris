@@ -216,7 +216,7 @@ public class DroneViews {
                         """
                         SELECT coalesce(w.drone_id, i.drone_id), w.id, w.kind, w.component_instance_id
                           FROM work_item w LEFT JOIN component_installation i ON i.component_instance_id = w.component_instance_id AND i.valid_to IS NULL
-                         WHERE w.status = 'OPEN' AND coalesce(w.drone_id, i.drone_id) IS NOT NULL ORDER BY array_position(:kinds, w.kind::text), w.due_on NULLS FIRST, w.id
+                         WHERE w.status = 'OPEN' AND w.kind = ANY (:kinds) AND coalesce(w.drone_id, i.drone_id) IS NOT NULL ORDER BY array_position(:kinds, w.kind::text), w.due_on NULLS FIRST, w.id
                         """)
                 .param(
                         "kinds",

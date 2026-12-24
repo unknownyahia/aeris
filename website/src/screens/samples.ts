@@ -954,6 +954,9 @@ export const work: WorkQueueData["work"] = {
       health: null,
       lesson: { id: id(701), slip: "Decimal point was wrong", device: "Bench 2", person: null, again: false },
     }),
+    item(9, "TAKE_OUT", "0121", {
+      decision: { id: id(913), route: "REUSE", decidedAt: day("2026-12-14") },
+    }),
   ],
   next: null,
   later: [

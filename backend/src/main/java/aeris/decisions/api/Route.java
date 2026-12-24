@@ -14,4 +14,9 @@ public enum Route {
     public boolean leaves() {
         return this == REUSE || this == HARVEST || this == RECYCLE;
     }
+
+    /** It cannot happen while the battery is in a drone. */
+    public boolean outside() {
+        return this != KEEP && this != TEST_AGAIN;
+    }
 }
