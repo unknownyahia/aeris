@@ -35,6 +35,16 @@ test("the database of the tests has its users before any part of the checks need
   assert.doesNotMatch(rest.split(/^export /m)[0], /roles\.sql/, "no single part brings them along, because then the others would lean on it");
 });
 
+test("on GitHub, each build in Docker finds the jars of the last run in the place where it looks for them", () => {
+  const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+  const [, place] = read("deploy/backend/Dockerfile").match(/--mount=type=cache,id=([\w-]+),target=\/root\/\.m2 /);
+  const workflow = read(".github/workflows/checks.yml");
+  assert.match(workflow, new RegExp(`--mount=type=cache,id=${place},target=/m2 mkdir -p /m2/repository && cp`), "it gets them");
+  const builds = workflow.split(/^  (?=\w+:$)/m).filter((job) => /aeris\.mjs (?:start|rollback)/.test(job));
+  assert.equal(builds.length, 3);
+  for (const job of builds) assert.match(job, /[&*]jars-again\n[\s\S]*[&*]jars-for-docker\n[\s\S]*aeris\.mjs/, job.slice(0, 20));
+});
+
 test("a check that failed shows the test that failed, wherever it stands in the log", () => {
   const one = (n, name) => `ok ${n} - ${name}\n  ---\n  duration_ms: 1\n  ...`;
   const log = [one(1, "good"), `not ${one(2, "the wheel is round")}`, ...Array.from({ length: 90 }, (_, i) => one(i + 3, "good"))].join("\n");

@@ -65,7 +65,7 @@ Java 21 and Spring Boot 4, PostgreSQL 17, Next.js 16 with React 19 and three.js,
 - **Exactly once, over a weak signal.** A test that was typed in a cellar is stored once, even when only the answer got lost. [More](docs/decisions/0049-the-outbox-of-the-phone.md).
 - **A browser without secrets.** The tokens stay on the server of the website. The browser holds a random word, and the page behind a label runs no program at all.
 - **One command for its whole life.** Start, encrypted backup, restore, a way back after an update: `./aeris help`. Each of them proves itself in a drill before a version comes out.
-- **75 decisions and 74 mistakes.** Each [decision](docs/decisions) names the ways that were not taken and what is good about them. Each [mistake](docs/learning/mistakes.md) names its cause and the test that stops it from coming back. `./aeris why backup` asks both.
+- **75 decisions and 75 mistakes.** Each [decision](docs/decisions) names the ways that were not taken and what is good about them. Each [mistake](docs/learning/mistakes.md) names its cause and the test that stops it from coming back. `./aeris why backup` asks both.
 
 ## How it is tested
 

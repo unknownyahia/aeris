@@ -28,6 +28,20 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      # Maven Central closes its door for half an hour when an address asks for too much, and on GitHub many projects share
+      # one address. So the jars stay from run to run, and all parts use them.
+      - id: jars
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: &jars
+          path: |
+            .aeris/m2
+            ~/.m2/wrapper
+          key: jars-${{ hashFiles('backend/pom.xml', 'backend/.mvn/**') }}
+          restore-keys: jars-
+      # The checks never pack the program. The build in Docker does, and it finds here what it needs for that.
+      - if: steps.jars.outputs.cache-hit != 'true'
+        run: sh ./mvnw -q -B -ntp -Dmaven.repo.local=../.aeris/m2 -Dmaven.test.skip=true package
+        working-directory: backend
       # Starts its own throwaway PostgreSQL in Docker and removes it at the end.
       - run: node tools/aeris.mjs check
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -48,6 +62,17 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+      - &jars-again
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with: *jars
+      # The build in Docker has a place of its own for them.
+      - &jars-for-docker
+        run: |
+          mkdir -p .aeris/m2
+          docker build --quiet --file - .aeris/m2 <<'END'
+          FROM busybox:1.37
+          RUN --mount=target=/jars --mount=type=cache,id=aeris-maven,target=/m2 mkdir -p /m2/repository && cp -a /jars/. /m2/repository/
+          END
       - run: node tools/aeris.mjs start --check
   # The same system in a real browser: every page in both languages, a flight, a swap without a signal, and more.
   browser:
@@ -60,6 +85,8 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+      - *jars-again
+      - *jars-for-docker
       - run: npm ci && npx playwright install --with-deps chromium
         working-directory: website
       - run: node tools/aeris.mjs start --check --browser
@@ -84,4 +111,6 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
+      - *jars-again
+      - *jars-for-docker
       - run: node tools/aeris.mjs rollback --drill

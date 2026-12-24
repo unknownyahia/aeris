@@ -4,6 +4,19 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 75. The first run on GitHub stopped, because Maven Central had closed its door
+2026-12-24. Found by a check. Behind it: only the good case. Areas: tools, deploy.
+
+**What happened.** AERIS became public, and its checks ran on GitHub for the first time. Three of the four parts passed. The one with the browser could not build the backend: too many requests, said Maven Central (429).
+
+**Why.** Maven Central closes its door for half an hour when an address asks for too much, and the computers of GitHub share their addresses with many projects. Each of our parts fetched all jars again, in every run. We had tried these parts on a computer that had the jars already.
+
+**What we changed.** The jars stay from run to run, and the builds in Docker get them as well. With them, the backend is built without any network. We tried that.
+
+**What stops it.** [`on GitHub, each build in Docker finds the jars of the last run in the place where it looks for them`](../../tools/test/checks.test.mjs)
+
+**What we learned.** Whatever fetches the same thing again and again leans on the patience of somebody else. Try a build once on a computer that has nothing yet.
+
 ## 74. A drone was "ready to work" with a battery that had to leave it
 2026-12-24. Found by using it. Behind it: only the good case. Areas: backend, website, plan.
 
