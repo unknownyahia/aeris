@@ -108,12 +108,13 @@ export function clock(ms) {
   return s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`;
 }
 
+const plain = (text) => text.replace(/\u001b\[[0-9;]*m/g, "").trimEnd();
 /** The end of a log is usually the useful part. */
 export function tail(text, lines = 60) {
-  return text
-    .replace(/\u001b\[[0-9;]*m/g, "")
-    .trimEnd()
-    .split(/\r?\n/)
-    .slice(-lines)
-    .join("\n");
+  return plain(text).split(/\r?\n/).slice(-lines).join("\n");
+}
+/** What somebody has to see of a check that failed: the tests that did not pass, and without any such test the end. */
+export function why(text, lines = 80) {
+  const failed = plain(text).match(/^ *not ok \d+ - [\s\S]*?^ *\.\.\.$/gm);
+  return failed ? failed.join("\n").split(/\r?\n/).slice(0, lines).join("\n") : tail(text, lines);
 }

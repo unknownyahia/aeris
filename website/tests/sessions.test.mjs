@@ -255,7 +255,8 @@ test("When the sign-in service is down for a moment, nobody is signed out", { sk
 test("A restart of the website signs nobody out", { skip }, async () => {
   const { word } = await signIn();
   const { Pool } = await import("pg");
-  const fresh = new Pool({ ...database.options });
+  // A pool hides its password from everybody who copies its options.
+  const fresh = new Pool({ ...database.options, password: database.options.password });
   assert.ok(await new code.Sessions(fresh, code).open(word));
   await fresh.end();
 });

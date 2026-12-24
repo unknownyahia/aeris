@@ -4,6 +4,19 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 69. A test passed only on the computer where it was written
+2026-12-24. Found by a check. Behind it: the test took another way. Areas: website, tools.
+
+**What happened.** Before AERIS went to GitHub, a fresh copy of it ran all checks for the first time in a while. One test of the website failed at once: it could not open the database, because it had lost the password.
+
+**Why.** `aeris check` starts a database of its own, with a password. To save a few seconds, the computer on which AERIS was written used a server that was running already and let everybody in. A setting allowed that. So for a day, no check had seen what everybody else would have seen. And when it failed, the report showed the last lines of the log, and not the test.
+
+**What we changed.** The setting is gone. There is one way to the database for the tests, on every computer. A check that fails shows the test that failed.
+
+**What stops it.** [`on every computer, the tests get a database of their own that asks for a password`](../../tools/test/checks.test.mjs). And from now on every change also runs on a computer at GitHub that has never seen AERIS.
+
+**What we learned.** A shortcut for one computer takes this computer out of the test.
+
 ## 68. The marks of the scale were smeared
 2026-12-24. Found by using it. Behind it: believed and not looked. Areas: website.
 
