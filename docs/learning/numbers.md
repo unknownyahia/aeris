@@ -6,19 +6,19 @@
 
 | What | Now | Goal | Reached | Before, on the same computer | How |
 | --- | --- | --- | --- | --- | --- |
-| Open the list of batteries | **237** ms | 1000 ms | yes | 306 | 20 people work at the same time, and each opens a page every 4 seconds. 95 of 100 pages are faster than this |
-| Open the fleet, the first 50 of 1,000 drones | **203** ms | 1000 ms | yes |  | The same |
-| Open one battery | **194** ms | 1000 ms | yes | 360 | The same |
-| Pages in one second, when 20 people do not wait at all | **20** a second | at least 5 a second | yes | 12 | The most that this computer can do, and it also plays the 20 people |
-| Save a test and get its result | **129** ms | 500 ms | yes | 137 | One after the other. 95 of 100 are faster than this |
-| Open the work queue, the first page after signing in | **203** ms | 1000 ms | yes | 8477 | The same |
-| Sign in, from the first page to the last | **186** ms | 3000 ms | yes | 149 | The middle of 20 |
-| What a phone loads to see its first battery | **270** KB | 300 KB | yes | 225 | Page, programs, styles and the letters that every page needs, packed. Photos come on top |
-| What a phone loads to see what is behind a label | **53** KB | 100 KB | yes |  | The public page. No program runs on it, so none is loaded |
-| Start everything on this computer | **61** s | 180 s | yes | 64 | From nothing running to the first page. The programs are built already |
-| Make a backup, load it somewhere else and compare everything | **12** s | 3600 s | yes | 14 | With all records of this fleet |
-| Check every record of every history | **11** s | 600 s | yes | 10 | What the nights do in thirty parts |
-| Memory of all programs together | **2323** MB | 4000 MB | yes | 2309 | Right after all of this |
+| Open the list of batteries | **195** ms | 1000 ms | yes | 237, 306 | 20 people work at the same time, and each opens a page every 4 seconds. 95 of 100 pages are faster than this |
+| Open the fleet, the first 50 of 1,000 drones | **222** ms | 1000 ms | yes | 203,  | The same |
+| Open one battery | **173** ms | 1000 ms | yes | 194, 360 | The same |
+| Pages in one second, when 20 people do not wait at all | **19** a second | at least 5 a second | yes | 20, 12 | The most that this computer can do, and it also plays the 20 people |
+| Save a test and get its result | **117** ms | 500 ms | yes | 129, 137 | One after the other. 95 of 100 are faster than this |
+| Open the work queue, the first page after signing in | **196** ms | 1000 ms | yes | 203, 8477 | The same |
+| Sign in, from the first page to the last | **156** ms | 3000 ms | yes | 186, 149 | The middle of 20 |
+| What a phone loads to see its first battery | **270** KB | 300 KB | yes | 270, 225 | Page, programs, styles and the letters that every page needs, packed. Photos come on top |
+| What a phone loads to see what is behind a label | **53** KB | 100 KB | yes | 53,  | The public page. No program runs on it, so none is loaded |
+| Start everything on this computer | **54** s | 180 s | yes | 61, 64 | From nothing running to the first page. The programs are built already |
+| Make a backup, load it somewhere else and compare everything | **12** s | 3600 s | yes | 12, 14 | With all records of this fleet |
+| Check every record of every history | **10** s | 600 s | yes | 11, 10 | What the nights do in thirty parts |
+| Memory of all programs together | **2269** MB | 4000 MB | yes | 2323, 2309 | Right after all of this |
 
 The times are those of the server. The way to the phone and the drawing of the page come on top, and a program without a browser cannot see them.
 
@@ -27,14 +27,14 @@ The times are those of the server. The way to the phone and the drawing of the p
 | What | Now |
 | --- | --- |
 | Automatic tests | 874, and more than 200 attempts to break the rules of the database |
-| Mistakes that we wrote down | 71, all with a guard |
+| Mistakes that we wrote down | 73, all with a guard |
 | Found only after a version was out | 5 |
 | The same mistake twice | 6 |
 | Decisions with their reasons | 74 |
 
-When the mistakes were found: while building 19, in a review 6, by a check 11, by the drill 3, by measuring 7, by using it 20, after the release 5.
+When the mistakes were found: while building 19, in a review 6, by a check 12, by the drill 3, by measuring 7, by using it 21, after the release 5.
 
-What was behind them: only the good case 23, believed and not looked 17, a change with a long shadow 9, the test took another way 6, the wrong thing was measured 5, one thing in two places 4, more was open than needed 4, unclear words 3.
+What was behind them: only the good case 24, believed and not looked 17, a change with a long shadow 9, the test took another way 7, the wrong thing was measured 5, one thing in two places 4, more was open than needed 4, unclear words 3.
 
 ## What nobody has measured yet
 
