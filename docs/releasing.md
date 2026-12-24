@@ -11,7 +11,7 @@ A version is a state of AERIS that passed every check. It has a number, a tag in
 ./aeris release 0.2.0
 ```
 
-The first line shows what is new and proposes a number. The second one does the work, in about half an hour:
+The first line shows what is new and proposes a number. The second one does the work, in about an hour:
 
 1. All checks.
 2. The self-test: a second AERIS starts, is used and attacked like in real life, and is removed.
