@@ -2,7 +2,7 @@
 
 The newest version stands first.
 
-## Next
+## 1.0.0, 24 December 2026
 
 This is the first public version. What came before it were drafts, and nobody used them.
 
