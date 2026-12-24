@@ -4,6 +4,19 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 73. The page offered a key that it did not hear yet
+2026-12-24. Found by a check. Behind it: only the good case. Areas: website.
+
+**What happened.** The browser check of version 1.0.1 failed in one place. Somebody pressed "/" to search, and nothing opened. The same test had passed many times before.
+
+**Why.** A page can be read before its programs run, and until then nobody listens to the keyboard. The sign next to "Search" showed the key all the same. On a busy computer this moment was long enough to press the key into it. A person would press again, and wonder.
+
+**What we changed.** The sign appears when the page listens. So whoever sees it can press it.
+
+**What stops it.** [`the page shows the key for the search only when it listens to it`](../../website/browser/search.spec.ts)
+
+**What we learned.** What a page offers has to work at the moment when it offers it.
+
 ## 72. One part of the checks leaned on another
 2026-12-24. Found by using it. Behind it: the test took another way. Areas: tools, backend.
 

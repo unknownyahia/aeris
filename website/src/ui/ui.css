@@ -277,6 +277,10 @@ a.a-code {
   font-size: var(--text-s);
   text-align: center;
 }
+/* Nobody listens to the key before the programs of the page run (screens/Search.tsx). */
+html:not([data-listens]) .a-find kbd {
+  visibility: hidden;
+}
 .a-places {
   display: flex;
   flex-direction: column;
