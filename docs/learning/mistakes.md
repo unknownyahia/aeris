@@ -4,6 +4,19 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 79. The last step of version 1.0.0 stumbled over the folder of an earlier try
+2026-12-24. Found after the release. Behind it: only the good case. Areas: tools.
+
+**What happened.** Every check had passed and the tag was there. Then `./aeris release` wanted to lay out the files of the version, and stopped: "is not a working tree".
+
+**Why.** The files of a version lie in a folder that Git keeps a record of. In between, the records of this folder had been replaced by those of a fresh copy. The folder was still there, Git did not know it any more, and refused to take it away. We had only thought of folders that Git knows.
+
+**What we changed.** AERIS clears this folder by itself. It has made it, and nobody else keeps anything there.
+
+**What stops it.** [`An old version comes back when Git has forgotten its folder`](../../tools/test/versions.test.mjs)
+
+**What we learned.** Whoever has made something should also be able to clear it away alone.
+
 ## 78. Eighty tests that had passed hid the one that had failed
 2026-12-24. Found by a check. Behind it: only the good case. Areas: tools.
 

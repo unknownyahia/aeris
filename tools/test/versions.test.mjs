@@ -139,6 +139,15 @@ test("An old version lies in its own folder, exactly as it was", () => {
   assert.equal(beforeLastMigration(w.root), w.git("rev-parse", "--short=10", "v0.1.0"));
 });
 
+test("An old version comes back when Git has forgotten its folder", () => {
+  const w = world();
+  const old = filesOf(w.root, "0.1.0");
+  fs.writeFileSync(path.join(old, "left-behind.txt"), "from an earlier try");
+  fs.rmSync(path.join(w.root, ".git/worktrees"), { recursive: true });
+  assert.equal(filesOf(w.root, "0.1.0"), old);
+  assert.equal(w.git("-C", old, "status", "--porcelain"), "", "it is exactly that version again");
+});
+
 /** What somebody writes under "Next" before a release. */
 const written = (w, lines) => w.put("CHANGELOG.md", fs.readFileSync(path.join(w.root, "CHANGELOG.md"), "utf8").replace("## 0.1.0", `## Next\n\n${lines}\n\n## 0.1.0`));
 

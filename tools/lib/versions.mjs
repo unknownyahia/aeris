@@ -31,8 +31,9 @@ export function filesOf(root, version) {
   const wanted = git(root, "rev-parse", `${pointOf(version)}^{commit}`).trim();
   const has = fs.existsSync(folder) && run("git", ["rev-parse", "HEAD"], { cwd: folder }).out.trim();
   if (has === wanted) return folder;
+  // Git may not know this folder any more, for example when its records came from another copy of AERIS. So we clear it.
+  fs.rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
   git(root, "worktree", "prune");
-  if (fs.existsSync(folder)) git(root, "worktree", "remove", "--force", folder);
   git(root, "worktree", "add", "--quiet", "--detach", folder, wanted);
   return folder;
 }

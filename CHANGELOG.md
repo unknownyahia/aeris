@@ -2,6 +2,10 @@
 
 The newest version stands first.
 
+## Next
+
+- **Repaired.** `./aeris release` and `./aeris rollback` also work when the folder of an earlier version is one that Git has forgotten.
+
 ## 1.0.0, 24 December 2026
 
 This is the first public version. What came before it were drafts, and nobody used them.
