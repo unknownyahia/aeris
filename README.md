@@ -71,7 +71,7 @@ Java 21 and Spring Boot 4, PostgreSQL 17, Next.js 16 with React 19 and three.js,
 
 ## How it is tested
 
-`./aeris check` runs everything on your computer, and the same runs for every change on GitHub.
+`./aeris check` runs everything on your computer, and the same runs for every change on GitHub: on Linux as a whole, and without Docker also on Windows and on a Mac.
 
 | Part | What runs |
 | --- | --- |
@@ -89,7 +89,7 @@ Everything in it is made up: the fleet, the people, the batteries and their test
 - the test method. It is a draft that no expert has signed. And no lawyer has read the passport
 - a real phone. AERIS starts on one computer and opens only there, so the pages for the phone were tried in a browser of that size, with a film for a camera. For a real one it needs a web address with https, and nobody has set that up yet
 - a label printer, and a graphics card. The tests drew every drone without one
-- Windows and Mac, as thoroughly as Linux
+- starting it on Windows or on a Mac, as thoroughly as on Linux. All tests of the code pass there, but GitHub has no Docker for them
 
 It is a personal project and not a product. Nobody has certified anything about it.
 
