@@ -4,6 +4,19 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 77. A check failed now and then, because two clocks were not of one opinion
+2026-12-24. Found by a check. Behind it: only the good case. Areas: backend.
+
+**What happened.** On GitHub, a test of the live line failed that had always passed here. The line says "nothing new" and ends. This time it said so twice. We rebuilt the few lines alone: they did it in every third try.
+
+**Why.** The program waited by one clock, in whole milliseconds, and asked another clock whether the time was over. When a tiny part of a millisecond was left, it went round once more. Nobody was harmed. But then we looked for the same thing elsewhere: a simulated flight is woken when its leg is over, and asks the clock on the wall, too. A computer puts that clock right now and then. When it goes back by a moment, the leg is "not over yet", nobody wakes the flight again, and it never lands.
+
+**What we changed.** The line waits and asks by the same clock. And for a flight, the moment for which it was woken counts, whatever the clock on the wall says.
+
+**What stops it.** [`everyLineSaysItsLastWordOnce`](../../backend/src/test/java/aeris/views/LiveApiTest.java) and [`aFlightGoesOnWhenTheComputerHasPutItsClockBack`](../../backend/src/test/java/aeris/flight/FlightApiTest.java)
+
+**What we learned.** A test that fails now and then is right more often than we like. Ask what it has seen before you run it again.
+
 ## 76. The first command of the README was refused on Linux and Mac
 2026-12-24. Found after the release. Behind it: the test took another way. Areas: tools, deploy.
 

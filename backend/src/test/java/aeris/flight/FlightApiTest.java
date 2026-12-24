@@ -2,6 +2,8 @@ package aeris.flight;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import aeris.flight.application.FlightService;
+import aeris.identity.api.ActorScope;
 import aeris.testing.ApiTest;
 import aeris.testing.Workshop;
 import java.time.Duration;
@@ -14,9 +16,12 @@ import java.util.UUID;
 import java.util.function.Predicate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 /** A simulated drone, flown over the web. The clock is the real one, so these flights are short. */
 class FlightApiTest extends ApiTest {
+    @Autowired private FlightService flights;
+    @Autowired private ActorScope scope;
     private Workshop shop;
     private Person owner;
     private Person pilot;
@@ -136,6 +141,15 @@ class FlightApiTest extends ApiTest {
         assertEquals(first.text("flightId"), second.text("flightId"));
         assertEquals("Pia Pilot", second.text("pilot.name"));
         assertEquals(100, second.at("leg.charge").asDouble());
+    }
+
+    @Test
+    void aFlightGoesOnWhenTheComputerHasPutItsClockBack() {
+        Instant over = Instant.parse(order(pilot, "TAKE_OFF").expect(200).text("leg.until"));
+        assertEquals("RISING", look().text("leg.doing"));
+        assertTrue(Instant.now().isBefore(over), "by the clock, this moment is still to come");
+        scope.asOwnerOf(drone, () -> flights.goOn(drone, over));
+        assertEquals("HOLDING", look().text("leg.doing"));
     }
 
     @Test

@@ -92,6 +92,21 @@ class LiveApiTest extends ApiTest {
     }
 
     @Test
+    void everyLineSaysItsLastWordOnce() throws Exception {
+        List<Line> lines = new ArrayList<>();
+        try {
+            for (int i = 0; i < 20; i++) lines.add(as(owner).listen(address()));
+            for (Line line : lines) {
+                assertEquals("flight", line.next().name());
+                assertEquals("here", line.next().name());
+                assertNull(line.next(), "and then it ends");
+            }
+        } finally {
+            for (Line line : lines) line.close();
+        }
+    }
+
+    @Test
     void nobodyTakesAllTheLines() throws Exception {
         List<Line> lines = new ArrayList<>();
         try {

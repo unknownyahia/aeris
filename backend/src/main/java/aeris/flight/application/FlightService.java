@@ -260,11 +260,17 @@ public class FlightService implements Flights {
         return store.inTheAir();
     }
 
-    /** The clock says that a leg is over. */
+    /**
+     * The clock says that a leg is over.
+     *
+     * @param due the moment for which it was set. A computer puts its time right now and then, and
+     *     this moment can seem to be still to come. Nobody wakes the flight again, so it counts
+     */
     @Transactional
-    public void goOn(UUID drone) {
+    public void goOn(UUID drone, Instant due) {
         store.hold(drone);
-        store.newest(drone).filter(f -> f.landed() == null).ifPresent(f -> catchUp(f, now()));
+        Instant now = now().isBefore(due) ? due : now();
+        store.newest(drone).filter(f -> f.landed() == null).ifPresent(f -> catchUp(f, now));
     }
 
     private static Refusal cannot(String why) {

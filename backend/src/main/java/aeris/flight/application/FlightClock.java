@@ -43,12 +43,12 @@ class FlightClock {
 
     /** When the pilot does something before that, the flight has another leg by then, and nothing happens. */
     private void wake(UUID drone, Instant at) {
-        scheduler.schedule(() -> goOn(drone), at);
+        scheduler.schedule(() -> goOn(drone, at), at);
     }
 
-    private void goOn(UUID drone) {
+    private void goOn(UUID drone, Instant due) {
         try {
-            scope.asOwnerOf(drone, () -> flights.goOn(drone));
+            scope.asOwnerOf(drone, () -> flights.goOn(drone, due));
         } catch (RuntimeException problem) {
             LOG.error("A simulated flight could not go on", problem);
             wake(drone, Instant.now().plusSeconds(5));

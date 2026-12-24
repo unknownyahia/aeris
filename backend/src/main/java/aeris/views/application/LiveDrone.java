@@ -137,12 +137,12 @@ public class LiveDrone {
     }
 
     private void talk(SseEmitter line, BlockingQueue<News> news) {
-        Instant end = clock.instant().plus(longest);
+        // The queue waits by this clock, too. With another one, or in whole milliseconds, a tiny
+        // part of the time was left over, and the last word came twice.
+        long end = System.nanoTime() + longest.toNanos();
         try {
-            while (clock.instant().isBefore(end)) {
-                long left = Duration.between(clock.instant(), end).toMillis();
-                News next =
-                        news.poll(Math.min(left, SIGN_OF_LIFE.toMillis()), TimeUnit.MILLISECONDS);
+            for (long left = longest.toNanos(); left > 0; left = end - System.nanoTime()) {
+                News next = news.poll(Math.min(left, SIGN_OF_LIFE.toNanos()), TimeUnit.NANOSECONDS);
                 if (next == null) next = new News("here", new Here(now()));
                 line.send(SseEmitter.event().name(next.name()).data(next.data()));
             }
