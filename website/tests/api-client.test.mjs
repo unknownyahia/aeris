@@ -12,6 +12,7 @@ const answers = {
     { status: 404, code: "NOT_FOUND", title: "Not found", detail: "…", requestId: "7F3A-91" },
   ],
   "GET /api/v3/parts/8": [500, "<html>proxy</html>"],
+  "GET /api/v3/parts/9": [429, { status: 429, code: "TOO_MANY_REQUESTS", title: "", requestId: "d" }],
   "POST /api/v3/parts/7/evidence": [
     422,
     {
@@ -86,6 +87,12 @@ test("a page gets the data or an error with its number", async () => {
     assert.ok(error instanceof ApiError);
     assert.deepEqual([error.status, error.code, error.requestId], [404, "NOT_FOUND", "7F3A-91"]);
     return true;
+  });
+});
+test("whoever asked too much gets no number, wherever the answer was missing", async () => {
+  await assert.rejects(need(api().GET("/parts/{partId}", { params: { path: { partId: "9" } } })), {
+    status: 429,
+    digest: "TOO_MANY_REQUESTS",
   });
 });
 test("a request with a body says its length in advance, and hands over no stream", async () => {

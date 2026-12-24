@@ -60,7 +60,10 @@ export const version = (n: number) => `"${n}"`;
 
 /** An answer that is not what a page needs. `requestId` helps support to find it. */
 export class ApiError extends Error {
-  /** Next.js hides messages from the browser and passes on only this. The error page shows it as the number. */
+  /**
+   * Next.js hides messages from the browser and passes on only this. The error page shows it as the number. Whoever asked
+   * too much in a minute needs no number, only a moment.
+   */
   readonly digest?: string;
   constructor(
     readonly status: number,
@@ -68,7 +71,7 @@ export class ApiError extends Error {
     readonly requestId?: string,
   ) {
     super(`${status} ${code}`);
-    this.digest = requestId;
+    this.digest = status === 429 ? code : requestId;
   }
 }
 type Answer<T> = Promise<{ data?: T; error?: unknown; response: Response }>;

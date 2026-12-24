@@ -1,6 +1,7 @@
+// People who ask more than AERIS answers one person in a minute (300 questions, and a page has about three).
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { expect, folder, pages, test } from "./aeris";
+import { expect, expectGood, folder, pages, test } from "./aeris";
 
 const words = [
   "",
@@ -25,12 +26,12 @@ test("no address makes a page stumble, whatever somebody types into it", async (
   complaints,
 }) => {
   test.setTimeout(300_000);
-  // Nobody may ask more than 300 things in a minute, so two people take turns.
+  // Two people take turns, and they take their time.
   const people = [await as("khalid"), await as("noor")].map((page) => page.context().request);
   const stumbled: string[] = [];
   let asked = 0;
   const ask = async (address: string) => {
-    await new Promise((next) => setTimeout(next, 250));
+    await new Promise((next) => setTimeout(next, 400));
     const answer = await people[asked++ % people.length].get(address, { maxRedirects: 0 });
     if (answer.status() >= 500) stumbled.push(`${answer.status()} ${address.slice(0, 120)}`);
   };
@@ -44,4 +45,18 @@ test("no address makes a page stumble, whatever somebody types into it", async (
   expect(stumbled).toEqual([]);
   expect(asked).toBeGreaterThan(200);
   complaints.length = 0;
+});
+
+test("whoever asks too much reads that it was a lot, and not that something is broken", async ({
+  as,
+  complaints,
+}) => {
+  const omar = await as("omar");
+  const eight = () => Promise.all(Array.from({ length: 8 }, () => omar.request.get("/reports")));
+  while ((await eight()).every((answer) => answer.ok()));
+  await omar.goto("/reports");
+  await expect(omar.getByRole("heading", { level: 1 })).toHaveText("Too much at once");
+  await expect(omar.locator("main")).toContainText("Wait a minute");
+  await expectGood(omar);
+  complaints.length = 0; // The browser itself reports an answer without a page.
 });

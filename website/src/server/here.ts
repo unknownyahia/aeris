@@ -102,7 +102,7 @@ export async function need<T>(answer: Parameters<typeof fromApi<T>>[0]): Promise
     // An address with something strange behind its question mark leads nowhere, too. Nothing is broken because of it.
     if (status === 404 || (status === 400 && code !== "ORGANISATION_REQUIRED")) notFound();
     if (status === 401) return toSignIn();
-    if (status === 429) throw new ApiError(status, code, code);
+    if (status === 429) throw problem;
     // The error page shows this number, and it stands in the logs of the website and of the backend.
     const number = (await headers()).get("x-request-id") ?? undefined;
     log.error("A page could not be shown", { requestId: number, reason: reason(problem) });

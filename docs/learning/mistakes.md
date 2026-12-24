@@ -4,6 +4,19 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 71. The tests in the browser took each other's answers away
+2026-12-24. Found by a check. Behind it: the test took another way. Areas: website.
+
+**What happened.** The complete browser check ran the way it will run at GitHub, and five pages failed. AERIS answers one person 300 questions in a minute. A new test tries hundreds of strange addresses, as the same two people as many other tests, so some of those got no answer any more. And the page that they saw said that something was broken at our side, with a number for support. A page that says "Too much at once" was there already, but not every question led to it.
+
+**Why.** The new test had passed alone, and nobody had run all of them together since. How many pages the others open in a minute depends on the computer. On a fast one they would have stumbled without the new test, too.
+
+**What we changed.** Tests that ask more than AERIS answers come last, when nobody else is there. The others open no more pages in a minute than AERIS answers, on any computer. And whoever has asked too much reads exactly that, whichever question was the last one.
+
+**What stops it.** [`whoever asks too much reads that it was a lot, and not that something is broken`](../../website/browser/too-much.spec.ts), and the complete browser check, which now runs at GitHub with every change
+
+**What we learned.** A test that has passed alone has not passed yet.
+
 ## 70. Two threads wrote the head of one answer
 2026-12-24. Found by a check. Behind it: believed and not looked. Areas: backend, website.
 
@@ -78,7 +91,7 @@ The newest stands first. A mistake never leaves this page. `aeris check` fails w
 
 **What we changed.** Such an address leads nowhere, like every other wrong one, and the page says so. Whoever opens more pages in a minute than anybody can read is asked to wait.
 
-**What stops it.** [`no address makes a page stumble, whatever somebody types into it`](../../website/browser/strange-addresses.spec.ts) tries every page.
+**What stops it.** [`no address makes a page stumble, whatever somebody types into it`](../../website/browser/too-much.spec.ts) tries every page.
 
 **What we learned.** When two programs talk, every refusal of the one needs its place in the other.
 
