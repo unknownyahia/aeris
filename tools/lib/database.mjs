@@ -36,6 +36,12 @@ export async function startDatabase(root, { onWait = () => {} } = {}) {
     fs.rmSync(hosts, { force: true });
   };
   const forget = atTheEnd(stop);
+  // As in a real AERIS, its users are there before anything else. So each part of the checks can also run alone.
+  const users = started.sql("postgres", fs.readFileSync(path.join(root, "backend/db/roles.sql"), "utf8"));
+  if (users.code) {
+    stop();
+    return { problem: `The test database did not take its users: ${users.err.trim()}` };
+  }
   return {
     name,
     async fresh(database) {
@@ -154,7 +160,7 @@ export async function fillDatabase(root, db, name) {
     .readdirSync(folder)
     .filter((file) => /^(?:V\d+|R)__.*\.sql$/.test(file))
     .sort((a, b) => number(a) - number(b) || a.localeCompare(b));
-  for (const file of [at("db/roles.sql"), ...migrations.map((n) => path.join(folder, n)), at("src/test/resources/db/test/R__things_to_test_with.sql")]) {
+  for (const file of [...migrations.map((n) => path.join(folder, n)), at("src/test/resources/db/test/R__things_to_test_with.sql")]) {
     const r = db.sql(name, `BEGIN;\n${fs.readFileSync(file, "utf8")}\nCOMMIT;`);
     if (r.code) return `${path.basename(file)}: ${r.err}`;
   }

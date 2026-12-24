@@ -4,6 +4,19 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 72. One part of the checks leaned on another
+2026-12-24. Found by using it. Behind it: the test took another way. Areas: tools, backend.
+
+**What happened.** `./aeris check backend` runs one part of the checks alone, and AGENTS.md recommends it. In a new database, hundreds of its tests failed: the user for the nightly jobs did not exist.
+
+**Why.** The users of the database are made before everything else. In the complete check, the part of the website comes first and made them, and the part of the backend found them there. Alone it did not. Nobody had noticed, because on the computer where AERIS was written another database had them from before.
+
+**What we changed.** The throwaway database makes its users when it starts, as a real AERIS does, and no part of the checks brings them along.
+
+**What stops it.** [`the database of the tests has its users before any part of the checks needs them`](../../tools/test/checks.test.mjs)
+
+**What we learned.** What can be started alone has to be tried alone, and in an empty house.
+
 ## 71. The tests in the browser took each other's answers away
 2026-12-24. Found by a check. Behind it: the test took another way. Areas: website.
 
