@@ -4,6 +4,19 @@ Mistakes happen. Making the same one twice is what we do not accept. So every mi
 
 The newest stands first. A mistake never leaves this page. `aeris check` fails when one has no guard, or when somebody removes the test that guards against it. How this works: [README.md](README.md).
 
+## 76. The first command of the README was refused on Linux and Mac
+2026-12-24. Found after the release. Behind it: the test took another way. Areas: tools, deploy.
+
+**What happened.** Half an hour after AERIS had become public, its checks ran on a Mac for the first time. `./aeris: Permission denied`. Whoever cloned AERIS on Linux or a Mac and typed the first line of the README got the same answer.
+
+**Why.** Linux and Mac run a file only when Git says that it is a program. This file was born on Windows, which has no such mark. And every check on GitHub had started AERIS with `node tools/aeris.mjs`, which nobody types.
+
+**What we changed.** The mark is there, also for `backend/mvnw`. GitHub starts AERIS with `./aeris`, like people do.
+
+**What stops it.** [`whoever has just cloned AERIS can type ./aeris start, and GitHub starts it in the same way`](../../tools/test/checks.test.mjs)
+
+**What we learned.** Try the first line of the README on a computer that has never seen the project, letter by letter.
+
 ## 75. The first run on GitHub stopped, because Maven Central had closed its door
 2026-12-24. Found by a check. Behind it: only the good case. Areas: tools, deploy.
 

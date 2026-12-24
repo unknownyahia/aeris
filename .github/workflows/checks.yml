@@ -43,7 +43,7 @@ jobs:
         run: sh ./mvnw -q -B -ntp -Dmaven.repo.local=../.aeris/m2 -Dmaven.test.skip=true package
         working-directory: backend
       # Starts its own throwaway PostgreSQL in Docker and removes it at the end.
-      - run: node tools/aeris.mjs check
+      - run: ./aeris check
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
@@ -73,7 +73,7 @@ jobs:
           FROM busybox:1.37
           RUN --mount=target=/jars --mount=type=cache,id=aeris-maven,target=/m2 mkdir -p /m2/repository && cp -a /jars/. /m2/repository/
           END
-      - run: node tools/aeris.mjs start --check
+      - run: ./aeris start --check
   # The same system in a real browser: every page in both languages, a flight, a swap without a signal, and more.
   browser:
     runs-on: ubuntu-24.04
@@ -89,7 +89,7 @@ jobs:
       - *jars-for-docker
       - run: npm ci && npx playwright install --with-deps chromium
         working-directory: website
-      - run: node tools/aeris.mjs start --check --browser
+      - run: ./aeris start --check --browser
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
@@ -113,4 +113,4 @@ jobs:
           node-version: 24
       - *jars-again
       - *jars-for-docker
-      - run: node tools/aeris.mjs rollback --drill
+      - run: ./aeris rollback --drill

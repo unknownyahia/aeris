@@ -40,9 +40,17 @@ test("on GitHub, each build in Docker finds the jars of the last run in the plac
   const [, place] = read("deploy/backend/Dockerfile").match(/--mount=type=cache,id=([\w-]+),target=\/root\/\.m2 /);
   const workflow = read(".github/workflows/checks.yml");
   assert.match(workflow, new RegExp(`--mount=type=cache,id=${place},target=/m2 mkdir -p /m2/repository && cp`), "it gets them");
-  const builds = workflow.split(/^  (?=\w+:$)/m).filter((job) => /aeris\.mjs (?:start|rollback)/.test(job));
+  const builds = workflow.split(/^  (?=\w+:$)/m).filter((job) => /\.\/aeris (?:start|rollback)/.test(job));
   assert.equal(builds.length, 3);
-  for (const job of builds) assert.match(job, /[&*]jars-again\n[\s\S]*[&*]jars-for-docker\n[\s\S]*aeris\.mjs/, job.slice(0, 20));
+  for (const job of builds) assert.match(job, /[&*]jars-again\n[\s\S]*[&*]jars-for-docker\n[\s\S]*\.\/aeris /, job.slice(0, 20));
+});
+
+test("whoever has just cloned AERIS can type ./aeris start, and GitHub starts it in the same way", () => {
+  const { out } = run("git", ["ls-files", "--stage", "aeris", "backend/mvnw"], { cwd: root });
+  assert.deepEqual(out.trim().split("\n").map((line) => `${line.slice(0, 6)} ${line.split("\t")[1]}`), ["100755 aeris", "100755 backend/mvnw"], "Linux and Mac run a file only when Git says that it is a program");
+  const workflow = fs.readFileSync(path.join(root, ".github/workflows/checks.yml"), "utf8");
+  assert.equal(workflow.match(/run: \.\/aeris /g).length, 4);
+  assert.doesNotMatch(workflow, /node tools/, "no way that no person takes");
 });
 
 test("a check that failed shows the test that failed, wherever it stands in the log", () => {
