@@ -66,9 +66,13 @@ export function Search() {
     };
     document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKey);
+    // A page can be read before its programs run. It shows the key only from now on (ui.css).
+    const page = document.documentElement;
+    page.dataset.listens = "";
     return () => {
       document.removeEventListener("click", onClick);
       document.removeEventListener("keydown", onKey);
+      delete page.dataset.listens;
     };
   }, []);
   return organisation && <SearchDialog organisation={organisation} onClose={() => setOrganisation(null)} />;
