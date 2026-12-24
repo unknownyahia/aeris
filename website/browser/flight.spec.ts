@@ -1,4 +1,4 @@
-import { expect, openDrone, test } from "./aeris";
+import { expect, inSpace, openDrone, test } from "./aeris";
 import type { Page } from "@playwright/test";
 
 /** Where the drone is on this page: east, south, height and heading. */
@@ -45,7 +45,7 @@ test("Sami flies a simulated drone, and Noor sees the same and can stop it, even
   // A test that failed before may have left it in the air.
   await expect(land.or(takeOff)).toBeVisible();
   if (await land.isVisible()) await land.click();
-  await takeOff.click({ timeout: 40_000 });
+  await takeOff.click(inSpace);
   await expect(sami.getByRole("status")).toContainText("It keeps its place");
   // The page of the drone knows it at the same moment, without a reload.
   await expect(noor.getByText("It is in the air")).toBeVisible();
@@ -70,7 +70,7 @@ test("Sami flies a simulated drone, and Noor sees the same and can stop it, even
 
   await sami.getByRole("button", { name: "Go on" }).click();
   await land.click();
-  await expect(sami.getByText("It was in the air for")).toBeVisible({ timeout: 40_000 });
+  await expect(sami.getByText("It was in the air for")).toBeVisible(inSpace);
   // The battery remembers the flight, and that it never happened outside.
   await sami.getByRole("link", { name: /The history of/ }).click();
   await expect(sami.getByText(/Simulated flight/).first()).toBeVisible();
@@ -82,7 +82,7 @@ test("a drone in space shows what is in it, and its parts can be lifted out", as
   const noor = await as("noor");
   await openDrone(noor, "AX-07");
   const battery = noor.getByRole("button", { name: /Battery, BAT-\d+/ });
-  await battery.click({ timeout: 40_000 });
+  await battery.click(inSpace);
   const about = noor.locator(".t-card");
   await expect(about).toContainText(/BAT-\d+/);
   await about.getByRole("link", { name: "Open" }).click();
@@ -114,15 +114,13 @@ test("whoever flies never scrolls for a button, on a small laptop, a tablet and 
       await sami.setViewportSize(size);
       await expect(async () =>
         expect(await outside(sami), `${size.width} x ${size.height}`).toEqual([]),
-      ).toPass({
-        timeout: 5_000,
-      });
+      ).toPass(inSpace);
     }
   };
   const [land, takeOff] = ["Land", /Take off/].map((name) => sami.getByRole("button", { name }));
   await expect(land.or(takeOff)).toBeVisible();
   if (await land.isVisible()) await land.click();
-  await expect(takeOff).toBeVisible({ timeout: 40_000 });
+  await expect(takeOff).toBeVisible(inSpace);
   await look();
   await takeOff.click();
   await expect(sami.getByRole("button", { name: "Stop" })).toBeVisible();

@@ -102,6 +102,12 @@ export const test = base.extend<Fixtures, OfWorker>({
 });
 export { expect };
 
+/**
+ * For every wait on a page with a drone in space. Without a graphics card, its first picture takes seconds, and until then the
+ * page answers nobody.
+ */
+export const inSpace = { timeout: 40_000 };
+
 export const folder = path.resolve(__dirname, "../src/app/(aeris)");
 /** Every page, such as "/drones/[id]/edit". They stand in the folders of the website, so a new one is tried without telling anybody. */
 export const pages = readdirSync(folder, { recursive: true, encoding: "utf8" })
