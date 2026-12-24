@@ -25,6 +25,8 @@ updates:
       images: { patterns: ["*"] }
     ignore:
       - { dependency-name: "*", update-types: ["version-update:semver-major"] }
+      # Its name also holds a Java, and that one stays at 21. A new Maven is proposed above, and a test wants the same one here.
+      - { dependency-name: maven }
   - package-ecosystem: docker-compose
     directory: /deploy
     schedule: { interval: weekly, day: sunday }
